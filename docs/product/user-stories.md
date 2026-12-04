@@ -1,0 +1,242 @@
+# User Stories & Acceptance Criteria: DriveX
+
+## EP-01: Auth & Profile
+
+### US-01: User Registration, Authentication & Role-Based Access (Linked to: `FT-01`)
+* **User Story:**  
+  **As a** Guest,  
+  **I want to** register an account as a Buyer or a Seller (Individual or Dealership) and log in securely,  
+  **so that** I can access role-specific capabilities on DriveX.
+* **Acceptance Criteria (AC):**
+  * **Given** a Guest opens the Registration page,  
+    **When** the user enters a valid full name, unique email address, valid Vietnam phone number, password (minimum 8 characters), and selects a role (`Buyer` or `Seller - Individual / Dealership`),  
+    **Then** the system creates the account, assigns the selected role permissions, and redirects the user to their respective landing page or dashboard.
+  * **Given** the user selects `Dealership / Showroom` as their Seller subtype,  
+    **When** submitting the registration form,  
+    **Then** the system requires Showroom Name and Showroom Address fields before allowing account creation.
+  * **Given** the email is already registered or password/phone validation fails,  
+    **When** the user submits the Registration or Login form,  
+    **Then** the system blocks submission and displays clear inline error messages on the invalid fields.
+* **Business Rules & Edge Cases:**
+  * Role-based access control (RBAC) MUST strictly isolate capabilities: Buyers cannot access Seller inventory/appointment dashboards or Admin moderation queues, and Sellers cannot access Admin moderation queues.
+
+---
+
+### US-02: Personal Profile Management (Linked to: `FT-01`)
+* **User Story:**  
+  **As a** Registered User (Buyer or Seller),  
+  **I want to** view and update my profile details and contact phone number,  
+  **so that** counterparties have accurate contact information during test-drive coordination.
+* **Acceptance Criteria (AC):**
+  * **Given** an authenticated user opens the Account Profile page,  
+    **When** the user updates their display name, phone number, province, or password with valid inputs and clicks "Save Changes",  
+    **Then** the system persists the updated details and displays a confirmation message.
+* **Business Rules & Edge Cases:**
+  * Changing a password requires confirming the current password first.
+
+---
+
+### US-03: Public Seller / Dealership Profile & Inventory (Linked to: `FT-02`)
+* **User Story:**  
+  **As a** Car Buyer (Guest or Registered Buyer),  
+  **I want to** view a Seller or Dealership's public profile and active inventory,  
+  **so that** I can evaluate seller credibility and browse other cars they currently offer.
+* **Acceptance Criteria (AC):**
+  * **Given** a buyer is viewing a vehicle detail page,  
+    **When** the buyer clicks on the Seller or Dealership name,  
+    **Then** the system opens the Seller's public storefront page showing their name, seller type (`Individual Seller` or `Dealership / Showroom`), province/address, contact phone number, and all their listings currently in `Available` or `Reserved` status.
+* **Business Rules & Edge Cases:**
+  * Listings in `Draft`, `Pending Approval`, `Rejected`, or `Sold` status MUST NOT appear in the seller's active public inventory list.
+
+---
+
+## EP-02: Car Inventory & Listing Management
+
+### US-04: Create a Standardized Used Car Listing (Linked to: `FT-03`)
+* **User Story:**  
+  **As a** Seller / Dealer,  
+  **I want to** create a used-car listing with mandatory standardized technical specifications, legal/inspection status, and real photos,  
+  **so that** prospective buyers have transparent, reliable information before contacting me.
+* **Acceptance Criteria (AC):**
+  * **Given** an authenticated Seller opens the "Post a Car" form,  
+    **When** the seller fills in all required fields (*Listing Title, Make, Model, Body Type, Manufacturing Year, Mileage/ODO [km], Transmission, Fuel Type, Asking Price [VND], Province/City, Registration & Inspection/Legal Status, Description*) and uploads between `3` and `15` photos, then clicks "Submit for Review",  
+    **Then** the system saves the listing with status `Pending Approval` and notifies the seller that it is awaiting Admin moderation.
+  * **Given** the seller wants to pause before completing all fields,  
+    **When** the seller clicks "Save as Draft",  
+    **Then** the system saves the partial listing with status `Draft` so the seller can resume editing later.
+  * **Given** the seller leaves a mandatory field empty, enters a non-positive Asking Price ($\le 0$), enters a negative ODO ($< 0$), enters an invalid Manufacturing Year ($< 1980$ or $>$ current year), or attaches fewer than `3` or more than `15` photos,  
+    **When** the seller clicks "Submit for Review",  
+    **Then** the system blocks submission and displays inline validation errors on the invalid fields.
+* **Business Rules & Edge Cases:**
+  * Model selection MUST dynamically filter based on the chosen Make from Master Data (`FT-14`).
+  * Listings in `Draft` or `Pending Approval` status MUST NOT appear in public search results.
+
+---
+
+### US-05: Edit Listing & Re-Moderation Rules (Linked to: `FT-03`)
+* **User Story:**  
+  **As a** Seller / Dealer,  
+  **I want to** edit my existing vehicle listings,  
+  **so that** I can correct typos, adjust pricing, or update vehicle details after moderation feedback.
+* **Acceptance Criteria (AC):**
+  * **Given** a Seller edits a listing currently in `Available` or `Rejected` status,  
+    **When** the seller modifies critical fields (*Make, Model, Manufacturing Year, ODO, Asking Price, Legal/Inspection Status, Photos*) or resubmits a `Rejected` listing and clicks "Save & Submit",  
+    **Then** the listing automatically transitions to `Pending Approval` for Admin re-verification.
+* **Business Rules & Edge Cases:**
+  * Technical specifications and pricing of a listing in `Sold` status MUST be locked against editing to preserve historical accuracy.
+
+---
+
+### US-06: Update Vehicle Sale Status Lifecycle (Linked to: `FT-04`)
+* **User Story:**  
+  **As a** Seller / Dealer,  
+  **I want to** update a vehicle's status to *Reserved* or *Sold* in real time,  
+  **so that** buyers know its true availability and I avoid inquiries for cars no longer for sale.
+* **Acceptance Criteria (AC):**
+  * **Given** a listing is currently in `Available` status,  
+    **When** the seller changes its status to `Reserved`,  
+    **Then** the listing displays a `Reserved` badge on search cards and the detail page so buyers know a deposit/hold is in progress.
+  * **Given** a listing is currently in `Available` or `Reserved` status,  
+    **When** the seller changes its status to `Sold` and confirms the action,  
+    **Then** the system removes the car from default active search results and disables new test-drive bookings for that listing.
+* **Business Rules & Edge Cases:**
+  * When a vehicle transitions to `Sold`, all existing `Pending` test-drive requests for that vehicle MUST automatically transition to `Cancelled` with the system reason *"Vehicle has been sold"*.
+  * A `Sold` vehicle cannot revert directly to `Available` without passing through `Pending Approval` moderation to prevent stale-listing manipulation.
+
+---
+
+## EP-03: Search, Discovery & On-Road Cost Estimation
+
+### US-07: Multi-Criteria Vehicle Search, Filtering & Sorting (Linked to: `FT-05`)
+* **User Story:**  
+  **As a** Guest or Registered Buyer,  
+  **I want to** search by keyword and filter vehicles by make, model, price range, year, ODO, transmission, fuel type, body type, and province,  
+  **so that** I can find matching used cars within my budget in seconds.
+* **Acceptance Criteria (AC):**
+  * **Given** a buyer opens the Browse / Search page,  
+    **When** the buyer enters a keyword and/or applies any combination of filters (*Make, Model, Min/Max Price in VND, Min/Max Year, Max ODO, Transmission, Fuel Type, Body Type, Province*) and selects a sort order (*Newest, Price: Low to High, Price: High to Low, Lowest ODO*),  
+    **Then** the system returns only public listings (`Available` and optionally `Reserved`) matching all active criteria.
+  * **Given** no vehicles match the selected filter combination,  
+    **When** the search completes,  
+    **Then** the system displays an empty-state message with a one-click "Reset Filters" action.
+* **Business Rules & Edge Cases:**
+  * `Draft`, `Pending Approval`, `Rejected`, and `Sold` listings MUST NEVER appear in default search results.
+
+---
+
+### US-08: Vehicle Detail Page Inspection (Linked to: `FT-06`)
+* **User Story:**  
+  **As a** Guest or Registered Buyer,  
+  **I want to** view all standardized specifications, photo gallery, legal/inspection status, and seller details on one page,  
+  **so that** I can thoroughly evaluate the car before scheduling a visit.
+* **Acceptance Criteria (AC):**
+  * **Given** a buyer clicks on a vehicle card,  
+    **When** the Vehicle Detail Page loads,  
+    **Then** the system displays the interactive photo gallery, asking price (VND), live status badge (`Available` / `Reserved` / `Sold`), standardized spec grid (*Make, Model, Year, ODO, Transmission, Fuel Type, Body Type, Province*), legal/inspection summary, seller profile link, and primary actions (*Book Test Drive*, *Save to Wishlist*).
+* **Business Rules & Edge Cases:**
+  * If a buyer visits a direct URL of a `Sold` listing, the page remains viewable with a prominent *"This vehicle has been sold"* banner and disabled booking controls.
+
+---
+
+### US-09: Vietnam On-Road Cost Estimator (Linked to: `FT-06`)
+* **User Story:**  
+  **As a** Guest or Registered Buyer,  
+  **I want to** calculate the estimated total Vietnam on-road cost based on the vehicle's asking price and my registration province,  
+  **so that** I understand the full budget required before visiting the seller.
+* **Acceptance Criteria (AC):**
+  * **Given** a buyer is on a Vehicle Detail Page,  
+    **When** the buyer selects a target registration Province/City (e.g., Hanoi, Ho Chi Minh City, or Other Province) inside the On-Road Cost Estimator widget,  
+    **Then** the system computes and displays an itemized breakdown in VND: *Vehicle Asking Price + Used-Car Registration/Transfer Tax + Regional License Plate Fee + Road Maintenance Fee + Vehicle Inspection Fee + Mandatory Civil Liability Insurance* = **Estimated Total On-Road Cost**.
+* **Business Rules & Edge Cases:**
+  * All fee rates MUST be dynamically sourced from Admin Master Data (`FT-14`) and accompanied by a disclaimer stating the figure is an estimate for reference.
+
+---
+
+### US-10: Saved Vehicles / Wishlist (Linked to: `FT-07`)
+* **User Story:**  
+  **As a** Registered Buyer,  
+  **I want to** save favorite vehicles to my Wishlist and remove them anytime,  
+  **so that** I can revisit shortlisted options without repeating my search.
+* **Acceptance Criteria (AC):**
+  * **Given** an authenticated Registered Buyer views a listing card or detail page,  
+    **When** the buyer clicks the "Save to Wishlist" button,  
+    **Then** the system adds the vehicle to the buyer's Wishlist and toggles the button to "Saved".
+  * **Given** an unauthenticated Guest clicks "Save to Wishlist",  
+    **When** the action is triggered,  
+    **Then** the system prompts the Guest to log in or register before saving.
+* **Business Rules & Edge Cases:**
+  * If a saved vehicle transitions to `Sold`, it remains visible in the buyer's Wishlist clearly labeled `Sold` so the buyer is aware it is no longer available.
+
+---
+
+## EP-04: Lead Generation & Test-Drive Booking
+
+### US-11: Book a Viewing / Test-Drive Appointment (Linked to: `FT-10`)
+* **User Story:**  
+  **As a** Registered Buyer,  
+  **I want to** schedule a viewing or test-drive appointment for an available vehicle,  
+  **so that** I can inspect and drive the car in person at an agreed date and time.
+* **Acceptance Criteria (AC):**
+  * **Given** an authenticated Buyer views a listing in `Available` or `Reserved` status,  
+    **When** the buyer selects a valid future date and time slot, confirms their contact phone number, optionally adds a note, and submits the booking form,  
+    **Then** the system creates an appointment in `Pending` status, shows it under the buyer's "My Appointments" page, and routes it to the Seller's dashboard.
+  * **Given** a Guest clicks "Book Test Drive",  
+    **When** triggered,  
+    **Then** the system prompts login/registration and preserves return navigation to the vehicle's booking flow.
+  * **Given** a vehicle is in `Sold` status,  
+    **When** the buyer opens the vehicle detail page,  
+    **Then** the "Book Test Drive" button is disabled (`0%` new bookings allowed on sold vehicles).
+* **Business Rules & Edge Cases:**
+  * A buyer cannot create duplicate `Pending` or `Confirmed` appointments for the same vehicle at the same date/time slot.
+  * A buyer can cancel their own appointment while it is in `Pending` or `Confirmed` status.
+
+---
+
+### US-12: Manage Incoming Appointments — Seller Dashboard (Linked to: `FT-11`)
+* **User Story:**  
+  **As a** Seller / Dealer,  
+  **I want to** review, confirm, decline, or complete incoming test-drive requests from one dashboard,  
+  **so that** I can coordinate customer visits efficiently without losing leads.
+* **Acceptance Criteria (AC):**
+  * **Given** an authenticated Seller opens the "Appointment Management" dashboard,  
+    **When** reviewing a `Pending` request,  
+    **Then** the seller sees the target vehicle, buyer name, phone number, requested date/time, and note, and can click `Confirm` or `Decline`.
+  * **Given** the seller clicks `Decline`,  
+    **When** submitting the decline action,  
+    **Then** the system requires a brief decline reason and updates the buyer's appointment view with status `Declined` and that reason.
+  * **Given** an appointment is `Confirmed` and the visit has occurred,  
+    **When** the seller clicks `Mark Completed`,  
+    **Then** the appointment transitions to `Completed`.
+* **Business Rules & Edge Cases:**
+  * Valid appointment state transitions: `Pending` $\rightarrow$ `Confirmed` / `Declined` / `Cancelled`; `Confirmed` $\rightarrow$ `Completed` / `Cancelled`.
+
+---
+
+## EP-05: Admin Moderation & Master Data
+
+### US-13: Admin Listing Moderation Workflow (Linked to: `FT-13`)
+* **User Story:**  
+  **As a** Platform Admin,  
+  **I want to** review `Pending Approval` listings and either approve or reject them with actionable feedback,  
+  **so that** `100%` of public DriveX listings meet quality, accuracy, and transparency standards.
+* **Acceptance Criteria (AC):**
+  * **Given** a Platform Admin opens the Moderation Queue,  
+    **When** the Admin inspects a `Pending Approval` listing (specs, ODO, price, legal status, photos) and clicks `Approve`,  
+    **Then** the listing transitions to `Available` and immediately becomes searchable by buyers.
+  * **Given** a listing contains stock/blurry photos, inconsistent specs, or suspected fraud,  
+    **When** the Admin clicks `Reject`,  
+    **Then** the system requires a rejection reason, transitions the listing to `Rejected`, and surfaces the feedback to the Seller for correction.
+
+---
+
+### US-14: Manage Vehicle Master Data & Vietnam Fee Schedules (Linked to: `FT-14`)
+* **User Story:**  
+  **As a** Platform Admin,  
+  **I want to** create, update, and deactivate standardized Makes, Models, Body Types, Provinces, and Vietnam On-Road Fee parameters,  
+  **so that** listing creation, search filtering, and on-road cost estimation remain standardized and accurate.
+* **Acceptance Criteria (AC):**
+  * **Given** a Platform Admin opens the Master Data & Fee Configuration console,  
+    **When** the Admin adds or updates a Make, Model, Body Type, or regional license plate / transfer tax rate,  
+    **Then** the updated data is immediately reflected in the Seller listing form, Buyer search filters, and On-Road Cost Estimator.
+* **Business Rules & Edge Cases:**
+  * Master Data records referenced by existing listings MUST NOT be hard-deleted; Admins may only deactivate (`Inactive`) them so historical listings remain intact while preventing new selection.

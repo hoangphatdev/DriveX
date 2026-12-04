@@ -1,0 +1,11 @@
+# Product Decision Log: DriveX
+
+> **Purpose:** Record all AI-suggested options, final PO/team decisions, and rationales for excluded scope. Downstream AI Agents (Design, BA, Architect, Dev) are **STRICTLY FORBIDDEN** from re-proposing rejected features logged below.
+
+| Decision ID | Topic / Feature | AI Suggested Options | Final Decision | Rationale & Human Input |
+| :--- | :--- | :--- | :--- | :--- |
+| **DEC-01** | DriveX v1.0 Business Model & Segment | - Option A: B2C Dealership Inventory<br>- Option B: C2C Classifieds<br>- Option C: Hybrid Marketplace (Used Cars in v1.0) | **Hybrid Marketplace (Used Cars v1.0, VN Market)** | Supports both Dealerships/Showrooms (B2C) and Individual Sellers (C2C) for used cars in Vietnam while keeping Master Data ready to add New Cars later. |
+| **DEC-02** | Overall MVP Scope | - Option A: Lean Listing & Lead-Gen<br>- Option B: Verified Marketplace + Test-Drive Booking + VN On-Road Cost Estimator<br>- Option C: Extended Marketplace + Comparison & Real-Time Chat | **Option B (Verified Marketplace + Test-Drive + VN On-Road Cost Estimator)** | Directly solves Vietnam used-car pain points (fake/sold listings, ODO/legal opacity, on-road cost uncertainty, scattered bookings) while staying realistic for full-stack project delivery. |
+| **DEC-03** | Online Deposit / Escrow Payment Gateway | - Include in v1.0 (MVP)<br>- Defer to v2.0 (Out-of-Scope) | **Excluded from MVP (`Won't-Have` / Out-of-Scope v1.0)** | Avoids payment gateway integration complexity, financial compliance, and refund dispute workflows in v1.0; transactions finalize offline after test drives. |
+| **DEC-04** | Native Mobile Apps & 3rd-Party Physical Inspection | - Include in v1.0 (MVP)<br>- Defer to v2.0 (Out-of-Scope) | **Excluded from MVP (`Won't-Have` / Out-of-Scope v1.0)** | Restricts v1.0 to a single Responsive Web Application (Desktop & Mobile Web) and relies on Admin photo/spec moderation to meet timeline constraints. |
+| **DEC-05** | Side-by-Side Comparison, Real-Time Chat, Price-Drop Alerts & Fraud Reporting | - Include in v1.0 (Option C)<br>- Defer to v1.1 (Post-MVP) | **Deferred to v1.1 (`Should-Have` / `Could-Have`)** | Keeps v1.0 engineering focused on core listing standardization, moderation integrity, Vietnam on-road estimation, and test-drive state-machine reliability. |
