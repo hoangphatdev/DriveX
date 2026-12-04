@@ -1,0 +1,86 @@
+# Sitemap & User Flows: DriveX
+
+## 1. Global Sitemap (Information Architecture)
+
+> **Traceability:** All screens (`SCR-01` through `SCR-09`) map directly to locked MVP v1.0 features (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`).
+
+```mermaid
+flowchart TD
+    RoleSwitch["Demo Role Switcher: Guest / Buyer | Seller / Dealer | Platform Admin"] --> SCR01["SCR-01: Marketplace & Search Feed (FT-05)"]
+    RoleSwitch --> SCR06["SCR-06: Seller Dashboard - Inventory & Leads (FT-03, FT-04, FT-11)"]
+    RoleSwitch --> SCR08["SCR-08: Admin Moderation Queue (FT-13)"]
+
+    SCR01 --> SCR02["SCR-02: Vehicle Detail & On-Road Estimator (FT-06)"]
+    SCR01 --> SCR04["SCR-04: Auth & Personal Profile (FT-01)"]
+    SCR01 --> SCR05["SCR-05: Buyer Dashboard - Wishlist & Appointments (FT-07, FT-10)"]
+
+    SCR02 --> SCR03["SCR-03: Seller / Dealership Public Storefront (FT-02)"]
+    SCR02 --> MODAL01["MODAL-01: Test-Drive Booking (FT-10)"]
+
+    SCR06 --> SCR07["SCR-07: Create / Edit Car Listing Form (FT-03)"]
+    SCR06 --> SCR03
+    SCR08 --> SCR09["SCR-09: Admin Master Data & Vietnam Fee Console (FT-14)"]
+```
+
+---
+
+## 2. Core User Flow 1 — Buyer Discovery, On-Road Cost & Test-Drive Booking (`FT-05`, `FT-06`, `FT-07`, `FT-10`)
+
+```mermaid
+flowchart LR
+    B1["Open SCR-01 Marketplace"] --> B2["Search Keyword & Apply Filters (Make, Model, Price, Year, ODO, Province)"]
+    B2 --> B3{"Matching Available / Reserved Cars?"}
+    B3 -- "No" --> B4["Show Empty State + Reset Filters CTA"]
+    B3 -- "Yes" --> B5["Click CarCard -> SCR-02 Detail"]
+    B5 --> B6["Inspect Specs, Legal Status & Vietnam On-Road Estimator"]
+    B6 --> B7{"Click Save to Wishlist?"}
+    B7 -- "Guest" --> B8["Prompt Login / Register (SCR-04)"]
+    B7 -- "Buyer" --> B9["Toggle Saved in Wishlist (SCR-05)"]
+    B6 --> B10{"Car Status == Sold?"}
+    B10 -- "Yes" --> B11["Show Sold Banner & Disable Booking CTA (0% Bookings)"]
+    B10 -- "No (Available / Reserved)" --> B12["Click Book Test Drive"]
+    B12 --> B13{"Authenticated Buyer?"}
+    B13 -- "No" --> B8
+    B13 -- "Yes" --> B14["Select Future Date, Time Slot & Submit (MODAL-01)"]
+    B14 --> B15{"Duplicate Pending/Confirmed Slot?"}
+    B15 -- "Yes" --> B16["Block & Show Duplicate Slot Warning"]
+    B15 -- "No" --> B17["Create Appointment: Pending -> Track in SCR-05"]
+```
+
+---
+
+## 3. Core User Flow 2 — Seller Listing Lifecycle & Appointment Management (`FT-03`, `FT-04`, `FT-11`, `FT-13`)
+
+```mermaid
+flowchart LR
+    S1["Open SCR-06 Seller Dashboard"] --> S2["Click + Post New Car -> SCR-07"]
+    S2 --> S3["Fill Master Data Specs, Price, ODO & 3-15 Photos"]
+    S3 --> S4{"Save Draft or Submit?"}
+    S4 -- "Save Draft" --> S5["Status: Draft (Editable, Hidden from Search)"]
+    S4 -- "Submit for Review" --> S6{"Validation Passed?"}
+    S6 -- "No" --> S7["Show Inline Field & Photo Count Errors"]
+    S6 -- "Yes" --> S8["Status: Pending Approval"]
+    S8 --> A1["Admin Reviews in SCR-08"]
+    A1 -- "Reject + Reason" --> S9["Status: Rejected (Seller Edits & Resubmits)"]
+    A1 -- "Approve" --> S10["Status: Available (Live on SCR-01 & SCR-03)"]
+    S10 --> S11["Seller Updates Status -> Reserved"]
+    S10 --> S12["Seller Updates Status -> Sold (Confirm Modal)"]
+    S11 --> S12
+    S12 --> S13["Hide from Default Search + Lock Spec/Price Edit + Auto-Cancel Pending Appointments"]
+```
+
+---
+
+## 4. Core User Flow 3 — Platform Admin Moderation & Master Data Control (`FT-13`, `FT-14`)
+
+```mermaid
+flowchart LR
+    AD1["Open SCR-08 Moderation Queue"] --> AD2["Inspect Pending Approval Listing (Specs, Price, ODO, Legal, Photos)"]
+    AD2 --> AD3{"Meets Quality Standards?"}
+    AD3 -- "Approve" --> AD4["Transition to Available -> Immediately Searchable"]
+    AD3 -- "Reject" --> AD5["Require Rejection Reason -> Transition to Rejected"]
+    AD1 --> AD6["Navigate to SCR-09 Master Data & Fee Console"]
+    AD6 --> AD7["Add / Edit Makes, Models, Body Types, Provinces & VN Fee Rates"]
+    AD7 --> AD8{"Deactivate Existing Record?"}
+    AD8 -- "Yes" --> AD9["Set Inactive (No Hard-Delete; Historical Listings Preserved)"]
+```
