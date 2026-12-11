@@ -1,0 +1,63 @@
+/**
+ * Canonical enums mirrored from `docs/architecture/database-schema.md` §3.
+ * Do not add values that are not in the locked schema.
+ */
+
+export const USER_ROLES = ['BUYER', 'INDIVIDUAL_SELLER', 'DEALER', 'ADMIN'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const SELLER_TYPES = ['INDIVIDUAL', 'DEALERSHIP'] as const;
+export type SellerType = (typeof SELLER_TYPES)[number];
+
+export const LISTING_STATUSES = [
+  'DRAFT',
+  'PENDING_APPROVAL',
+  'REJECTED',
+  'AVAILABLE',
+  'RESERVED',
+  'SOLD',
+] as const;
+export type ListingStatus = (typeof LISTING_STATUSES)[number];
+
+/** Statuses visible to guests and non-owner callers (`BR-01`). */
+export const PUBLIC_LISTING_STATUSES = ['AVAILABLE', 'RESERVED'] as const;
+export type PublicListingStatus = (typeof PUBLIC_LISTING_STATUSES)[number];
+
+export const TRANSMISSIONS = ['AT', 'MT'] as const;
+export type Transmission = (typeof TRANSMISSIONS)[number];
+
+export const FUEL_TYPES = ['GASOLINE', 'DIESEL', 'HYBRID', 'ELECTRIC'] as const;
+export type FuelType = (typeof FUEL_TYPES)[number];
+
+export const MEDIA_STATUSES = ['PENDING', 'ATTACHED'] as const;
+export type MediaStatus = (typeof MEDIA_STATUSES)[number];
+
+/** No `RESCHEDULED` state exists in v1.0. */
+export const APPOINTMENT_STATUSES = [
+  'PENDING',
+  'CONFIRMED',
+  'DECLINED',
+  'COMPLETED',
+  'CANCELLED',
+] as const;
+export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+
+export const ACTIVE_APPOINTMENT_STATUSES = ['PENDING', 'CONFIRMED'] as const;
+export type ActiveAppointmentStatus = (typeof ACTIVE_APPOINTMENT_STATUSES)[number];
+
+export const APPOINTMENT_SLOTS = [
+  'SLOT_09_00_10_30',
+  'SLOT_14_00_15_30',
+  'SLOT_16_00_17_30',
+] as const;
+export type AppointmentSlot = (typeof APPOINTMENT_SLOTS)[number];
+
+export const CANCELLED_BY = ['BUYER', 'SYSTEM'] as const;
+export type CancelledBy = (typeof CANCELLED_BY)[number];
+
+/** Human-readable slot labels used by the web client. */
+export const APPOINTMENT_SLOT_LABELS: Record<AppointmentSlot, string> = {
+  SLOT_09_00_10_30: '09:00 - 10:30',
+  SLOT_14_00_15_30: '14:00 - 15:30',
+  SLOT_16_00_17_30: '16:00 - 17:30',
+};

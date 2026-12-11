@@ -1,0 +1,47 @@
+{
+  "name": "drivex",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20 <21"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @drivex/shared build && concurrently -k -n api,web -c blue,green \"pnpm --filter @drivex/api dev\" \"pnpm --filter @drivex/web dev\"",
+    "build": "pnpm --filter @drivex/shared build && pnpm --filter @drivex/api build && pnpm --filter @drivex/web build",
+    "typecheck": "pnpm --filter @drivex/shared build && pnpm --filter @drivex/api typecheck && pnpm --filter @drivex/web typecheck",
+    "lint": "eslint .",
+    "test": "pnpm --filter @drivex/shared test && pnpm --filter @drivex/api test && pnpm --filter @drivex/web test",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:local": "node scripts/dev-db.mjs",
+    "db:migrate": "pnpm --filter @drivex/api exec prisma migrate dev",
+    "db:deploy": "pnpm --filter @drivex/api exec prisma migrate deploy",
+    "db:seed": "pnpm --filter @drivex/api exec prisma db seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^9.1.2",
+    "embedded-postgres": "16.16.0-beta.19",
+    "eslint": "^9.18.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.18",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@embedded-postgres/linux-x64",
+      "@prisma/client",
+      "@prisma/engines",
+      "argon2",
+      "esbuild",
+      "prisma"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+import { Controller, Get } from '@nestjs/common';
+import { Public } from '../../common/decorators/public.decorator';
+import { PrismaService } from '../../common/prisma/prisma.service';
+
+@Public()
+@Controller('health')
+export class HealthController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  @Get()
+  async check(): Promise<{ status: 'ok'; database: 'up'; timestamp: string }> {
+    await this.prisma.$queryRaw`SELECT 1`;
+
+    return {
+      status: 'ok',
+      database: 'up',
+      timestamp: new Date().toISOString(),
+    };
+  }
+}

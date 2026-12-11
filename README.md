@@ -2,7 +2,7 @@
 
 **DriveX** is a responsive web-based marketplace for buying and selling used cars in Vietnam. It is designed to make vehicle discovery more transparent, simplify seller inventory management, and centralize test-drive appointment requests.
 
-> **Current repository status:** The repository contains product and planning documentation, an interactive React UI prototype, and role-based AI Agent skills. The prototype uses mock data and client-side state; it is not yet a production full-stack marketplace.
+> **Current repository status:** The repository contains product, planning, design, and architecture documentation, an interactive React UI prototype, role-based AI Agent skills, and the **M0 full-stack foundation** (`apps/api`, `apps/web`, `packages/shared`, PostgreSQL/Prisma schema + seed, and a walking skeleton that loads real catalog data). Domain waves `M1`–`M5` are next; the application is not yet a complete production marketplace.
 
 ## Table of Contents
 
@@ -100,21 +100,29 @@ DriveX/
 │       ├── architect-skill/
 │       ├── ba-skill/
 │       ├── design-skill/
+│       ├── dev-skill/
 │       └── po-skill/
 ├── apps/
-│   └── prototype/
-│       ├── src/
-│       │   ├── components/
-│       │   ├── data/
-│       │   ├── screens/
-│       │   └── utils/
-│       ├── index.html
-│       ├── package.json
-│       └── vite.config.js
-└── docs/
-    ├── design/
-    ├── planning/
-    └── product/
+│   ├── api/                  # NestJS 11 + Prisma 6 + PostgreSQL 16
+│   │   ├── prisma/           # schema, migrations, seed, seed data
+│   │   ├── src/              # common pipeline + modules (catalog, health)
+│   │   └── test/             # Supertest e2e smoke tests
+│   ├── web/                  # React 19 + Vite 7 + Tailwind 4
+│   │   └── src/              # app shell, features, lib, components
+│   └── prototype/            # read-only UI prototype (React 18, mock data)
+├── packages/
+│   └── shared/               # enums, constants, contracts, validation
+├── docs/
+│   ├── architecture/
+│   ├── design/
+│   ├── implementation/       # plan, standards, module evidence
+│   ├── planning/
+│   └── product/
+├── e2e/                      # Playwright Chromium smoke test
+├── scripts/dev-db.mjs        # embedded PostgreSQL fallback (no Docker)
+├── docker-compose.yml
+├── pnpm-workspace.yaml
+└── README.md
 ```
 
 - `.agents/skills/` contains role-specific instructions and resources for AI Agents.
@@ -122,40 +130,69 @@ DriveX/
 - `docs/product/` contains product vision, goals, personas, features, backlog, and roadmap.
 - `docs/planning/` contains business and planning artifacts, including the BRD and traceability documents.
 - `docs/design/` contains design tokens, component guidance, user flows, and screen specifications.
+- `docs/architecture/` contains the technology stack, system architecture, database schema, and API specification.
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (a current LTS release is recommended).
-- npm.
+- **Node.js 20 LTS** (`engines` enforces `>=20 <21`).
+- **pnpm 9** (`packageManager` pins `pnpm@9.15.9`).
+- **PostgreSQL 16** via Docker Compose, or the embedded fallback for local machines without Docker.
 
-### Install dependencies
+### Setup the full-stack app
+
+```bash
+# 1. Install workspace dependencies
+pnpm install
+
+# 2. Create local environment files (never commit them)
+cp .env.example .env
+cp .env.example apps/api/.env
+
+# 3. Start PostgreSQL 16 — canonical path
+docker compose up -d
+
+#    …or, if Docker is unavailable on this machine:
+#    pnpm db:local
+
+# 4. Apply migrations (includes raw constraints/partial indexes) and seed
+pnpm db:migrate
+pnpm db:seed
+
+# 5. Run API (3000) + web (5173) together
+pnpm dev
+```
+
+- Web: <http://localhost:5173>
+- API: <http://localhost:3000/api/v1>
+- Health: <http://localhost:3000/api/v1/health>
+- Catalog: <http://localhost:3000/api/v1/catalog/bootstrap>
+
+The seed creates 63 provinces with fee schedules, the prototype vehicle catalog, 13 demo listings, and demo accounts (`BUYER`, `INDIVIDUAL_SELLER`, two `DEALER`, `ADMIN`). The development-only password is `DriveX@12345`.
+
+### Quality gates
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm --filter @drivex/api test:e2e
+pnpm test:e2e          # Playwright Chromium
+pnpm build
+```
+
+### Preview the standalone prototype
+
+The original UI prototype remains available and is independent of the workspace build:
 
 ```bash
 cd apps/prototype
 npm install
-```
-
-### Run the development server
-
-```bash
 npm run dev
 ```
 
 Open the local URL printed by Vite (typically `http://localhost:5173`).
-
-### Build for production
-
-```bash
-npm run build
-```
-
-### Preview the production build
-
-```bash
-npm run preview
-```
 
 ## Prototype Walkthrough
 
@@ -210,6 +247,13 @@ Start with these documents:
 | [User Flows](docs/design/user-flow.md) | Main interaction flows |
 | [Design Tokens](docs/design/design-tokens.md) | Visual design foundations |
 | [Component Library](docs/design/component-library.md) | Reusable UI component guidance |
+| [Technology Stack](docs/architecture/tech-stack.md) | Approved stack, ADRs, and quality gates |
+| [System Architecture](docs/architecture/system-architecture.md) | Modules, flows, security, and concurrency design |
+| [Database Schema](docs/architecture/database-schema.md) | ERD, tables, constraints, indexes, and seed spec |
+| [API Specification](docs/architecture/api-spec.md) | REST endpoints, RBAC, contracts, and error codes |
+| [Implementation Plan](docs/implementation/implementation-plan.md) | Milestones, decisions, risks, and evidence |
+| [Engineering Standards](docs/implementation/engineering-standards.md) | Binding coding, database, security, and testing conventions |
+| [M0 Foundation Delivery](docs/implementation/modules/foundation.md) | Scope, contracts, tests, and evidence for the walking skeleton |
 
 ## AI Agent Skills
 
@@ -219,17 +263,17 @@ The repository includes role-based skills under `.agents/skills/`:
 - **BA Skill** — supports business analysis and requirements elaboration.
 - **Design Skill** — supports UX/UI design work based on product requirements and design artifacts.
 - **Architect Skill** — supports technical architecture and engineering decisions.
+- **Dev Skill** — supports full-stack implementation of the approved architecture, including the NestJS API, React SPA, PostgreSQL schema, shared contracts, tests, and release verification.
 
 Agents should use the existing product and planning documents as the source of truth. In particular, downstream design and engineering work must respect the locked v1.0 scope and must not introduce explicitly excluded features without an approved product decision.
 
 ## Current Limitations
 
-- The available application is an interactive front-end prototype, not a deployed production service.
-- The prototype uses predefined mock users, vehicles, sellers, appointments, and master data.
-- Authentication and role switching are simulated for demonstration.
-- Data changes are held in browser memory and are not backed by a database.
-- Production integrations such as payment, notifications, external vehicle verification, and persistent image storage are not implemented.
-- On-road cost values in the prototype should be treated as estimates and validated against current official regulations before production use.
+- **M0 is complete; domain waves `M1`–`M5` are not yet implemented.** Authentication, listing management, search/detail, estimator, wishlist, bookings, and admin screens are coming in their wave.
+- The marketplace prototype in `apps/prototype/` remains mock-data only and is not wired to the API.
+- The production-shaped app currently exposes health and catalog bootstrap; the 56 business endpoints are implemented in later waves.
+- Local development may use the embedded PostgreSQL fallback when Docker is unavailable; release verification must confirm the canonical `docker compose up -d` path.
+- Production integrations such as payment, notifications, external vehicle verification, and object-storage media are not implemented.
 
 ## Roadmap
 

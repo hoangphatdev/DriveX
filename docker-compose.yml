@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: drivex-postgres
+    environment:
+      POSTGRES_USER: drivex
+      POSTGRES_PASSWORD: drivex
+      POSTGRES_DB: drivex
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - '5432:5432'
+    volumes:
+      - drivex_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U drivex -d drivex']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  drivex_pgdata:
