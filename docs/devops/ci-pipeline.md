@@ -15,11 +15,11 @@
 | Trigger | Branches/Paths | Runs | Blocks Merge? |
 | :--- | :--- | :--- | :--- |
 | `push` | `main` | all jobs | Post-merge signal |
-| `pull_request` | all | all jobs | **Required checks: `quality`, `api-e2e`, `browser-e2e`** |
+| `pull_request` | all | all jobs | **Required checks: `quality`, `api-e2e`, `browser-e2e`, `docker-deploy-drill`** |
 | `workflow_dispatch` | manual | all jobs | Release drills |
 
 - Concurrency: cancel superseded PR runs (`cancel-in-progress` on PRs only).
-- Timeouts: quality `20m`, api-e2e `20m`, browser-e2e `30m`.
+- Timeouts: quality `20m`, api-e2e `20m`, browser-e2e `30m`, docker-deploy-drill `30m`.
 
 ---
 
@@ -30,6 +30,7 @@
 | `quality` | Static + unit gates | — | — | checkout → pnpm 9.15.9 → Node 20 → install `--frozen-lockfile` → typecheck → lint → build → unit tests |
 | `api-e2e` | Real-DB contract/RBAC/concurrency suites | `quality` | PostgreSQL 16 (`postgres:16-alpine`, healthcheck) | install → `db:deploy` → `db:seed` → API e2e (34 tests) |
 | `browser-e2e` | Playwright journeys incl. booking/admin/mobile | `quality` | PostgreSQL 16 | install → migrate+seed → install Chromium (`--with-deps`) → Playwright (webServer boots dev servers; global setup waits for API+web health) |
+| `docker-deploy-drill` | Production image + compose smoke drill | `quality`, `api-e2e`, `browser-e2e` | Compose-managed PostgreSQL 16 | `compose config` → `up --build` → in-container migrate+seed → health/bootstrap/page smoke via nginx proxy → teardown |
 
 All jobs run on `ubuntu-latest`. Playwright traces/reports upload as artifacts on failure.
 
@@ -78,7 +79,8 @@ All jobs run on `ubuntu-latest`. Playwright traces/reports upload as artifacts o
 | `2026-12-12` | `815f64b` | `push` run #3 | hosted CI | **FAIL at checkout again** — new annotation: `mismatched algorithms: client sha1; server sha256`. This repository uses SHA-256 object format (`.git/config: extensions.objectformat=sha256`), which `actions/checkout@v4` cannot negotiate | [run #3](https://github.com/hoangphatdev/DriveX/actions/runs/48833354069) |
 | `2026-12-12` | `9887675` | `push` run #4 | hosted CI | **FAIL at checkout again** — same `mismatched algorithms: client sha1; server sha256` annotation despite checkout v5 (its `git init` still creates a SHA-1 repo) | [run #4](https://github.com/hoangphatdev/DriveX/actions/runs/48833722606) |
 | `2026-12-12` | `451eefe` | `push` run #5 | hosted CI | **Partial pass**: checkout (SHA-256) fixed — Quality job **SUCCESS** (all steps), Browser E2E job **SUCCESS**; API E2E job FAIL (`ts-jest`: `Cannot find module '@drivex/shared'` — shared `dist/` not built in that job on a clean runner) | [run #5](https://github.com/hoangphatdev/DriveX/actions/runs/48834031074) |
-| `2026-12-12` | fix commit | `push` run #6 | hosted CI | Fix: build `@drivex/shared` in e2e jobs before running suites | This commit |
+| `2026-12-12` | `d84b957` | `push` run #6 | hosted CI | **SUCCESS — all 3 jobs green** (Quality, API E2E, Browser E2E) | [run #6](https://github.com/hoangphatdev/DriveX/actions/runs/48834665644) |
+| `2026-12-12` | fix commit | `push` run #7 | hosted CI | Added `docker-deploy-drill` job: builds API/Web images, boots `docker-compose.prod.yml`, migrates+seeds in the API container, smokes health/bootstrap/page through the nginx proxy | This commit |
 
 Local equivalents already executed green: typecheck, lint, build, unit (16), API e2e (34), Playwright (15, cold start), 10k perf. The hosted run additionally proves fresh-checkout install, service-container PostgreSQL, and browser installation.
 
