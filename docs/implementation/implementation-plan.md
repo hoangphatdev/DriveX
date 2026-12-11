@@ -4,7 +4,7 @@
 
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
 - **Plan Version:** `v1.0`
-- **Status:** `M5 COMPLETE — AWAITING RELEASE SIGN-OFF`
+- **Status:** `M5 COMPLETE — RELEASE SIGNED OFF`
 - **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
 - **Prepared On:** `2026-12-11`
 - **Approved By:** User (Phase 1 approval: "Approve plan")
@@ -358,7 +358,7 @@ Module delivery documents:
 - [x] User reviewed M2 and authorized `M3 — Discovery & Estimator` (`Approve M2`, 2026-12-11).
 - [x] User reviewed `M3 — Discovery & Estimator` and authorized `M4 — Transactions & Admin` (`Approve M3`, 2026-12-11).
 - [x] User reviewed `M4 — Transactions & Admin` and authorized `M5 — Hardening & Release` (`Approve M4`, 2026-12-11).
-- [ ] User provides final **Release Sign-off** for DriveX v1.0 MVP.
+- [x] User provides final **Release Sign-off** for DriveX v1.0 MVP (`Đồng ý nghiệm thu DriveX v1.0 MVP`, 2026-12-11).
 
 **Phase 1 sign-off:** User — `2026-12-11`.
 **Phase 2 sign-off:** User — `2026-12-11`.
@@ -366,4 +366,4 @@ Module delivery documents:
 **Phase 3 sign-off (M2):** User approved — `Approve M2`, 2026-12-11.
 **Phase 3 sign-off (M3):** User approved — `Approve M3`, 2026-12-11.
 **Phase 3 sign-off (M4):** User approved — `Approve M4`, 2026-12-11.
-**Phase 5 sign-off:** Pending user release sign-off.
+**Phase 5 sign-off:** User approved — `Đồng ý nghiệm thu DriveX v1.0 MVP`, 2026-12-11.
