@@ -2,7 +2,7 @@
 
 **DriveX** is a responsive web-based marketplace for buying and selling used cars in Vietnam. It is designed to make vehicle discovery more transparent, simplify seller inventory management, and centralize test-drive appointment requests.
 
-> **Current repository status:** The repository contains product, planning, design, and architecture documentation, an interactive React UI prototype, role-based AI Agent skills, and the **M0 full-stack foundation** (`apps/api`, `apps/web`, `packages/shared`, PostgreSQL/Prisma schema + seed, and a walking skeleton that loads real catalog data). Domain waves `M1`–`M5` are next; the application is not yet a complete production marketplace.
+> **Current repository status:** The repository contains product, planning, design, and architecture documentation, an interactive React UI prototype, role-based AI Agent skills, and the **M0–M1 full-stack foundation** (`apps/api`, `apps/web`, `packages/shared`, PostgreSQL/Prisma schema + seed, walking skeleton, authentication/profile, seller storefront, and public catalog). Domain waves `M2`–`M5` are next; the application is not yet a complete production marketplace.
 
 ## Table of Contents
 
@@ -269,9 +269,9 @@ Agents should use the existing product and planning documents as the source of t
 
 ## Current Limitations
 
-- **M0 is complete; domain waves `M1`–`M5` are not yet implemented.** Authentication, listing management, search/detail, estimator, wishlist, bookings, and admin screens are coming in their wave.
+- **M1 is complete; domain waves `M2`–`M5` are not yet implemented.** Authentication, profile management, seller storefronts, and the public catalog are live. Listing management, search/detail, estimator, wishlist, bookings, and admin screens are coming in their wave.
 - The marketplace prototype in `apps/prototype/` remains mock-data only and is not wired to the API.
-- The production-shaped app currently exposes health and catalog bootstrap; the 56 business endpoints are implemented in later waves.
+- The production-shaped app currently exposes health, catalog, authentication/profile, and storefront endpoints; the remaining business endpoints are implemented in later waves.
 - Local development may use the embedded PostgreSQL fallback when Docker is unavailable; release verification must confirm the canonical `docker compose up -d` path.
 - Production integrations such as payment, notifications, external vehicle verification, and object-storage media are not implemented.
 

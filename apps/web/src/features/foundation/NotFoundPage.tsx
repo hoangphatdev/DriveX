@@ -12,7 +12,7 @@ export function NotFoundPage(): ReactElement {
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-ink-muted">404</p>
         <h1 className="mt-2 text-2xl font-bold text-ink">Trang này chưa tồn tại</h1>
         <p className="mt-2 text-sm leading-6 text-ink-secondary">
-          Màn hình bạn tìm chưa nằm trong phạm vi bản dựng M0.
+          Màn hình bạn tìm chưa nằm trong phạm vi bản dựng hiện tại.
         </p>
         <Link
           to="/"

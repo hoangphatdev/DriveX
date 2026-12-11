@@ -1,7 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -10,8 +10,11 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { StorageModule } from './common/storage/storage.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.module';
+import { SellersModule } from './modules/sellers/sellers.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -27,14 +30,23 @@ import { HealthModule } from './modules/health/health.module';
         if (!secret) {
           throw new Error('JWT_ACCESS_SECRET is required to start the API.');
         }
-        return { secret };
+        return {
+          secret,
+          signOptions: {
+            expiresIn: (config.get<string>('ACCESS_TOKEN_TTL') ??
+              '15m') as JwtSignOptions['expiresIn'],
+          },
+        };
       },
     }),
-    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 100 }]),
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]),
     PrismaModule,
     StorageModule,
     HealthModule,
     CatalogModule,
+    AuthModule,
+    UsersModule,
+    SellersModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

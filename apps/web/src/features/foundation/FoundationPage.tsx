@@ -22,8 +22,8 @@ import { useFoundationData } from './use-foundation-data';
 
 const ROADMAP = [
   { id: 'M0', label: 'Foundation & walking skeleton', state: 'done' },
-  { id: 'M1', label: 'Identity & catalog', state: 'next' },
-  { id: 'M2', label: 'Inventory & media', state: 'todo' },
+  { id: 'M1', label: 'Identity & catalog', state: 'done' },
+  { id: 'M2', label: 'Inventory & media', state: 'next' },
   { id: 'M3', label: 'Discovery & estimator', state: 'todo' },
   { id: 'M4', label: 'Transactions & admin', state: 'todo' },
   { id: 'M5', label: 'Hardening & release', state: 'todo' },
@@ -57,7 +57,7 @@ export function FoundationPage(): ReactElement {
             <div className="max-w-2xl">
               <StatusBadge tone="available">
                 <Sparkles className="size-3.5" aria-hidden="true" />
-                Bản dựng M0 · Nền tảng đã kết nối
+                Bản dựng M1 · Tài khoản & cửa hàng
               </StatusBadge>
 
               <h1 className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl">
