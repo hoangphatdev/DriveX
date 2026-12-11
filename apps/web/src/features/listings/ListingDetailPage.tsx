@@ -1,0 +1,500 @@
+import type { CatalogBootstrapDto, ListingDetailDto, OnRoadCostDto } from '@drivex/shared';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Calendar,
+  CarFront,
+  CheckCircle2,
+  Fuel,
+  Gauge,
+  Heart,
+  MapPin,
+  Phone,
+  Settings2,
+  ShieldCheck,
+  Store,
+} from 'lucide-react';
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { Link, useParams } from 'react-router';
+import { AppHeader } from '../../components/layout/AppHeader';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import { apiDelete, apiGet, apiPost, ApiError } from '../../lib/api-client';
+import { formatOdo, formatVndCompact, formatVndExact } from '../../lib/formatters';
+import { useAuth } from '../auth/auth-context';
+
+const STATUS_LABELS: Record<ListingDetailDto['status'], string> = {
+  DRAFT: 'Bản nháp',
+  PENDING_APPROVAL: 'Chờ duyệt',
+  AVAILABLE: 'Đang bán',
+  RESERVED: 'Đã giữ chỗ',
+  SOLD: 'Đã bán',
+  REJECTED: 'Bị từ chối',
+};
+
+const STATUS_TONES = {
+  DRAFT: 'neutral',
+  PENDING_APPROVAL: 'neutral',
+  AVAILABLE: 'available',
+  RESERVED: 'reserved',
+  SOLD: 'sold',
+  REJECTED: 'neutral',
+} as const;
+
+const TRANSMISSION_LABELS = {
+  AT: 'Số tự động (AT)',
+  MT: 'Số sàn (MT)',
+} as const;
+
+const FUEL_LABELS = {
+  GASOLINE: 'Xăng',
+  DIESEL: 'Dầu',
+  HYBRID: 'Hybrid',
+  ELECTRIC: 'Điện',
+} as const;
+
+export function ListingDetailPage(): ReactElement {
+  const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const [listing, setListing] = useState<ListingDetailDto | null>(null);
+  const [catalog, setCatalog] = useState<CatalogBootstrapDto | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [selectedProvinceId, setSelectedProvinceId] = useState('');
+  const [estimate, setEstimate] = useState<OnRoadCostDto | null>(null);
+  const [estimateLoading, setEstimateLoading] = useState(false);
+  const [estimateError, setEstimateError] = useState<string | null>(null);
+
+  const [wishlistBusy, setWishlistBusy] = useState(false);
+  const [bookingNotice, setBookingNotice] = useState<string | null>(null);
+
+  const loadDetail = useCallback(async () => {
+    if (!id) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [detailData, bootstrapData] = await Promise.all([
+        apiGet<ListingDetailDto>(`/listings/${id}`),
+        apiGet<CatalogBootstrapDto>('/catalog/bootstrap'),
+      ]);
+      setListing(detailData);
+      setCatalog(bootstrapData);
+      setSelectedProvinceId(detailData.province.id);
+      setActiveImageIndex(0);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Không thể tải thông tin xe. Vui lòng thử lại.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void loadDetail();
+  }, [loadDetail]);
+
+  useEffect(() => {
+    if (!id || !selectedProvinceId) return;
+    setEstimateLoading(true);
+    setEstimateError(null);
+    void apiGet<OnRoadCostDto>(`/listings/${id}/on-road-cost?provinceId=${selectedProvinceId}`)
+      .then(setEstimate)
+      .catch((err) => {
+        setEstimateError(
+          err instanceof ApiError ? err.message : 'Không thể tính chi phí lăn bánh.',
+        );
+      })
+      .finally(() => setEstimateLoading(false));
+  }, [id, selectedProvinceId]);
+
+  async function handleToggleWishlist(): Promise<void> {
+    if (!listing || user?.role !== 'BUYER' || wishlistBusy) return;
+    setWishlistBusy(true);
+    try {
+      if (listing.isWishlisted) {
+        await apiDelete(`/wishlist/${listing.id}`);
+        setListing({ ...listing, isWishlisted: false });
+      } else {
+        await apiPost('/wishlist', { listingId: listing.id });
+        setListing({ ...listing, isWishlisted: true });
+      }
+    } catch {
+      // Non-blocking
+    } finally {
+      setWishlistBusy(false);
+    }
+  }
+
+  const activeImage = listing?.images[activeImageIndex] ?? listing?.images[0] ?? null;
+  const canWishlist =
+    user?.role === 'BUYER' &&
+    listing !== null &&
+    (listing.status === 'AVAILABLE' || listing.status === 'RESERVED');
+
+  return (
+    <div className="min-h-screen bg-canvas">
+      <AppHeader />
+
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-primary-600"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Quay lại danh sách xe
+        </Link>
+
+        {loading ? (
+          <div className="mt-6 h-96 animate-pulse rounded-2xl border border-line bg-surface" />
+        ) : error || !listing ? (
+          <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
+            <p className="text-base font-semibold text-rose-700">
+              {error ?? 'Không tìm thấy tin đăng.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => void loadDetail()}
+              className="mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white"
+            >
+              Thử lại
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6 space-y-8">
+            {listing.isSold && (
+              <div
+                role="status"
+                className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900"
+              >
+                <AlertTriangle className="size-5 shrink-0 text-amber-600" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-bold">Xe này đã được bán</p>
+                  <p className="text-xs text-amber-800">
+                    Thông tin hiển thị để tham khảo; chức năng đặt lịch xem xe đã được khóa.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+              <section className="space-y-4">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-subtle">
+                  {activeImage ? (
+                    <img
+                      src={activeImage.url}
+                      alt={listing.title}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <div className="grid size-full place-items-center">
+                      <CarFront className="size-16 text-primary-600/40" aria-hidden="true" />
+                    </div>
+                  )}
+                  <span className="absolute left-4 top-4">
+                    <StatusBadge tone={STATUS_TONES[listing.status]}>
+                      {STATUS_LABELS[listing.status]}
+                    </StatusBadge>
+                  </span>
+                </div>
+
+                {listing.images.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {listing.images.map((image, index) => (
+                      <button
+                        key={image.id}
+                        type="button"
+                        onClick={() => setActiveImageIndex(index)}
+                        className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                          index === activeImageIndex
+                            ? 'border-primary-600'
+                            : 'border-transparent opacity-75 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={image.url}
+                          alt={`${listing.title} - ảnh ${index + 1}`}
+                          className="size-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="rounded-2xl border border-line bg-surface p-6">
+                  <h2 className="text-lg font-bold text-ink">Thông số kỹ thuật</h2>
+                  <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div className="flex items-start gap-3">
+                      <CarFront className="mt-0.5 size-4 text-ink-muted" aria-hidden="true" />
+                      <div>
+                        <dt className="text-xs text-ink-muted">Hãng / Dòng / Kiểu dáng</dt>
+                        <dd className="text-sm font-semibold text-ink">
+                          {listing.make.name} {listing.model.name} · {listing.bodyType.name}
+                        </dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Calendar className="mt-0.5 size-4 text-ink-muted" aria-hidden="true" />
+                      <div>
+                        <dt className="text-xs text-ink-muted">Năm sản xuất</dt>
+                        <dd className="tabular text-sm font-semibold text-ink">
+                          {listing.manufacturingYear}
+                        </dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Gauge className="mt-0.5 size-4 text-ink-muted" aria-hidden="true" />
+                      <div>
+                        <dt className="text-xs text-ink-muted">Số km đã đi (ODO)</dt>
+                        <dd className="tabular text-sm font-semibold text-ink">
+                          {formatOdo(listing.mileageOdo)}
+                        </dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Settings2 className="mt-0.5 size-4 text-ink-muted" aria-hidden="true" />
+                      <div>
+                        <dt className="text-xs text-ink-muted">Hộp số</dt>
+                        <dd className="text-sm font-semibold text-ink">
+                          {TRANSMISSION_LABELS[listing.transmission]}
+                        </dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Fuel className="mt-0.5 size-4 text-ink-muted" aria-hidden="true" />
+                      <div>
+                        <dt className="text-xs text-ink-muted">Nhiên liệu</dt>
+                        <dd className="text-sm font-semibold text-ink">
+                          {FUEL_LABELS[listing.fuelType]}
+                        </dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <MapPin className="mt-0.5 size-4 text-ink-muted" aria-hidden="true" />
+                      <div>
+                        <dt className="text-xs text-ink-muted">Khu vực</dt>
+                        <dd className="text-sm font-semibold text-ink">{listing.province.name}</dd>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <ShieldCheck className="mt-0.5 size-4 text-ink-muted" aria-hidden="true" />
+                      <div>
+                        <dt className="text-xs text-ink-muted">Pháp lý & Đăng kiểm</dt>
+                        <dd className="text-sm font-semibold text-ink">{listing.legalStatus}</dd>
+                      </div>
+                    </div>
+                    {listing.exteriorColor && (
+                      <div>
+                        <dt className="text-xs text-ink-muted">Màu ngoại thất</dt>
+                        <dd className="text-sm font-semibold text-ink">{listing.exteriorColor}</dd>
+                      </div>
+                    )}
+                    {listing.origin && (
+                      <div>
+                        <dt className="text-xs text-ink-muted">Xuất xứ</dt>
+                        <dd className="text-sm font-semibold text-ink">{listing.origin}</dd>
+                      </div>
+                    )}
+                  </dl>
+
+                  {listing.description && (
+                    <div className="mt-6 border-t border-line pt-5">
+                      <h3 className="text-sm font-bold text-ink">Mô tả chi tiết</h3>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
+                        {listing.description}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <aside className="space-y-5">
+                <div className="rounded-2xl border border-line bg-surface p-6">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    {listing.make.name} · {listing.manufacturingYear}
+                  </p>
+                  <h1 className="mt-1 text-2xl font-extrabold text-ink">{listing.title}</h1>
+
+                  <div className="mt-4">
+                    <p className="tabular text-3xl font-extrabold text-primary-600">
+                      {formatVndExact(listing.askingPrice)}
+                    </p>
+                    <p className="tabular mt-0.5 text-xs text-ink-muted">
+                      Hiển thị rút gọn: {formatVndCompact(listing.askingPrice)}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex flex-col gap-3">
+                    <button
+                      type="button"
+                      disabled={!listing.canBook}
+                      onClick={() =>
+                        setBookingNotice(
+                          'Tính năng đặt lịch hẹn xem xe sẽ được mở ở Wave M4 (Transactions).',
+                        )
+                      }
+                      className="w-full rounded-xl bg-primary-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-muted"
+                    >
+                      {listing.canBook
+                        ? 'Đặt lịch xem xe'
+                        : listing.status === 'RESERVED'
+                          ? 'Xe đang được giữ chỗ'
+                          : 'Không thể đặt lịch'}
+                    </button>
+
+                    {canWishlist && (
+                      <button
+                        type="button"
+                        disabled={wishlistBusy}
+                        onClick={() => void handleToggleWishlist()}
+                        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+                          listing.isWishlisted
+                            ? 'border-rose-200 bg-rose-50 text-rose-700'
+                            : 'border-line bg-surface text-ink hover:bg-subtle'
+                        }`}
+                      >
+                        <Heart
+                          className={`size-4 ${listing.isWishlisted ? 'fill-current' : ''}`}
+                          aria-hidden="true"
+                        />
+                        {listing.isWishlisted ? 'Đã lưu vào danh sách' : 'Lưu xe yêu thích'}
+                      </button>
+                    )}
+
+                    {bookingNotice && (
+                      <p className="rounded-xl border border-primary-100 bg-primary-50 px-3 py-2 text-xs text-primary-700">
+                        {bookingNotice}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-line bg-surface p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-ink">Ước tính chi phí lăn bánh</h2>
+                    <CheckCircle2 className="size-4 text-emerald-600" aria-hidden="true" />
+                  </div>
+                  <p className="mt-1 text-xs text-ink-secondary">
+                    Tính toán từ biểu phí tỉnh/thành trên máy chủ.
+                  </p>
+
+                  <label className="mt-4 block text-xs font-semibold text-ink-secondary">
+                    Tỉnh / Thành phố đăng ký
+                    <select
+                      aria-label="Tỉnh thành ước tính lăn bánh"
+                      value={selectedProvinceId}
+                      onChange={(e) => setSelectedProvinceId(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-primary-600 focus:bg-surface focus:outline-none"
+                    >
+                      {catalog?.provinces.map((province) => (
+                        <option key={province.id} value={province.id}>
+                          {province.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  {estimateLoading ? (
+                    <div className="mt-4 h-36 animate-pulse rounded-xl bg-subtle" />
+                  ) : estimateError ? (
+                    <p className="mt-4 text-xs font-semibold text-rose-600">{estimateError}</p>
+                  ) : estimate ? (
+                    <div className="mt-4 space-y-2.5 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-ink-secondary">Giá xe</span>
+                        <span className="tabular font-semibold text-ink">
+                          {formatVndExact(estimate.askingPrice)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-ink-secondary">
+                          Thuế trước bạ ({Math.round(estimate.transferTaxRate * 100)}%)
+                        </span>
+                        <span className="tabular font-semibold text-ink">
+                          {formatVndExact(estimate.transferTaxAmount)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-ink-secondary">Phí cấp biển số</span>
+                        <span className="tabular font-semibold text-ink">
+                          {formatVndExact(estimate.licensePlateFee)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-ink-secondary">Phí bảo trì đường bộ</span>
+                        <span className="tabular font-semibold text-ink">
+                          {formatVndExact(estimate.roadMaintenanceFee)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-ink-secondary">Phí đăng kiểm</span>
+                        <span className="tabular font-semibold text-ink">
+                          {formatVndExact(estimate.inspectionFee)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-ink-secondary">Bảo hiểm TNDS</span>
+                        <span className="tabular font-semibold text-ink">
+                          {formatVndExact(estimate.civilInsuranceFee)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-t border-line pt-3 text-base font-extrabold text-primary-600">
+                        <span>Tổng lăn bánh dự kiến</span>
+                        <span className="tabular">{formatVndExact(estimate.totalOnRoadCost)}</span>
+                      </div>
+                      {estimate.fallbackApplied && (
+                        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                          Đang áp dụng biểu phí dự phòng mặc định cho tỉnh/thành này.
+                        </p>
+                      )}
+                      <p className="text-[11px] leading-relaxed text-ink-muted">
+                        {estimate.disclaimer}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="rounded-2xl border border-line bg-surface p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                        {listing.seller.sellerType === 'DEALERSHIP'
+                          ? 'Đại lý / Showroom'
+                          : 'Người bán cá nhân'}
+                      </p>
+                      <h2 className="mt-1 text-base font-bold text-ink">{listing.seller.name}</h2>
+                      {listing.seller.province && (
+                        <p className="mt-1 text-xs text-ink-secondary">{listing.seller.province}</p>
+                      )}
+                      {listing.seller.showroomAddress && (
+                        <p className="mt-1 text-xs text-ink-secondary">
+                          {listing.seller.showroomAddress}
+                        </p>
+                      )}
+                      {listing.seller.phone && (
+                        <p className="tabular mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                          <Phone className="size-3.5 text-primary-600" aria-hidden="true" />
+                          {listing.seller.phone}
+                        </p>
+                      )}
+                    </div>
+                    <Link
+                      to={`/sellers/${listing.seller.id}`}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-ink hover:bg-subtle"
+                    >
+                      <Store className="size-3.5" aria-hidden="true" />
+                      Xem gian hàng
+                    </Link>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

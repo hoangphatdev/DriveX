@@ -2,6 +2,10 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { ListingCardDto, StorefrontDto } from '@drivex/shared';
 import { PaginatedResult, paginate } from '../../common/http/paginated';
+import {
+  LISTING_CARD_INCLUDE,
+  toListingCard,
+} from '../../common/listing/listing-card';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import {
   STORAGE_SERVICE,
@@ -10,29 +14,6 @@ import {
 
 const SELLER_ROLES = ['INDIVIDUAL_SELLER', 'DEALER'] as const;
 const PUBLIC_STATUSES = ['AVAILABLE', 'RESERVED'] as const;
-
-const CARD_INCLUDE = {
-  make: { select: { id: true, name: true } },
-  model: { select: { id: true, name: true } },
-  bodyType: { select: { id: true, name: true } },
-  province: { select: { id: true, name: true } },
-  seller: {
-    select: {
-      id: true,
-      fullName: true,
-      sellerProfile: { select: { showroomName: true, sellerType: true } },
-    },
-  },
-  images: {
-    orderBy: { sortOrder: 'asc' },
-    select: {
-      isPrimary: true,
-      media: { select: { storageKey: true } },
-    },
-  },
-} satisfies Prisma.CarListingInclude;
-
-type ListingWithCardRelations = Prisma.CarListingGetPayload<{ include: typeof CARD_INCLUDE }>;
 
 @Injectable()
 export class SellersService {
@@ -77,7 +58,7 @@ export class SellersService {
       this.prisma.carListing.count({ where }),
       this.prisma.carListing.findMany({
         where,
-        include: CARD_INCLUDE,
+        include: LISTING_CARD_INCLUDE,
         orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
@@ -85,7 +66,7 @@ export class SellersService {
     ]);
 
     return paginate(
-      listings.map((listing) => this.toCard(listing)),
+      listings.map((listing) => toListingCard(listing, this.storage)),
       total,
       page,
       limit,
@@ -124,34 +105,5 @@ export class SellersService {
     }
 
     return seller;
-  }
-
-  private toCard(listing: ListingWithCardRelations): ListingCardDto {
-    const primary =
-      listing.images.find((image) => image.isPrimary) ?? listing.images[0] ?? null;
-
-    return {
-      id: listing.id,
-      title: listing.title,
-      status: listing.status as ListingCardDto['status'],
-      askingPrice: Number(listing.askingPrice),
-      manufacturingYear: listing.manufacturingYear,
-      mileageOdo: listing.mileageOdo,
-      transmission: listing.transmission,
-      fuelType: listing.fuelType,
-      make: listing.make,
-      model: listing.model,
-      bodyType: listing.bodyType,
-      province: listing.province,
-      primaryImageUrl: primary ? this.storage.getUrl(primary.media.storageKey) : null,
-      photoCount: listing.images.length,
-      seller: {
-        id: listing.seller.id,
-        name:
-          listing.seller.sellerProfile?.showroomName ?? listing.seller.fullName,
-        sellerType: listing.seller.sellerProfile?.sellerType ?? 'INDIVIDUAL',
-      },
-      publishedAt: listing.publishedAt?.toISOString() ?? null,
-    };
   }
 }

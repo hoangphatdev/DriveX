@@ -1,4 +1,4 @@
-import { CarFront, LayoutDashboard, LogIn, LogOut, Store, UserRound } from 'lucide-react';
+import { CarFront, Heart, LayoutDashboard, LogIn, LogOut, Store, UserRound } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../features/auth/auth-context';
@@ -39,15 +39,21 @@ export function AppHeader(): ReactElement {
         </Link>
 
         <nav className="hidden items-center gap-1 text-sm font-medium text-ink-secondary md:flex">
-          <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
+          <Link to="/" className="px-3 py-2 transition hover:text-primary-600">
             Mua xe
-          </span>
+          </Link>
           <Link to="/seller" className="px-3 py-2 transition hover:text-primary-600">
             Bán xe
           </Link>
-          <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
-            Lịch lái thử
-          </span>
+          {user?.role === 'BUYER' ? (
+            <Link to="/buyer" className="px-3 py-2 transition hover:text-primary-600">
+              Xe đã lưu
+            </Link>
+          ) : (
+            <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
+              Lịch lái thử
+            </span>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -59,6 +65,15 @@ export function AppHeader(): ReactElement {
                 <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                 {ROLE_LABELS[user.role]}
               </span>
+              {user.role === 'BUYER' && (
+                <Link
+                  to="/buyer"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                >
+                  <Heart className="size-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Xe đã lưu</span>
+                </Link>
+              )}
               {isSellerRole(user.role) && (
                 <>
                   <Link

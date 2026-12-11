@@ -10,9 +10,17 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import type { SellerListingDto, SellerSummaryDto } from '@drivex/shared';
+import type {
+  ListingCardDto,
+  ListingDetailDto,
+  OnRoadCostDto,
+  SellerListingDto,
+  SellerSummaryDto,
+} from '@drivex/shared';
 import { PaginatedResult } from '../../common/http/paginated';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { OptionalAuth } from '../../common/decorators/optional-auth.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthenticatedUser } from '../../common/types/request';
 import {
@@ -21,7 +29,44 @@ import {
   SellerListingQueryDto,
   UpdateListingDto,
 } from './dto/listing.dto';
+import { OnRoadCostQueryDto, PublicListingQueryDto } from './dto/public-listing-query.dto';
+import { ListingSearchService } from './listing-search.service';
 import { ListingsService } from './listings.service';
+import { OnRoadCostService } from './on-road-cost.service';
+
+@Controller('listings')
+export class PublicListingsController {
+  constructor(
+    private readonly searchService: ListingSearchService,
+    private readonly listings: ListingsService,
+    private readonly onRoadCost: OnRoadCostService,
+  ) {}
+
+  @Public()
+  @Get()
+  search(@Query() query: PublicListingQueryDto): Promise<PaginatedResult<ListingCardDto>> {
+    return this.searchService.search(query);
+  }
+
+  @OptionalAuth()
+  @Get(':id')
+  detail(
+    @Param('id', new ParseUUIDPipe()) listingId: string,
+    @CurrentUser() user?: AuthenticatedUser,
+  ): Promise<ListingDetailDto> {
+    return this.listings.getPublicDetail(listingId, user ?? null);
+  }
+
+  @OptionalAuth()
+  @Get(':id/on-road-cost')
+  estimateOnRoadCost(
+    @Param('id', new ParseUUIDPipe()) listingId: string,
+    @Query() query: OnRoadCostQueryDto,
+    @CurrentUser() user?: AuthenticatedUser,
+  ): Promise<OnRoadCostDto> {
+    return this.onRoadCost.estimate(listingId, query.provinceId, user ?? null);
+  }
+}
 
 @Controller('seller')
 @Roles('INDIVIDUAL_SELLER', 'DEALER')

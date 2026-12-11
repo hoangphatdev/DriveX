@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { IS_OPTIONAL_AUTH_KEY } from '../decorators/optional-auth.decorator';
 import type { AuthenticatedUser, DriveXRequest } from '../types/request';
 
 @Injectable()
@@ -21,8 +22,17 @@ export class JwtAuthGuard implements CanActivate {
       return true;
     }
 
+    const isOptional = this.reflector.getAllAndOverride<boolean>(IS_OPTIONAL_AUTH_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
     const request = context.switchToHttp().getRequest<DriveXRequest>();
     const token = request.cookies?.access_token as string | undefined;
+
+    if (!token && isOptional) {
+      return true;
+    }
 
     if (!token) {
       throw new UnauthorizedException({

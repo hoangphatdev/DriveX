@@ -23,6 +23,15 @@ export type ListingStatus = (typeof LISTING_STATUSES)[number];
 export const PUBLIC_LISTING_STATUSES = ['AVAILABLE', 'RESERVED'] as const;
 export type PublicListingStatus = (typeof PUBLIC_LISTING_STATUSES)[number];
 
+/** Public search sort options (`api-spec` §3.4). */
+export const LISTING_SORT_OPTIONS = [
+  'newest',
+  'price_asc',
+  'price_desc',
+  'odo_asc',
+] as const;
+export type ListingSort = (typeof LISTING_SORT_OPTIONS)[number];
+
 export const TRANSMISSIONS = ['AT', 'MT'] as const;
 export type Transmission = (typeof TRANSMISSIONS)[number];
 
