@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { Prisma, type ListingStatus } from '@prisma/client';
 import type {
+  ListingDetailDto,
   ListingImageDto,
   ListingImageInputDto,
   SellerListingDto,
@@ -27,6 +28,8 @@ import {
   STORAGE_SERVICE,
   type StorageService,
 } from '../../common/storage/storage.interface';
+import type { AuthenticatedUser } from '../../common/types/request';
+import { buildListingSearchText } from '../../common/utils/search-text';
 import type { CreateListingDto, UpdateListingDto } from './dto/listing.dto';
 
 const LISTING_INCLUDE = {
@@ -39,6 +42,41 @@ const LISTING_INCLUDE = {
     include: { media: { select: { storageKey: true } } },
   },
 } satisfies Prisma.CarListingInclude;
+
+const DETAIL_INCLUDE = {
+  make: { select: { id: true, name: true } },
+  model: { select: { id: true, name: true } },
+  bodyType: { select: { id: true, name: true } },
+  province: { select: { id: true, name: true } },
+  images: {
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      id: true,
+      mediaId: true,
+      sortOrder: true,
+      isPrimary: true,
+      media: { select: { storageKey: true } },
+    },
+  },
+  seller: {
+    select: {
+      id: true,
+      fullName: true,
+      phone: true,
+      province: { select: { name: true } },
+      sellerProfile: {
+        select: {
+          sellerType: true,
+          showroomName: true,
+          showroomAddress: true,
+          bio: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.CarListingInclude;
+
+const PUBLICLY_VIEWABLE_STATUSES: ListingStatus[] = ['AVAILABLE', 'RESERVED', 'SOLD'];
 
 type ListingWithRelations = Prisma.CarListingGetPayload<{ include: typeof LISTING_INCLUDE }>;
 type PrismaClientLike = PrismaService | Prisma.TransactionClient;
@@ -122,6 +160,102 @@ export class ListingsService {
     };
   }
 
+  /**
+   * `GET /listings/:id` — public detail. `SOLD` stays reachable by direct URL
+   * (`BR-01`); `DRAFT`/`PENDING_APPROVAL`/`REJECTED` are owner/Admin only.
+   */
+  async getPublicDetail(
+    listingId: string,
+    viewer: AuthenticatedUser | null,
+  ): Promise<ListingDetailDto> {
+    const listing = await this.prisma.carListing.findUnique({
+      where: { id: listingId },
+      include: DETAIL_INCLUDE,
+    });
+
+    if (!listing) {
+      throw new NotFoundException({
+        code: 'LISTING_NOT_FOUND',
+        message: 'Listing was not found.',
+      });
+    }
+
+    const isOwner = viewer?.sub === listing.sellerId;
+    const isAdmin = viewer?.role === 'ADMIN';
+
+    if (!PUBLICLY_VIEWABLE_STATUSES.includes(listing.status) && !isOwner && !isAdmin) {
+      throw new ForbiddenException({
+        code: 'NOT_RESOURCE_OWNER',
+        message: 'This listing is not publicly visible.',
+      });
+    }
+
+    const isWishlisted =
+      viewer?.role === 'BUYER'
+        ? Boolean(
+            await this.prisma.wishlist.findUnique({
+              where: {
+                buyerId_listingId: {
+                  buyerId: viewer.sub,
+                  listingId: listing.id,
+                },
+              },
+              select: { buyerId: true },
+            }),
+          )
+        : false;
+
+    const images: ListingImageDto[] = listing.images.map((image) => ({
+      id: image.id,
+      mediaId: image.mediaId,
+      url: this.storage.getUrl(image.media.storageKey),
+      sortOrder: image.sortOrder,
+      isPrimary: image.isPrimary,
+    }));
+    const primary = listing.images.find((image) => image.isPrimary) ?? listing.images[0];
+
+    return {
+      id: listing.id,
+      title: listing.title,
+      status: listing.status,
+      askingPrice: Number(listing.askingPrice),
+      manufacturingYear: listing.manufacturingYear,
+      mileageOdo: listing.mileageOdo,
+      transmission: listing.transmission,
+      fuelType: listing.fuelType,
+      make: listing.make,
+      model: listing.model,
+      bodyType: listing.bodyType,
+      province: listing.province,
+      primaryImageUrl: primary ? this.storage.getUrl(primary.media.storageKey) : null,
+      photoCount: listing.images.length,
+      description: listing.description,
+      exteriorColor: listing.exteriorColor,
+      origin: listing.origin,
+      legalStatus: listing.legalStatus,
+      images,
+      seller: {
+        id: listing.seller.id,
+        name:
+          listing.seller.sellerProfile?.showroomName ?? listing.seller.fullName,
+        sellerType: listing.seller.sellerProfile?.sellerType ?? 'INDIVIDUAL',
+        showroomName: listing.seller.sellerProfile?.showroomName ?? null,
+        showroomAddress: listing.seller.sellerProfile?.showroomAddress ?? null,
+        province: listing.seller.province?.name ?? null,
+        phone: listing.seller.phone,
+        bio: listing.seller.sellerProfile?.bio ?? null,
+      },
+      publishedAt: listing.publishedAt?.toISOString() ?? null,
+      isSold: listing.status === 'SOLD',
+      canBook: listing.status === 'AVAILABLE',
+      isWishlisted,
+      moderation:
+        (isOwner || isAdmin) && listing.rejectionReason
+          ? { rejectionReason: listing.rejectionReason }
+          : null,
+    };
+  }
+
   async create(sellerId: string, dto: CreateListingDto): Promise<SellerListingDto> {
     const seller = await this.prisma.user.findUnique({
       where: { id: sellerId },
@@ -176,6 +310,7 @@ export class ListingsService {
       });
 
       await this.replaceImages(tx, created.id, sellerId, images);
+      await this.refreshSearchText(tx, created.id);
 
       return tx.carListing.findUniqueOrThrow({
         where: { id: created.id },
@@ -284,6 +419,8 @@ export class ListingsService {
       if (images !== undefined) {
         await this.replaceImages(tx, current.id, sellerId, images);
       }
+
+      await this.refreshSearchText(tx, current.id);
 
       return tx.carListing.findUniqueOrThrow({
         where: { id: current.id },
@@ -738,6 +875,43 @@ export class ListingsService {
         message: `Individual sellers can have at most ${INDIVIDUAL_SELLER_AVAILABLE_QUOTA} available listings.`,
       });
     }
+  }
+
+  /**
+   * Keeps the denormalized trigram column aligned with the display fields
+   * (`database-schema` §5.1). Called inside listing create/update transactions.
+   */
+  private async refreshSearchText(
+    tx: Prisma.TransactionClient,
+    listingId: string,
+  ): Promise<void> {
+    const row = await tx.carListing.findUnique({
+      where: { id: listingId },
+      select: {
+        title: true,
+        make: { select: { name: true } },
+        model: { select: { name: true } },
+        bodyType: { select: { name: true } },
+        province: { select: { name: true } },
+      },
+    });
+
+    if (!row) {
+      return;
+    }
+
+    await tx.carListing.update({
+      where: { id: listingId },
+      data: {
+        searchText: buildListingSearchText([
+          row.title,
+          row.make.name,
+          row.model.name,
+          row.bodyType.name,
+          row.province.name,
+        ]),
+      },
+    });
   }
 
   private toDto(listing: ListingWithRelations): SellerListingDto {

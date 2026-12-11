@@ -17,6 +17,7 @@ import { ListingsModule } from './modules/listings/listings.module';
 import { MediaModule } from './modules/media/media.module';
 import { SellersModule } from './modules/sellers/sellers.module';
 import { UsersModule } from './modules/users/users.module';
+import { WishlistModule } from './modules/wishlist/wishlist.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { UsersModule } from './modules/users/users.module';
     SellersModule,
     MediaModule,
     ListingsModule,
+    WishlistModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

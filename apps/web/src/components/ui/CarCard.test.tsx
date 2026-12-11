@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import type { ListingCardDto } from '@drivex/shared';
 import { CarCard } from './CarCard';
@@ -24,7 +25,11 @@ const listing: ListingCardDto = {
 
 describe('CarCard', () => {
   it('renders the lifecycle state and BR-12 compact price', () => {
-    render(<CarCard listing={listing} />);
+    render(
+      <MemoryRouter>
+        <CarCard listing={listing} />
+      </MemoryRouter>,
+    );
 
     expect(screen.getByText('2021 Mazda CX-5 2.0 Premium')).toBeInTheDocument();
     expect(screen.getByText('Đã giữ chỗ')).toBeInTheDocument();

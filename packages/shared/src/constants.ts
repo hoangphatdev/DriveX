@@ -35,6 +35,10 @@ export const FALLBACK_ON_ROAD_FEES = {
 export const ON_ROAD_FALLBACK_DISCLAIMER =
   'Estimated with default Vietnam fees because no regional fee schedule is configured for this province.';
 
+/** Mandatory legal disclaimer on every estimator response (`BR-06`). */
+export const ON_ROAD_COST_DISCLAIMER =
+  'Figures are reference estimates only. Final amounts depend on official tax and registration authorities.';
+
 /** `BR-04`: only these fields may change without re-approval. */
 export const NON_CRITICAL_LISTING_FIELDS = ['description', 'exteriorColor'] as const;
 

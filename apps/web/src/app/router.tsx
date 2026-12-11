@@ -1,8 +1,11 @@
 import { createBrowserRouter } from 'react-router';
 import { AuthPage } from '../features/auth/AuthPage';
 import { ProfilePage } from '../features/auth/ProfilePage';
+import { BuyerDashboardPage } from '../features/buyer/BuyerDashboardPage';
 import { FoundationPage } from '../features/foundation/FoundationPage';
 import { NotFoundPage } from '../features/foundation/NotFoundPage';
+import { ListingDetailPage } from '../features/listings/ListingDetailPage';
+import { MarketplacePage } from '../features/listings/MarketplacePage';
 import { ListingFormPage } from '../features/seller/ListingFormPage';
 import { SellerDashboardPage } from '../features/seller/SellerDashboardPage';
 import { StorefrontPage } from '../features/sellers/StorefrontPage';
@@ -10,7 +13,19 @@ import { StorefrontPage } from '../features/sellers/StorefrontPage';
 export const router = createBrowserRouter([
   {
     path: '/',
+    element: <MarketplacePage />,
+  },
+  {
+    path: '/foundation',
     element: <FoundationPage />,
+  },
+  {
+    path: '/listings/:id',
+    element: <ListingDetailPage />,
+  },
+  {
+    path: '/buyer',
+    element: <BuyerDashboardPage />,
   },
   {
     path: '/auth',
