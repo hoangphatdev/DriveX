@@ -74,6 +74,8 @@ All jobs run on `ubuntu-latest`. Playwright traces/reports upload as artifacts o
 | `2026-12-12` | `831ae4a` + Phase 4 tree | workflow added | hosted GitHub run | **NOT RUN** (no push from this environment) | First push/PR will execute `ci.yml` |
 | `2026-12-12` | `1ac4dbb` (pushed) | `push` to `main` | GitHub Actions run #1 queued at first check | `QUEUED` at check time | `https://github.com/hoangphatdev/DriveX/actions/runs/48832127066` |
 | `2026-12-12` | clean clone of `1ac4dbb` | local clean-clone verification | install → **prisma generate** → build → unit → API e2e | PASS after fix (initial build failed without generated Prisma Client — generate step added to all jobs + `prisma:generate` script) | `/tmp/opencode/drivex-clean` (local only) |
+| `2026-12-12` | `1ac4dbb` / `cb7910e` | `push` runs #1–#2 | hosted CI | **FAIL at `actions/checkout@v4`** — annotations: `couldn't find remote ref <event-sha>` (git exit 128) on both runs; subsequent jobs skipped | [run #1](https://github.com/hoangphatdev/DriveX/actions/runs/48832127066), [run #2](https://github.com/hoangphatdev/DriveX/actions/runs/48832516869) |
+| `2026-12-12` | fix commit | `push` run #3 | hosted CI | Fix: `fetch-depth: 0` on all checkouts + untrack `apps/prototype/node_modules` & `dist` (6,156 files) | This commit |
 
 Local equivalents already executed green: typecheck, lint, build, unit (16), API e2e (34), Playwright (15, cold start), 10k perf. The hosted run additionally proves fresh-checkout install, service-container PostgreSQL, and browser installation.
 
