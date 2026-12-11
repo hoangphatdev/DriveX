@@ -72,6 +72,8 @@ All jobs run on `ubuntu-latest`. Playwright traces/reports upload as artifacts o
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `2026-12-11` | Phase 3/4 tree | local equivalents | typecheck, lint, build, unit, API e2e, Playwright, perf | PASS (local) | `docs/quality/*` |
 | `2026-12-12` | `831ae4a` + Phase 4 tree | workflow added | hosted GitHub run | **NOT RUN** (no push from this environment) | First push/PR will execute `ci.yml` |
+| `2026-12-12` | `1ac4dbb` (pushed) | `push` to `main` | GitHub Actions run #1 queued at first check | `QUEUED` at check time | `https://github.com/hoangphatdev/DriveX/actions/runs/48832127066` |
+| `2026-12-12` | clean clone of `1ac4dbb` | local clean-clone verification | install → **prisma generate** → build → unit → API e2e | PASS after fix (initial build failed without generated Prisma Client — generate step added to all jobs + `prisma:generate` script) | `/tmp/opencode/drivex-clean` (local only) |
 
 Local equivalents already executed green: typecheck, lint, build, unit (16), API e2e (34), Playwright (15, cold start), 10k perf. The hosted run additionally proves fresh-checkout install, service-container PostgreSQL, and browser installation.
 
