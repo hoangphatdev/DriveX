@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Browser E2E performs many logins from one IP; mirror the API e2e setup so the
+// auth rate limiter does not flake the suite. Override by exporting the env var.
+process.env.AUTH_RATE_LIMIT ??= '1000';
+
 export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   testDir: './e2e',

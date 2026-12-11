@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  CalendarDays,
   CarFront,
   CheckCircle2,
   CircleAlert,
@@ -10,10 +11,13 @@ import {
   Store,
   Truck,
   X,
+  XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link, Navigate } from 'react-router';
 import type {
+  AppointmentDto,
+  AppointmentStatus,
   ListingStatus,
   SellerListingDto,
   SellerSummaryDto,
@@ -39,16 +43,47 @@ function toMessage(cause: unknown): string {
   return cause instanceof ApiError ? cause.message : 'Không thể kết nối máy chủ.';
 }
 
+const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
+  PENDING: 'Chờ xác nhận',
+  CONFIRMED: 'Đã xác nhận',
+  DECLINED: 'Đã từ chối',
+  COMPLETED: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+};
+
+const APPOINTMENT_STATUS_TONES: Record<
+  AppointmentStatus,
+  'available' | 'reserved' | 'sold' | 'neutral'
+> = {
+  PENDING: 'reserved',
+  CONFIRMED: 'available',
+  DECLINED: 'sold',
+  COMPLETED: 'available',
+  CANCELLED: 'neutral',
+};
+
+const SLOT_LABELS: Record<AppointmentDto['timeSlot'], string> = {
+  SLOT_09_00_10_30: '09:00 – 10:30',
+  SLOT_14_00_15_30: '14:00 – 15:30',
+  SLOT_16_00_17_30: '16:00 – 17:30',
+};
+
 export function SellerDashboardPage(): ReactElement {
   const { user, loading: authLoading } = useAuth();
 
   const [summary, setSummary] = useState<SellerSummaryDto | null>(null);
   const [listings, setListings] = useState<SellerListingDto[]>([]);
+  const [appointments, setAppointments] = useState<AppointmentDto[]>([]);
+  const [tab, setTab] = useState<'inventory' | 'appointments'>('inventory');
   const [filter, setFilter] = useState<StatusFilter>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
   const [soldTarget, setSoldTarget] = useState<SellerListingDto | null>(null);
+  const [apptBusyId, setApptBusyId] = useState<string | null>(null);
+  const [declineTarget, setDeclineTarget] = useState<AppointmentDto | null>(null);
+  const [declineReason, setDeclineReason] = useState('');
+  const [declineError, setDeclineError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,12 +91,14 @@ export function SellerDashboardPage(): ReactElement {
 
     try {
       const statusQuery = filter === 'ALL' ? '' : `&status=${filter}`;
-      const [summaryData, page] = await Promise.all([
+      const [summaryData, page, appointmentPage] = await Promise.all([
         apiGet<SellerSummaryDto>('/seller/summary'),
         apiGetPaginated<SellerListingDto>(`/seller/listings?page=1&limit=50${statusQuery}`),
+        apiGetPaginated<AppointmentDto>('/seller/appointments?page=1&limit=50'),
       ]);
       setSummary(summaryData);
       setListings(page.data);
+      setAppointments(appointmentPage.data);
     } catch (cause) {
       setError(toMessage(cause));
     } finally {
@@ -124,6 +161,51 @@ export function SellerDashboardPage(): ReactElement {
     }
   }
 
+  async function runAppointmentAction(
+    appointment: AppointmentDto,
+    action: 'confirm' | 'complete',
+  ): Promise<void> {
+    setApptBusyId(appointment.id);
+    setError(null);
+
+    try {
+      await apiPost(`/appointments/${appointment.id}/${action}`);
+      await load();
+    } catch (cause) {
+      setError(toMessage(cause));
+    } finally {
+      setApptBusyId(null);
+    }
+  }
+
+  async function submitDecline(): Promise<void> {
+    if (!declineTarget) {
+      return;
+    }
+
+    if (!declineReason.trim()) {
+      setDeclineError('Vui lòng nhập lý do từ chối lịch hẹn.');
+      return;
+    }
+
+    setApptBusyId(declineTarget.id);
+    setDeclineError(null);
+
+    try {
+      await apiPost(`/appointments/${declineTarget.id}/decline`, {
+        reason: declineReason.trim(),
+      });
+      setDeclineTarget(null);
+      setDeclineReason('');
+      await load();
+    } catch (cause) {
+      setError(toMessage(cause));
+      setDeclineError(toMessage(cause));
+    } finally {
+      setApptBusyId(null);
+    }
+  }
+
   const kpis = [
     { label: 'Tổng tin đăng', value: summary?.total ?? 0, tone: 'text-ink' },
     { label: 'Đang bán', value: summary?.available ?? 0, tone: 'text-emerald-700' },
@@ -183,7 +265,37 @@ export function SellerDashboardPage(): ReactElement {
           ))}
         </section>
 
-        <section className="mt-8">
+        <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Kênh người bán">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'inventory'}
+            onClick={() => setTab('inventory')}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              tab === 'inventory'
+                ? 'bg-primary-600 text-white'
+                : 'border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
+            }`}
+          >
+            Tin đăng của tôi
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'appointments'}
+            onClick={() => setTab('appointments')}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              tab === 'appointments'
+                ? 'bg-primary-600 text-white'
+                : 'border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
+            }`}
+          >
+            Lịch hẹn đến ({appointments.length})
+          </button>
+        </div>
+
+        {tab === 'inventory' && (
+        <section className="mt-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold tracking-tight text-ink">Xe của tôi</h2>
@@ -352,6 +464,174 @@ export function SellerDashboardPage(): ReactElement {
             </div>
           )}
         </section>
+        )}
+
+        {tab === 'appointments' && (
+          <section className="mt-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold tracking-tight text-ink">Lịch hẹn đến</h2>
+                <p className="mt-1 text-sm text-ink-secondary">
+                  Yêu cầu xem xe từ người mua trên các tin đăng của bạn.
+                </p>
+              </div>
+              <p className="text-xs text-ink-muted">
+                {loading ? 'Đang tải…' : `${appointments.length} lịch hẹn`}
+              </p>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800"
+              >
+                <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                {error}
+              </div>
+            )}
+
+            {loading ? (
+              <div className="mt-6 grid place-items-center rounded-2xl border border-line bg-surface py-16">
+                <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+              </div>
+            ) : appointments.length === 0 ? (
+              <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
+                <CalendarDays className="mx-auto size-8 text-ink-muted" aria-hidden="true" />
+                <p className="mt-2 text-sm text-ink-secondary">
+                  Chưa có lịch hẹn nào từ người mua.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {appointments.map((appointment) => {
+                  const busy = apptBusyId === appointment.id;
+                  return (
+                    <article
+                      key={appointment.id}
+                      className="rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5"
+                    >
+                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+                        <div className="flex min-w-0 flex-1 items-start gap-4">
+                          <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-subtle">
+                            {appointment.listing.primaryImageUrl ? (
+                              <img
+                                src={appointment.listing.primaryImageUrl}
+                                alt={appointment.listing.title}
+                                className="size-full object-cover"
+                              />
+                            ) : (
+                              <CarFront
+                                className="size-8 text-primary-600/40"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link
+                                to={`/listings/${appointment.listingId}`}
+                                className="truncate text-base font-bold text-ink hover:text-primary-600"
+                              >
+                                {appointment.listing.title}
+                              </Link>
+                              <StatusBadge
+                                tone={APPOINTMENT_STATUS_TONES[appointment.status]}
+                              >
+                                {APPOINTMENT_STATUS_LABELS[appointment.status]}
+                              </StatusBadge>
+                            </div>
+                            <p className="tabular mt-1 text-xs font-semibold text-ink-secondary">
+                              {appointment.scheduledDate} ·{' '}
+                              {SLOT_LABELS[appointment.timeSlot]}
+                            </p>
+                            <p className="mt-1 text-xs text-ink-secondary">
+                              Người mua: <strong>{appointment.buyerName}</strong>
+                              {appointment.buyerPhone && (
+                                <>
+                                  {' '}
+                                  ·{' '}
+                                  <a
+                                    href={`tel:${appointment.buyerPhone}`}
+                                    className="font-semibold text-primary-600 hover:underline"
+                                  >
+                                    {appointment.buyerPhone}
+                                  </a>
+                                </>
+                              )}
+                            </p>
+                            {appointment.note && (
+                              <p className="mt-1 text-xs text-ink-muted">
+                                Ghi chú: {appointment.note}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                          {appointment.status === 'PENDING' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void runAppointmentAction(appointment, 'confirm')}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                              >
+                                <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                                Xác nhận
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                  setDeclineTarget(appointment);
+                                  setDeclineReason('');
+                                  setDeclineError(null);
+                                }}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
+                              >
+                                <XCircle className="size-3.5" aria-hidden="true" />
+                                Từ chối
+                              </button>
+                            </>
+                          )}
+                          {appointment.status === 'CONFIRMED' && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void runAppointmentAction(appointment, 'complete')}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+                            >
+                              <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                              Đánh dấu hoàn thành
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {appointment.declineReason && (
+                        <div className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            <strong>Lý do từ chối:</strong> {appointment.declineReason}
+                          </span>
+                        </div>
+                      )}
+                      {appointment.cancellationReason && (
+                        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            <strong>Lý do hủy:</strong> {appointment.cancellationReason}
+                          </span>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
       </main>
 
       {soldTarget && (
@@ -412,6 +692,73 @@ export function SellerDashboardPage(): ReactElement {
                 Xác nhận đã bán
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {declineTarget && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 px-4"
+          role="presentation"
+          onClick={() => setDeclineTarget(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Từ chối lịch hẹn"
+            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 className="text-lg font-bold text-ink">Từ chối lịch hẹn xem xe</h2>
+            <p className="mt-1 text-sm text-ink-secondary">
+              {declineTarget.listing.title} · {declineTarget.buyerName} ·{' '}
+              {declineTarget.scheduledDate}
+            </p>
+
+            <form
+              className="mt-4 space-y-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submitDecline();
+              }}
+            >
+              <label className="block text-xs font-semibold text-ink-secondary">
+                Lý do từ chối (bắt buộc) *
+                <textarea
+                  rows={3}
+                  value={declineReason}
+                  onChange={(event) => setDeclineReason(event.target.value)}
+                  placeholder="VD: Xe đang bảo dưỡng định kỳ vào khung giờ này..."
+                  className="mt-1 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                />
+              </label>
+
+              {declineError && (
+                <p role="alert" className="text-xs font-semibold text-rose-700">
+                  {declineError}
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setDeclineTarget(null)}
+                  className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink-secondary"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={apptBusyId === declineTarget.id}
+                  className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  {apptBusyId === declineTarget.id && (
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  )}
+                  Xác nhận từ chối
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
