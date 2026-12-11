@@ -77,7 +77,8 @@ All jobs run on `ubuntu-latest`. Playwright traces/reports upload as artifacts o
 | `2026-12-12` | `1ac4dbb` / `cb7910e` | `push` runs #1–#2 | hosted CI | **FAIL at `actions/checkout@v4`** — annotations: `couldn't find remote ref <event-sha>` (git exit 128) on both runs; subsequent jobs skipped | [run #1](https://github.com/hoangphatdev/DriveX/actions/runs/48832127066), [run #2](https://github.com/hoangphatdev/DriveX/actions/runs/48832516869) |
 | `2026-12-12` | `815f64b` | `push` run #3 | hosted CI | **FAIL at checkout again** — new annotation: `mismatched algorithms: client sha1; server sha256`. This repository uses SHA-256 object format (`.git/config: extensions.objectformat=sha256`), which `actions/checkout@v4` cannot negotiate | [run #3](https://github.com/hoangphatdev/DriveX/actions/runs/48833354069) |
 | `2026-12-12` | `9887675` | `push` run #4 | hosted CI | **FAIL at checkout again** — same `mismatched algorithms: client sha1; server sha256` annotation despite checkout v5 (its `git init` still creates a SHA-1 repo) | [run #4](https://github.com/hoangphatdev/DriveX/actions/runs/48833722606) |
-| `2026-12-12` | fix commit | `push` run #5 | hosted CI | Fix: workflow env `GIT_DEFAULT_HASH: sha256` so runner `git init` matches the repository object format | This commit |
+| `2026-12-12` | `451eefe` | `push` run #5 | hosted CI | **Partial pass**: checkout (SHA-256) fixed — Quality job **SUCCESS** (all steps), Browser E2E job **SUCCESS**; API E2E job FAIL (`ts-jest`: `Cannot find module '@drivex/shared'` — shared `dist/` not built in that job on a clean runner) | [run #5](https://github.com/hoangphatdev/DriveX/actions/runs/48834031074) |
+| `2026-12-12` | fix commit | `push` run #6 | hosted CI | Fix: build `@drivex/shared` in e2e jobs before running suites | This commit |
 
 Local equivalents already executed green: typecheck, lint, build, unit (16), API e2e (34), Playwright (15, cold start), 10k perf. The hosted run additionally proves fresh-checkout install, service-container PostgreSQL, and browser installation.
 
@@ -88,5 +89,5 @@ Local equivalents already executed green: typecheck, lint, build, unit (16), API
 | ID | Gap | Owner | Target |
 | :--- | :--- | :--- | :--- |
 | `CI-01` | Canonical `docker compose up` smoke not yet in pipeline (no daemon on audit host) | DevOps | Phase 4 drill |
-| `CI-02` | No production Dockerfiles/image build job | DevOps/Architect | v1.1 hardening |
+| `CI-02` | Production Dockerfiles + `docker-compose.prod.yml` added; image builds NOT RUN yet (no Docker daemon on audit host) | DevOps | Add docker-build job / drill on a Docker-capable host |
 | `CI-03` | Performance record is a release-tag manual gate, not automated | DevOps/QA | DevOps Phase 4 |

@@ -82,7 +82,7 @@ Root scripts available: `dev`, `build`, `typecheck`, `lint`, `test`, `test:e2e`,
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `INF-01` | No CI workflow existed | Gates depend on developer machines; regressions merge unnoticed | **Added `.github/workflows/ci.yml`** (quality + api-e2e + browser-e2e jobs, PG16 service) | DevOps | This run |
 | `INF-02` | Canonical Docker path unverified (no daemon/plugin here) | Compose drift undetected | First GitHub-hosted CI run + `docker compose config/up` smoke in DevOps Phase 4 drill | DevOps | Next hosted run |
-| `INF-03` | No production Dockerfiles | Deployment topology undefined for container platforms | Design in Phase 2 follow-up (API + web static image, persistent/object media) | DevOps/Architect | v1.1 hardening |
+| `INF-03` | Production Dockerfiles added (`apps/api/Dockerfile`, `apps/web/Dockerfile` + nginx same-origin proxy, `docker-compose.prod.yml`) but **image builds NOT RUN** (no Docker daemon on audit host) | First build may surface layer/runtime issues | Build images in CI (docker build job) and run the Phase 4 deploy drill | DevOps | Next DevOps iteration |
 | `INF-04` | Media on local disk (`ADR-05`) | Files lost on ephemeral redeploy | Persistent disk (single-instance) or `StorageService` object-storage adapter | DevOps/Dev | Before multi-instance prod |
 | `INF-05` | No backup/restore drill recorded | Unproven recovery | Execute `backup-restore.md` drill against staging | DevOps | Phase 4 drill |
 | `INF-06` | Full responsive/a11y sweep open (`DEF-006`) | Mobile UX defects escape | Add mobile-viewport Playwright cases per screen + a11y pass (QA-owned) | QA | v1.1 / W-001 expiry |

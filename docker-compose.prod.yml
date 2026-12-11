@@ -1,0 +1,67 @@
+# Production-like topology (single host). Secrets come from the environment /
+# secret store — never commit real values.
+#
+#   POSTGRES_PASSWORD=... JWT_ACCESS_SECRET=... JWT_REFRESH_SECRET=... \
+#     docker compose -f docker-compose.prod.yml up -d --build
+#
+# Apply migrations before first boot of a new release:
+#   docker compose -f docker-compose.prod.yml run --rm api \
+#     sh -c "pnpm db:deploy"   # or run from a release job against DATABASE_URL
+#
+# The browser hits only the web origin; nginx proxies /api and /uploads to the
+# api service (same-origin cookies, ADR-13). Media files live on the
+# api_uploads volume (ADR-05 local-disk topology, single instance only).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: drivex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: drivex
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - drivex_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U drivex -d drivex']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      TZ: Asia/Ho_Chi_Minh
+      DATABASE_URL: postgresql://drivex:${POSTGRES_PASSWORD}@postgres:5432/drivex?schema=public
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
+      COOKIE_SECURE: 'true'
+      CORS_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      UPLOAD_DIR: /data/uploads
+      PUBLIC_UPLOAD_BASE_URL: /uploads
+    volumes:
+      - api_uploads:/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - ${WEB_PORT:-8080}:80
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  drivex_pgdata:
+  api_uploads:

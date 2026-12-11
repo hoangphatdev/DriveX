@@ -106,6 +106,9 @@ jobs:
           pnpm db:deploy
           pnpm db:seed
 
+      - name: Build shared package
+        run: pnpm --filter @drivex/shared build
+
       - name: API integration/E2E tests
         run: pnpm --filter @drivex/api test:e2e
 
@@ -154,6 +157,9 @@ jobs:
         run: |
           pnpm db:deploy
           pnpm db:seed
+
+      - name: Build shared package
+        run: pnpm --filter @drivex/shared build
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
