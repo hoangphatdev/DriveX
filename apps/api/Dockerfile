@@ -25,7 +25,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-RUN apk add --no-cache wget
+RUN apk add --no-cache wget \
+ && corepack enable \
+ && corepack prepare pnpm@9.15.9 --activate
 
 # Copy the built workspace. Pruning devDependencies / switching to
 # `pnpm deploy` is a follow-up optimization once image builds run in CI.
