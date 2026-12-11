@@ -99,3 +99,11 @@
 | QA / Test Lead | Senior QA Engineer & Test Lead | Recommend CONDITIONAL PASS | 2026-12-11 |
 | Product Owner / Release Approver | `[pending user]` | `[Accept / Accept with W-001 / Reject]` | `[ ]` |
 | Tech Lead (acknowledgement) | `[ ]` | `[ ]` | `[ ]` |
+
+---
+
+## 8. Addendum (2026-12-12): DEF-006 closed, hosted CI green
+
+- Hosted CI run #9 (`0baebf3`) completed **SUCCESS** on all 4 jobs (Quality, API E2E, Browser E2E, Docker Deploy Drill) — see `docs/devops/ci-pipeline.md`.
+- `DEF-006` is closed by `e2e/responsive.spec.ts`: at `375×812`, Marketplace, Listing Detail (all images labelled), Auth (labelled controls), Buyer Dashboard, Seller Dashboard incl. appointments tab, and Admin queue + Master Data show **no horizontal overflow**. Waiver `W-001` is therefore **lifted**; a full WCAG audit remains a non-blocking hardening follow-up.
+- **Updated QA recommendation: `PASS`** (pending user sign-off in §7). Remaining residuals are Low/tracked: auth `429` assertion, generated-data browser mutation journeys, and Docker image-size optimization.

@@ -85,7 +85,7 @@ Root scripts available: `dev`, `build`, `typecheck`, `lint`, `test`, `test:e2e`,
 | `INF-03` | Production Dockerfiles added (`apps/api/Dockerfile`, `apps/web/Dockerfile` + nginx same-origin proxy, `docker-compose.prod.yml`) but **image builds NOT RUN** (no Docker daemon on audit host) | First build may surface layer/runtime issues | Build images in CI (docker build job) and run the Phase 4 deploy drill | DevOps | Next DevOps iteration |
 | `INF-04` | Media on local disk (`ADR-05`) | Files lost on ephemeral redeploy | Persistent disk (single-instance) or `StorageService` object-storage adapter | DevOps/Dev | Before multi-instance prod |
 | `INF-05` | No backup/restore drill recorded | Unproven recovery | Execute `backup-restore.md` drill against staging | DevOps | Phase 4 drill |
-| `INF-06` | Full responsive/a11y sweep open (`DEF-006`) | Mobile UX defects escape | Add mobile-viewport Playwright cases per screen + a11y pass (QA-owned) | QA | v1.1 / W-001 expiry |
+| `INF-06` | Responsive sweep executed (`DEF-006` closed): `e2e/responsive.spec.ts` verifies no horizontal overflow at `375×812` across Marketplace, Detail, Auth, Buyer, Seller (incl. appointments tab), and Admin screens, plus labelled controls/images. Full WCAG audit remains a future hardening item | Mobile UX defects escape | Keep responsive spec in CI browser job; schedule dedicated a11y audit before public production launch | QA | v1.1 hardening |
 | `INF-07` | `apps/prototype/node_modules` (6,156 files) and `dist` were tracked in git | Bloated checkout (21 MB pack); contributed to hosted checkout failures (`couldn't find remote ref <sha>`) | `git rm --cached` for both paths (already gitignored); checkout `fetch-depth: 0` | DevOps | Fixed `2026-12-12` (this commit) |
 
 ---
