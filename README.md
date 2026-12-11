@@ -264,6 +264,7 @@ The repository includes role-based skills under `.agents/skills/`:
 - **Design Skill** — supports UX/UI design work based on product requirements and design artifacts.
 - **Architect Skill** — supports technical architecture and engineering decisions.
 - **Dev Skill** — supports full-stack implementation of the approved architecture, including the NestJS API, React SPA, PostgreSQL schema, shared contracts, tests, and release verification.
+- **QA Skill** — supports independent quality assurance and test leadership, including traceability audits, risk-based API/UI/E2E/security/concurrency/performance testing, defect management, release gates, and evidence-based acceptance verdicts.
 
 Agents should use the existing product and planning documents as the source of truth. In particular, downstream design and engineering work must respect the locked v1.0 scope and must not introduce explicitly excluded features without an approved product decision.
 
