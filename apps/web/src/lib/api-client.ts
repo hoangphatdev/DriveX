@@ -43,16 +43,17 @@ async function parseBody(response: Response): Promise<unknown> {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<SuccessEnvelope<T>> {
   const { body, headers, ...init } = options;
   const hasBody = body !== undefined;
+  const isFormData = body instanceof FormData;
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     credentials: 'include',
     headers: {
       Accept: 'application/json',
-      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+      ...(hasBody && !isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
     },
-    ...(hasBody ? { body: JSON.stringify(body) } : {}),
+    ...(hasBody ? { body: isFormData ? body : JSON.stringify(body) } : {}),
   });
 
   if (response.status === 204) {
@@ -98,6 +99,10 @@ export async function apiGetPaginated<T>(
 
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return (await request<T>(path, { method: 'POST', body })).data;
+}
+
+export async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
+  return (await request<T>(path, { method: 'POST', body: formData })).data;
 }
 
 export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
