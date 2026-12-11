@@ -1,4 +1,4 @@
-import { CarFront, LogIn, LogOut, Store, UserRound } from 'lucide-react';
+import { CarFront, LayoutDashboard, LogIn, LogOut, Store, UserRound } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../features/auth/auth-context';
@@ -42,9 +42,9 @@ export function AppHeader(): ReactElement {
           <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
             Mua xe
           </span>
-          <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
+          <Link to="/seller" className="px-3 py-2 transition hover:text-primary-600">
             Bán xe
-          </span>
+          </Link>
           <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
             Lịch lái thử
           </span>
@@ -60,13 +60,22 @@ export function AppHeader(): ReactElement {
                 {ROLE_LABELS[user.role]}
               </span>
               {isSellerRole(user.role) && (
-                <Link
-                  to={`/sellers/${user.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
-                >
-                  <Store className="size-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Cửa hàng</span>
-                </Link>
+                <>
+                  <Link
+                    to="/seller"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                  >
+                    <LayoutDashboard className="size-4" aria-hidden="true" />
+                    <span className="hidden sm:inline">Kênh người bán</span>
+                  </Link>
+                  <Link
+                    to={`/sellers/${user.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                  >
+                    <Store className="size-4" aria-hidden="true" />
+                    <span className="hidden lg:inline">Cửa hàng</span>
+                  </Link>
+                </>
               )}
               <Link
                 to="/profile"

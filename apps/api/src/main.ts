@@ -1,17 +1,22 @@
 import 'reflect-metadata';
+import { resolve } from 'node:path';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { API_BASE_PATH } from '@drivex/shared';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { cors: false });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { cors: false });
 
   app.setGlobalPrefix(API_BASE_PATH.replace(/^\//, ''));
   app.use(helmet());
   app.use(cookieParser());
+  app.useStaticAssets(resolve(process.cwd(), process.env.UPLOAD_DIR ?? './uploads'), {
+    prefix: '/uploads/',
+  });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

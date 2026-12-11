@@ -3,8 +3,8 @@
 ## 1. Document Control
 
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
-- **Plan Version:** `v0.4`
-- **Status:** `M1 COMPLETE — AWAITING PHASE 3 REVIEW`
+- **Plan Version:** `v0.5`
+- **Status:** `M2 COMPLETE — AWAITING PHASE 3 REVIEW`
 - **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
 - **Prepared On:** `2026-12-11`
 - **Approved By:** User (Phase 1 approval: "Approve plan")
@@ -150,7 +150,7 @@ DriveX/
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `M0` | Foundation & walking skeleton | Environment setup (Node 20 LTS, pnpm 9, PostgreSQL 16), workspace, Prisma schema/migrations/seed, shared package, NestJS common pipeline, React shell, health + `GET /catalog/bootstrap` | `NFR-03`, `NFR-05` | Toolchain verified; clean install; migration + seed succeed; API health OK; web loads real catalog data; smoke test green | `[x]` DONE |
 | `M1` | Identity & catalog | Auth, refresh rotation, profile, seller storefront, public catalog | `FR-01`–`FR-03`, `BR-09` | Auth/RBAC/profile tests pass; `SCR-04`, `SCR-03` work | `[x]` DONE |
-| `M2` | Inventory & media | Media upload/validation, seller listing create/edit/submit, lifecycle | `FR-04`, `FR-05`, `BR-02`–`BR-04`, `NFR-05` | Listing validation, critical-edit re-approval, quota tests pass; `SCR-06`, `SCR-07` work | `[ ]` |
+| `M2` | Inventory & media | Media upload/validation, seller listing create/edit/submit, lifecycle | `FR-04`, `FR-05`, `BR-02`–`BR-04`, `NFR-05` | Listing validation, critical-edit re-approval, quota tests pass; `SCR-06`, `SCR-07` work | `[x]` DONE |
 | `M3` | Discovery & estimator | Public search, detail, on-road cost, wishlist | `FR-06`–`FR-08`, `BR-01`, `BR-06`, `BR-11`, `BR-12`, `NFR-01` | Search excludes private statuses; estimator formula/fallback tests pass; `SCR-01`, `SCR-02`, wishlist work | `[ ]` |
 | `M4` | Transactions & admin | Buyer/seller appointments, admin moderation, master data/fees | `FR-09`–`FR-12`, `BR-05`, `BR-07`, `BR-08`, `BR-10`, `NFR-04` | Booking guard + cascade + reason tests pass; `SCR-05`, `SCR-06`, `SCR-08`, `SCR-09`, modals work | `[ ]` |
 | `M5` | Hardening & release | RBAC matrix, concurrency, performance, responsive/a11y, E2E, report | `NFR-01`–`NFR-06` | Full quality gates green; 10k perf evidence; E2E critical paths; report signed off | `[ ]` |
@@ -305,7 +305,30 @@ Module delivery documents:
 
 ---
 
-## 12. Approval
+## 12. M2 Evidence
+
+| Gate | Command | Result |
+| :--- | :--- | :--- |
+| API build | `pnpm --filter @drivex/api build` | Exit 0 |
+| Web/shared build | `pnpm build` | Exit 0 (shared + api + web) |
+| Type safety | `pnpm typecheck` | Exit 0 (shared + api + web) |
+| Lint | `pnpm lint` | Exit 0; 0 errors |
+| Unit/component tests | `pnpm test` | Exit 0; 11 tests passed (API: 3 slugify + 3 image validation; web: 3 formatters + 2 components) |
+| API integration | `pnpm --filter @drivex/api test:e2e` | 23 passed (3 suites: M0 smoke, M1 identity/storefront/catalog, M2 inventory/media) |
+| Browser E2E | `pnpm test:e2e` | 7 Playwright Chromium tests passed |
+| Runtime probe | `GET /api/v1/health` | `200`, `database=up` |
+| Runtime probe | `GET /api/v1/seller/listings` (anonymous) | `401 UNAUTHENTICATED` |
+| Runtime probe | `GET /uploads/<key>` | `200`, correct image content type |
+| Seed integrity | Users / listings / media after e2e cleanup | `5 / 13 / 0` (no M2 test residue) |
+
+Module delivery documents:
+
+- `docs/implementation/modules/media.md`
+- `docs/implementation/modules/listings.md`
+
+---
+
+## 13. Approval
 
 - [x] User approved the Phase 1 plan (`Approve plan`, 2026-12-11).
 - [x] Developer confirms the plan, prerequisites, and milestone order.
@@ -313,8 +336,10 @@ Module delivery documents:
 - [x] Phase 2 / M0 scaffold, migrations, seed, walking skeleton, and smoke tests completed.
 - [x] User reviewed M0 and authorized `M1 — Identity & Catalog` (`Approve M0`, 2026-12-11).
 - [x] User accepted `CH-01` (embedded PostgreSQL fallback) and `CH-02` (user-local Node 20) (`Chấp nhận`, 2026-12-11).
-- [ ] User reviews `M1 — Identity & Catalog` and authorizes `M2 — Inventory & Media`.
+- [x] User reviewed M1 and authorized `M2 — Inventory & Media` (`Approve M1`, 2026-12-11).
+- [ ] User reviews `M2 — Inventory & Media` and authorizes `M3 — Discovery & Estimator`.
 
 **Phase 1 sign-off:** User — `2026-12-11`.
 **Phase 2 sign-off:** User — `2026-12-11`.
-**Phase 3 sign-off (M1):** Pending user review.
+**Phase 3 sign-off (M1):** User approved — `Approve M1`, 2026-12-11.
+**Phase 3 sign-off (M2):** Pending user review.

@@ -13,6 +13,8 @@ import { StorageModule } from './common/storage/storage.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.module';
+import { ListingsModule } from './modules/listings/listings.module';
+import { MediaModule } from './modules/media/media.module';
 import { SellersModule } from './modules/sellers/sellers.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -47,6 +49,8 @@ import { UsersModule } from './modules/users/users.module';
     AuthModule,
     UsersModule,
     SellersModule,
+    MediaModule,
+    ListingsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
