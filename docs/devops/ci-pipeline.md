@@ -80,7 +80,8 @@ All jobs run on `ubuntu-latest`. Playwright traces/reports upload as artifacts o
 | `2026-12-12` | `9887675` | `push` run #4 | hosted CI | **FAIL at checkout again** — same `mismatched algorithms: client sha1; server sha256` annotation despite checkout v5 (its `git init` still creates a SHA-1 repo) | [run #4](https://github.com/hoangphatdev/DriveX/actions/runs/48833722606) |
 | `2026-12-12` | `451eefe` | `push` run #5 | hosted CI | **Partial pass**: checkout (SHA-256) fixed — Quality job **SUCCESS** (all steps), Browser E2E job **SUCCESS**; API E2E job FAIL (`ts-jest`: `Cannot find module '@drivex/shared'` — shared `dist/` not built in that job on a clean runner) | [run #5](https://github.com/hoangphatdev/DriveX/actions/runs/48834031074) |
 | `2026-12-12` | `d84b957` | `push` run #6 | hosted CI | **SUCCESS — all 3 jobs green** (Quality, API E2E, Browser E2E) | [run #6](https://github.com/hoangphatdev/DriveX/actions/runs/48834665644) |
-| `2026-12-12` | fix commit | `push` run #7 | hosted CI | Added `docker-deploy-drill` job: builds API/Web images, boots `docker-compose.prod.yml`, migrates+seeds in the API container, smokes health/bootstrap/page through the nginx proxy | This commit |
+| `2026-12-12` | `107c6f9` | `push` run #7 | hosted CI | Quality/API/Playwright jobs **SUCCESS**; Docker drill FAIL at image build: `Cannot read file '/app/tsconfig.base.json'` (both Dockerfiles omitted the root tsconfig that every package extends) | [run #7](https://github.com/hoangphatdev/DriveX/actions/runs/48835418675) |
+| `2026-12-12` | fix commit | `push` run #8 | hosted CI | Fix: copy `tsconfig.base.json` in both Dockerfile builders (verified via `git archive` clean-tree build locally) | This commit |
 
 Local equivalents already executed green: typecheck, lint, build, unit (16), API e2e (34), Playwright (15, cold start), 10k perf. The hosted run additionally proves fresh-checkout install, service-container PostgreSQL, and browser installation.
 
