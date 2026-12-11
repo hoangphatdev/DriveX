@@ -10,6 +10,7 @@
     "test": "jest --passWithNoTests",
     "test:e2e": "jest --config test/jest-e2e.config.js --runInBand",
     "prisma": "prisma",
+    "prisma:generate": "prisma generate",
     "db:seed": "prisma db seed"
   },
   "prisma": {
