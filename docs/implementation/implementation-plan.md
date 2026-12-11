@@ -3,8 +3,8 @@
 ## 1. Document Control
 
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
-- **Plan Version:** `v0.7`
-- **Status:** `M4 COMPLETE — AWAITING PHASE 3 REVIEW`
+- **Plan Version:** `v1.0`
+- **Status:** `M5 COMPLETE — AWAITING RELEASE SIGN-OFF`
 - **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
 - **Prepared On:** `2026-12-11`
 - **Approved By:** User (Phase 1 approval: "Approve plan")
@@ -153,7 +153,7 @@ DriveX/
 | `M2` | Inventory & media | Media upload/validation, seller listing create/edit/submit, lifecycle | `FR-04`, `FR-05`, `BR-02`–`BR-04`, `NFR-05` | Listing validation, critical-edit re-approval, quota tests pass; `SCR-06`, `SCR-07` work | `[x]` DONE |
 | `M3` | Discovery & estimator | Public search, detail, on-road cost, wishlist | `FR-06`–`FR-08`, `BR-01`, `BR-06`, `BR-11`, `BR-12`, `NFR-01` | Search excludes private statuses; estimator formula/fallback tests pass; `SCR-01`, `SCR-02`, wishlist work | `[x]` DONE |
 | `M4` | Transactions & admin | Buyer/seller appointments, admin moderation, master data/fees | `FR-09`–`FR-12`, `BR-05`, `BR-07`, `BR-08`, `BR-10`, `NFR-04` | Booking guard + cascade + reason tests pass; `SCR-05`, `SCR-06`, `SCR-08`, `SCR-09`, modals work | `[x]` DONE |
-| `M5` | Hardening & release | RBAC matrix, concurrency, performance, responsive/a11y, E2E, report | `NFR-01`–`NFR-06` | Full quality gates green; 10k perf evidence; E2E critical paths; report signed off | `[ ]` |
+| `M5` | Hardening & release | RBAC matrix, concurrency, performance, responsive/a11y, E2E, report | `NFR-01`–`NFR-06` | Full quality gates green; 10k perf evidence; E2E critical paths; report signed off | `[x]` DONE |
 
 ---
 
@@ -357,11 +357,13 @@ Module delivery documents:
 - [x] User reviewed M1 and authorized `M2 — Inventory & Media` (`Approve M1`, 2026-12-11).
 - [x] User reviewed M2 and authorized `M3 — Discovery & Estimator` (`Approve M2`, 2026-12-11).
 - [x] User reviewed `M3 — Discovery & Estimator` and authorized `M4 — Transactions & Admin` (`Approve M3`, 2026-12-11).
-- [ ] User reviews `M4 — Transactions & Admin` and authorizes `M5 — Hardening & Release`.
+- [x] User reviewed `M4 — Transactions & Admin` and authorized `M5 — Hardening & Release` (`Approve M4`, 2026-12-11).
+- [ ] User provides final **Release Sign-off** for DriveX v1.0 MVP.
 
 **Phase 1 sign-off:** User — `2026-12-11`.
 **Phase 2 sign-off:** User — `2026-12-11`.
 **Phase 3 sign-off (M1):** User approved — `Approve M1`, 2026-12-11.
 **Phase 3 sign-off (M2):** User approved — `Approve M2`, 2026-12-11.
 **Phase 3 sign-off (M3):** User approved — `Approve M3`, 2026-12-11.
-**Phase 3 sign-off (M4):** Pending user review.
+**Phase 3 sign-off (M4):** User approved — `Approve M4`, 2026-12-11.
+**Phase 5 sign-off:** Pending user release sign-off.
