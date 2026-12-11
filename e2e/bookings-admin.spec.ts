@@ -68,6 +68,40 @@ test('admin can open moderation queue and master-data screens', async ({ page })
   await expect(page.getByRole('heading', { name: 'Danh mục & Biểu phí (Soft-Toggle)' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Hãng xe/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Tỉnh \/ Thành/ })).toBeVisible();
+
+  await page.getByRole('button', { name: /Dòng xe/ }).click();
+  await expect(page.getByLabel('Hãng xe')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Thêm dòng xe' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Kiểu dáng/ }).click();
+  await expect(page.getByRole('button', { name: 'Thêm kiểu dáng' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Tỉnh \/ Thành/ }).click();
+  await expect(page.getByRole('button', { name: 'Thêm tỉnh' })).toBeVisible();
+});
+
+test('seller dashboard shows incoming appointments tab', async ({ page }) => {
+  await login(page, 'contact@saigonpremiumauto.vn', 'DriveX@12345');
+  await page.goto('/seller');
+
+  await page.getByRole('tab', { name: /Lịch hẹn đến/ }).click();
+  await expect(page.getByRole('heading', { name: 'Lịch hẹn đến' })).toBeVisible();
+  await expect(page.getByText(/lịch hẹn$/).first()).toBeVisible();
+});
+
+test('admin can open inspection drawer for a pending listing', async ({ page }) => {
+  await login(page, 'admin@drivex.vn', 'DriveX@12345');
+  await page.goto('/admin');
+
+  await expect(page.getByRole('heading', { name: 'Kiểm duyệt tin đăng' })).toBeVisible();
+  const inspectButton = page.getByRole('button', { name: 'Kiểm tra' }).first();
+  await expect(inspectButton).toBeVisible();
+  await inspectButton.click();
+
+  const drawer = page.getByRole('dialog', { name: 'Chi tiết kiểm duyệt' });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByText('Giấy tờ / Đăng kiểm & Pháp lý')).toBeVisible();
+  await expect(drawer.getByText('Năm sản xuất')).toBeVisible();
 });
 
 test('marketplace has no horizontal overflow at mobile viewport', async ({ page }) => {

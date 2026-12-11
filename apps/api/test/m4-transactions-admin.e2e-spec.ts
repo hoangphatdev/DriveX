@@ -743,6 +743,16 @@ describe('M4 bookings, admin & concurrency (QA Phase 3 e2e)', () => {
       .expect(201);
     const bodyType = bodyTypeRes.body.data as { id: string };
 
+    const adminBodyTypes = await request(app.getHttpServer())
+      .get(`${API}/admin/body-types`)
+      .set('Cookie', cookieHeader(adminCookies))
+      .expect(200);
+    expect(
+      (adminBodyTypes.body.data as Array<{ id: string }>).some(
+        (item) => item.id === bodyType.id,
+      ),
+    ).toBe(true);
+
     // Historical listing still resolves after its body type is deactivated (BR-10).
     const dealer = await register('DEALER');
     const listing = await createListing(dealer, 'SUBMIT', { bodyTypeId: bodyType.id });
@@ -778,6 +788,13 @@ describe('M4 bookings, admin & concurrency (QA Phase 3 e2e)', () => {
       feeSchedule: { transferTaxRate: number } | null;
     };
     expect(province.feeSchedule?.transferTaxRate).toBe(0.02);
+
+    const patchedProvince = await request(app.getHttpServer())
+      .patch(`${API}/admin/provinces/${province.id}`)
+      .set('Cookie', cookieHeader(adminCookies))
+      .send({ sortOrder: 99 })
+      .expect(200);
+    expect(patchedProvince.body.data).toMatchObject({ id: province.id, sortOrder: 99 });
 
     const feeBefore = await request(app.getHttpServer())
       .get(`${API}/admin/provinces/${province.id}/fee-schedule`)

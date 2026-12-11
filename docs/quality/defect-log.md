@@ -6,7 +6,7 @@
 - **Release Commit:** `1c96dc5`; **Audit HEAD:** `39c4a90`
 - **Environment:** Static audit on `main` (Node `v20.20.2`, pnpm `9.15.9`, embedded PostgreSQL 16 running; API/web not started)
 - **QA Run ID:** `20261211-BASELINE-AUDIT`
-- **Status:** `PHASE 3 EXECUTED — DEF-001/002/005/009/010 VERIFIED; DEF-003/004/006/007/008 OPEN`
+- **Status:** `PHASE 4 GATE READY — DEF-001/002/003/004/005/009/010 VERIFIED; DEF-007/008 FIXED (docs); DEF-006 OPEN (partial)`
 - **Last Updated:** `2026-12-11`
 
 > **Nature of this log:** entries raised during the Phase 1 baseline audit. `DEF-001`, `DEF-002`, `DEF-005`–`DEF-008` are primarily **verification/evidence defects** (the product may work, but QA cannot prove it). `DEF-003` and `DEF-004` are **implementation/spec mismatches** found by static inspection and require PO confirmation of severity/disposition.
@@ -280,6 +280,23 @@ dispositions below supersede it.
 - **Found By:** Phase 3 M4 master-data test — province create with an 11-char code returned `500` (`value too long for column`) instead of a validation `400`.
 - **Fix:** DTO `@MaxLength(20)` → `@MaxLength(10)` to match the schema.
 - **Regression Evidence:** `m4-transactions-admin.e2e-spec.ts` master-data case passes; over-length codes now fail DTO validation with `400`.
+
+---
+
+## 3.2 UI Fix & Phase 4 Update (2026-12-11)
+
+After Phase 3 execution, the two product gaps were implemented (Dev-owned UI,
+QA-verified) and the remaining documentation defects were closed:
+
+| ID | Disposition | Evidence |
+| :--- | :--- | :--- |
+| `DEF-003` | **VERIFIED — fixed** | `SellerDashboardPage` now has SCR-06 Tab 2 “Lịch hẹn đến” with list, Confirm, Decline (reason modal), Complete actions wired to `/seller/appointments` and `/appointments/:id/*`. Playwright: seller appointments tab renders PASS. Action semantics API-verified in M4 suite. |
+| `DEF-004` | **VERIFIED — fixed** | `AdminModerationPage` gained Drawers (inspection payload via `GET /admin/listings/:id`), Draft/All tabs. `AdminMasterDataPage` rewritten with Makes/Models/Body Types/Provinces & Fee Schedule tabs (create/toggle/fee edit). Playwright: drawer opens; all four tabs render PASS. APIs verified in M4 suite. |
+| `DEF-001` residual | **CLOSED** | Added direct assertions for `GET /admin/body-types` (#49) and `PATCH /admin/provinces/:id` (#54). Endpoint coverage now **56/56 exercised**. |
+| `DEF-006` | **OPEN (partial)** | Mobile no-overflow verified for Marketplace. Full responsive/a11y sweep across all screens remains a follow-up (Medium). |
+| `DEF-007` | **FIXED (docs/version)** | README current-status/limitations rewritten for v1.0; workspace packages bumped `0.1.0 → 1.0.0`. |
+| `DEF-008` | **FIXED (docs)** | Added `docs/implementation/modules/bookings.md` and `admin.md`; QA evidence consolidated under `docs/quality/`. |
+| Playwright harness | **FIXED** | Added `e2e/global-setup.ts` (wait for web + API health) and `AUTH_RATE_LIMIT=1000` default for the Playwright process; cold-start run passes **15/15** with no startup race or login rate-limit flake. Note: auth rate limiting (`429`) itself remains unasserted because e2e setups raise the limit. |
 
 ---
 

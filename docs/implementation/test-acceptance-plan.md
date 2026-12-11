@@ -73,3 +73,20 @@ Still open (Dev/PO disposition required before a release verdict):
 `DEF-003` SCR-06 seller-leads UI, `DEF-004` admin UI gaps, `DEF-006` full
 responsive/a11y sweep, `DEF-007` README/version reconciliation, `DEF-008`
 bookings/admin module docs. Phase 4 release gate has not been executed.
+
+---
+
+## 5. Phase 4 Release Gate (2026-12-11)
+
+After Phase 3, the two UI gaps were implemented and verified — SCR-06 Tab 2
+seller-leads UI (`DEF-003`) and the SCR-08 inspection drawer + full SCR-09
+master-data console (`DEF-004`) — endpoint assertions were completed to
+**56/56**, README/version were aligned to v1.0.0 (`DEF-007`), and bookings/admin
+module docs were added (`DEF-008`). Final gates on the Phase 4 tree:
+typecheck/lint/build PASS; unit PASS (API 11, web 5); API e2e **34/34 PASS**;
+Playwright **15/15 PASS** (cold start); performance PASS (local, p95 `10 ms`).
+
+- Release gate: `docs/quality/release-gate.md` — **CONDITIONAL PASS**
+  (waiver `W-001` for `DEF-006`, the remaining Medium responsive/a11y sweep).
+- Acceptance report (ready for sign-off): `docs/quality/acceptance-report.md`.
+- Canonical Docker clean-clone and CI automation remain DevOps follow-ups.

@@ -1,0 +1,136 @@
+# QA Acceptance Report: DriveX v1.0.0
+
+## 1. Document Control
+
+- **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
+- **Release Candidate:** `v1.0.0`
+- **Base Commit:** `1c96dc5` (accepted v1.0) + `39c4a90` (QA Skill) + Phase 3/4 working-tree changes
+- **QA Mode:** `BASELINE_AUDIT → RELEASE_GATE`
+- **Report Date:** `2026-12-11`
+- **Prepared By:** Senior QA Engineer & Test Lead
+- **Status:** `READY FOR SIGN-OFF`
+- **Upstream Contracts:** `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`, `docs/architecture/api-spec.md`, `docs/architecture/database-schema.md`, `docs/design/screen-spec.md`
+- **Supporting Artifacts:** `docs/quality/baseline-audit-v1.0.md`, `docs/quality/test-strategy.md`, `docs/quality/test-traceability-matrix.md`, `docs/quality/defect-log.md`, `docs/quality/performance-report.md`, `docs/quality/release-gate.md`
+
+---
+
+## 2. Executive Summary
+
+DriveX v1.0 was independently audited and verified: the initial baseline audit found missing M4 (appointments/admin) verification, untested concurrency rules, and two UI gaps; Phase 3 execution added the missing suites, fixed two DTO defects found live, and proved performance at 10,000 listings. The seller-leads tab (SCR-06 Tab 2) and admin drawer/master-data console (SCR-08/SCR-09) were then implemented and regression-verified. All mandatory gates pass on the local embedded-PostgreSQL environment; the only open item is the full responsive/accessibility sweep (`DEF-006`, Medium) plus DevOps/CI establishment.
+
+**QA Verdict:** `CONDITIONAL PASS` (see waiver `W-001` in the release gate)  
+**Acceptance Recommendation:** Accept with waiver `W-001` and the DevOps follow-ups below.
+
+---
+
+## 3. Verified Scope
+
+### 3.1. Requirements Coverage
+
+| ID Group | Total | PASS (evidenced) | Partial | Missing |
+| :--- | ---: | ---: | ---: | ---: |
+| `FR-01`–`FR-12` | 12 | 9 | 3 (`FR-04/05/06` depth) | 0 |
+| `BR-01`–`BR-12` | 12 | 10 | 2 (`BR-02/04` residual depth) | 0 |
+| `NFR-01`–`NFR-06` | 6 | 3 (`NFR-01/04/05`) | 3 (`NFR-02/03/06`) | 0 |
+| Endpoints | 56 | 56 exercised | — | 0 |
+| Screens/modals | 12 | 7 | 5 | 0 |
+
+Detail: `docs/quality/test-traceability-matrix.md`.
+
+### 3.2. Exclusions & Deviations from the Test Plan
+
+| Item | Reason | Risk | Approval |
+| :--- | :--- | :--- | :--- |
+| Canonical Docker clean-clone re-verification | Local gate used the approved embedded-PG fallback; Docker client present but Compose clean-clone not re-run | Low (same migrations/seed; compose file unchanged) | To confirm at DevOps establishment |
+| Auth `429` behavior assertion | E2E setups raise `AUTH_RATE_LIMIT` to avoid flake | Low | QA note in defect log §3.2 |
+| Browser-driven seller/admin mutation clicks | Seeded-data journeys would mutate shared fixtures; semantics API-verified | Low | QA note; generated-data journeys recommended in CI |
+
+---
+
+## 4. Environment & Test Data
+
+| Item | Recorded Value |
+| :--- | :--- |
+| OS / runtime | Linux; Node `v20.20.2`, pnpm `9.15.9` |
+| Browser | Playwright Chromium (Desktop Chrome project) + mobile-viewport case (`375×812`) |
+| Database | Embedded PostgreSQL 16 on `5432`; `prisma migrate status` = up to date (2 migrations) |
+| Seed | 5 users (buyer, individual seller, 2 dealers, admin), 13 listings, 63 provinces, 8 makes |
+| Cleanup | API suites delete generated users/listings/media/appointments/wishlist/master-data; perf dataset (10,000) deleted; final counts `5 / 13 / 0 / 0` |
+
+---
+
+## 5. Quality Gate Results
+
+| Gate | Command / Method | Result | Counts / Evidence |
+| :--- | :--- | :--- | :--- |
+| Type safety | `pnpm typecheck` | PASS | Exit 0 |
+| Lint | `pnpm lint` | PASS | 0 errors |
+| Build | `pnpm build` | PASS | 1621 modules |
+| Unit/component | `pnpm test` | PASS | API 11, web 5 |
+| API integration/E2E | `pnpm --filter @drivex/api test:e2e` | PASS | 5 suites / 34 tests |
+| Browser E2E | `pnpm test:e2e` | PASS | 15/15 (cold start, health-wait global setup) |
+| RBAC/ownership | M1–M4 suites | PASS (core) | Guest/wrong-role/cross-owner denials across modules |
+| Concurrency/transactions | Parallel booking + parallel approve races; cascade DB assertions | PASS | Exact success counts asserted in DB |
+| Performance | 10k dataset + `EXPLAIN (ANALYZE, BUFFERS)` | PASS (local) | Index scans; API p95 `10 ms` |
+| Responsive/a11y | Mobile marketplace case + desktop journeys | PARTIAL | `DEF-006` |
+
+---
+
+## 6. Business-Rule Verification
+
+| Rule | Result | Evidence | Defects |
+| :--- | :--- | :--- | :--- |
+| `BR-01` | PASS | M1 storefront + M3 search/detail | — |
+| `BR-02` | PASS (core) | M2 suite + media unit | Residual boundaries in traceability |
+| `BR-03` | PASS | M2 sequential + M4 approve race | — |
+| `BR-04` | PASS (core) | M2 critical/non-critical/lock cases | Residual image/reserved paths |
+| `BR-05` | PASS | M4 decline/reject reason cases | — |
+| `BR-06` | PASS | Estimator unit + M3 API | — |
+| `BR-07` | PASS | M4 guard matrix + parallel race; Playwright booking | — |
+| `BR-08` | PASS | M4 cascade (PENDING+CONFIRMED) DB assertions | — |
+| `BR-09` | PASS | M1 auth suite | `429` residual noted |
+| `BR-10` | PASS | M4 master-data case | — |
+| `BR-11` | PASS | M3 wishlist suite (`DEF-009` regression) | — |
+| `BR-12` | PASS (core) | Formatter/component unit tests | — |
+
+---
+
+## 7. Defects, Waivers & Residual Risk
+
+- **Verified/fixed:** `DEF-001` (M4 coverage), `DEF-002` (races/cascade), `DEF-003` (seller Tab 2 UI), `DEF-004` (admin drawer/console UI), `DEF-005` (performance evidence), `DEF-009` (UUID validators), `DEF-010` (province code length), `DEF-007`/`DEF-008` (docs/version/module docs).
+- **Open:** `DEF-006` (Medium) — full responsive/accessibility sweep. Waiver `W-001` in `release-gate.md` (approver pending).
+- **Residual risks:** no CI pipeline yet (gates must be re-run by the future DevOps Skill); local-storage media and embedded-PG are dev/demo topologies per ADR-05/`CH-01`; browser mutation journeys for seller/admin actions are API-verified rather than click-driven on generated data.
+
+---
+
+## 8. Non-Functional Verification
+
+| NFR | Result | Evidence | Caveat |
+| :--- | :--- | :--- | :--- |
+| `NFR-01` Search performance | PASS (local) | `performance-report.md` (index scans, p95 `10 ms`) | Single-host local run |
+| `NFR-02` Responsive usability | PARTIAL | Mobile marketplace case PASS; desktop journeys PASS | Full sweep = `DEF-006` |
+| `NFR-03` Security & RBAC | PASS (core) | M1–M4 RBAC/ownership cases | `429` unasserted |
+| `NFR-04` Transactional integrity | PASS | Cascade DB assertions incl. `CONFIRMED` | Book-vs-sold simultaneous race not directly raced |
+| `NFR-05` Media hygiene | PASS | Unit + M2 API upload cases | — |
+| `NFR-06` Localization | PASS (core) | Formatter/search-text units; booking slot tests | Slot-boundary instant residual |
+
+---
+
+## 9. Handoff
+
+| Owner | Items |
+| :--- | :--- |
+| Dev | Residual boundary depth (`BR-02/04`); generated-data browser journeys for seller/admin mutations |
+| PO / BA | Confirm `W-001`; accept v1.0 scope incl. implemented SCR-06 Tab 2 / SCR-08 drawer / SCR-09 console |
+| Architect | No contract drift; note `AD-01` admin All-tab client-side merge |
+| DevOps (next Skill) | CI pipeline running every §5 gate; canonical Docker clean-clone check; repeat 10k perf record; production topology for media storage (ADR-05) |
+
+---
+
+## 10. Sign-off
+
+| Role | Name | Decision | Date | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| QA / Test Lead | Senior QA Engineer & Test Lead | Recommend CONDITIONAL PASS (accept with `W-001`) | 2026-12-11 | See `release-gate.md` |
+| Product Owner / Release Approver | `[pending user]` | `[Accept / Accept with W-001 / Reject]` | `[ ]` | `[ ]` |
+| Tech Lead | `[ ]` | `[Acknowledge]` | `[ ]` | `[ ]` |

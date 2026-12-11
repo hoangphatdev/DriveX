@@ -32,9 +32,9 @@
 | `FR-07` | `#16–#17` detail/estimator, `SCR-02` | Unit + API e2e + Playwright | `on-road-cost.service.spec.ts`; `m3-discovery.e2e-spec.ts`; `e2e/discovery.spec.ts` | `EVIDENCED — NOT RE-RUN` | `discovery.md` |
 | `FR-08` | `#28–#30` wishlist, `SCR-01/02/05` | API e2e + Playwright | `m3-discovery.e2e-spec.ts`; `e2e/discovery.spec.ts` wishlist case | `EVIDENCED — NOT RE-RUN` (sold-item persistence not asserted) | `wishlist.md` |
 | `FR-09` | `#31–#33` booking, `SCR-02`, `MODAL-01`, `SCR-05` | API e2e + Playwright | `m4-transactions-admin.e2e-spec.ts` (guard/phone/date/duplicate/race/cancel); `e2e/bookings-admin.spec.ts` booking→cancel | `EVIDENCED — Phase 3 PASS` | `DEF-001` verified |
-| `FR-10` | `#34–#37` seller appointments, `SCR-06` Tab 2, `MODAL-02` | API e2e | `m4-transactions-admin.e2e-spec.ts` seller list/confirm/decline/complete | `PARTIAL` (API evidenced; SCR-06 Tab 2 UI missing) | `DEF-003` open |
-| `FR-11` | `#38–#42` admin moderation, `SCR-08` | API e2e + Playwright (load) | `m4-transactions-admin.e2e-spec.ts` summary/list/detail/approve/reject; `e2e/bookings-admin.spec.ts` guard/load | `PARTIAL` (inspection drawer UI missing) | `DEF-004` open |
-| `FR-12` | `#43–#56` master data/fees, `SCR-09` | API e2e + Playwright (load) | `m4-transactions-admin.e2e-spec.ts` makes/models/body-types/provinces/fees; `e2e/bookings-admin.spec.ts` master screen load | `PARTIAL` (API mostly evidenced; management UI partial) | `DEF-004` open |
+| `FR-10` | `#34–#37` seller appointments, `SCR-06` Tab 2, `MODAL-02` | API e2e + Playwright | `m4-transactions-admin.e2e-spec.ts` seller list/confirm/decline/complete; `SellerDashboardPage` Tab 2 + decline modal; Playwright tab render | `EVIDENCED — Phase 4` (browser action clicks API-verified, not driven) | `DEF-003` verified |
+| `FR-11` | `#38–#42` admin moderation, `SCR-08` | API e2e + Playwright | `m4-transactions-admin.e2e-spec.ts` summary/list/detail/approve/reject; drawer UI + Playwright open | `EVIDENCED — Phase 4` | `DEF-004` verified |
+| `FR-12` | `#43–#56` master data/fees, `SCR-09` | API e2e + Playwright | `m4-transactions-admin.e2e-spec.ts` makes/models/body-types/provinces/fees; four-tab console + Playwright tab render | `EVIDENCED — Phase 4` | `DEF-004` verified |
 
 ---
 
@@ -85,10 +85,10 @@
 | #31–#33 | Buyer appointments | `m4-transactions-admin.e2e-spec.ts`; `e2e/bookings-admin.spec.ts` | `EVIDENCED — Phase 3 PASS` |
 | #34–#37 | Seller appointments | `m4-transactions-admin.e2e-spec.ts` (API) | `EVIDENCED (API)`; UI missing (`DEF-003`) |
 | #38–#42 | Admin moderation | `m4-transactions-admin.e2e-spec.ts`; `e2e/bookings-admin.spec.ts` (load/guard) | `EVIDENCED (API)`; drawer UI gap (`DEF-004`) |
-| #43–#56 | Admin master data & fees | `m4-transactions-admin.e2e-spec.ts`; Playwright master screen load (`GET /admin/provinces`) | `PARTIAL` — `GET /admin/body-types` (#49) and `PATCH /admin/provinces/:id` (#54) not directly asserted |
+| #43–#56 | Admin master data & fees | `m4-transactions-admin.e2e-spec.ts` (incl. #49 GET body-types, #54 PATCH province); Playwright master tabs | `EVIDENCED — Phase 4` |
 | Health | `GET /health` | `smoke.e2e-spec.ts` | `EVIDENCED — NOT RE-RUN` |
 
-**Endpoint coverage after Phase 3:** 54 / 56 catalog endpoints are exercised by API e2e and/or Playwright (**96.4%**). Not directly asserted: `GET /admin/body-types` (#49) and `PATCH /admin/provinces/:id` (#54). Negative role/state depth is included for bookings/admin core paths in the M4 suite.
+**Endpoint coverage after Phase 3 + UI fix:** **56 / 56** catalog endpoints are exercised by API e2e and/or Playwright (**100%**), including direct assertions for #49 and #54 added in Phase 4. Negative role/state depth is included for bookings/admin core paths in the M4 suite.
 
 ---
 
@@ -101,12 +101,12 @@
 | `SCR-03` | `/sellers/:sellerId` `StorefrontPage` | `e2e/auth.spec.ts` dealer storefront | `EVIDENCED — NOT RE-RUN` |
 | `SCR-04` | `/auth`, `/profile` | `e2e/auth.spec.ts` (3 cases) | `EVIDENCED — NOT RE-RUN` |
 | `SCR-05` | `/buyer` `BuyerDashboardPage` | `e2e/discovery.spec.ts` wishlist; `e2e/bookings-admin.spec.ts` appointments tab + cancel | `EVIDENCED — Phase 3 PASS` |
-| `SCR-06` | `/seller` `SellerDashboardPage` | `e2e/seller.spec.ts` KPI/inventory read-only | `PARTIAL` + Tab 2 UI missing (`DEF-003`) |
+| `SCR-06` | `/seller` `SellerDashboardPage` | `e2e/seller.spec.ts` KPI/inventory; `e2e/bookings-admin.spec.ts` appointments tab | `EVIDENCED — Phase 4` (Tab 2 implemented; action clicks API-verified) |
 | `SCR-07` | `/seller/listings/new`, `/:id/edit` | `e2e/seller.spec.ts` validation/model-filter case | `PARTIAL` (upload + create/submit browser journey untested) |
-| `SCR-08` | `/admin` `AdminModerationPage` | `e2e/bookings-admin.spec.ts` guard + queue load | `PARTIAL` (drawer/approve/reject browser journey missing; `DEF-004`) |
-| `SCR-09` | `/admin/master-data` `AdminMasterDataPage` | `e2e/bookings-admin.spec.ts` screen load | `PARTIAL` (management UI gaps; `DEF-004`) |
+| `SCR-08` | `/admin` `AdminModerationPage` | `e2e/bookings-admin.spec.ts` guard/load + drawer open | `EVIDENCED — Phase 4` (drawer implemented) |
+| `SCR-09` | `/admin/master-data` `AdminMasterDataPage` | `e2e/bookings-admin.spec.ts` four-tab render | `EVIDENCED — Phase 4` (console implemented) |
 | `MODAL-01` | Booking modal in `ListingDetailPage` | `e2e/bookings-admin.spec.ts` submit success | `EVIDENCED — Phase 3 PASS` |
-| `MODAL-02` | Admin reject modal; seller decline (no UI) | API covered in M4 suite; admin modal not browser-driven | `PARTIAL` (`DEF-003`, `DEF-004`) |
+| `MODAL-02` | Admin reject modal; seller decline modal in `SellerDashboardPage` | API covered in M4 suite; both modals implemented | `PARTIAL` (not browser-driven with generated data) |
 | `MODAL-03` | Sold-confirm in `SellerDashboardPage` | API-side covered in `m2-inventory`; modal not clicked in Playwright | `PARTIAL` |
 
 ---
@@ -115,10 +115,10 @@
 
 | Inventory | Total | Evidenced (historical) | Partial | Missing |
 | :--- | ---: | ---: | ---: | ---: |
-| Functional requirements | 12 | 6 (`FR-01/02/03/07/08/09`) | 6 (`FR-04/05/06/10/11/12`) | 0 |
+| Functional requirements | 12 | 9 (`FR-01/02/03/07/08/09/10/11/12`) | 3 (`FR-04/05/06`) | 0 |
 | Business rules | 12 | 10 (`BR-01/03/05/06/07/08/09/10/11/12`) | 2 (`BR-02/04`) | 0 |
 | Non-functional | 6 | 3 (`NFR-01/04/05`) | 3 (`NFR-02/03/06`) | 0 |
-| Catalog endpoints | 56 | 54 exercised (API and/or Playwright) | — | 2 not directly asserted (#49, #54) |
-| Screens/modals | 12 | 4 (`SCR-03/04/05`, `MODAL-01`) | 8 (`SCR-01/02/06/07/08/09`, `MODAL-02/03`) | 0 |
+| Catalog endpoints | 56 | 56 exercised (API and/or Playwright) | — | 0 |
+| Screens/modals | 12 | 7 (`SCR-03/04/05/06/08/09`, `MODAL-01`) | 5 (`SCR-01/02/07`, `MODAL-02/03`) | 0 |
 
-**Unresolved gaps:** see `docs/quality/defect-log.md` §3.1 (`DEF-003`, `DEF-004`, `DEF-006`, `DEF-007`, `DEF-008` open; `DEF-001/002/005/009/010` verified).
+**Unresolved gaps:** see `docs/quality/defect-log.md` §3.2 (`DEF-006` responsive/a11y sweep open; all other defects verified/fixed).

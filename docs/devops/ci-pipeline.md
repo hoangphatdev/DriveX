@@ -1,0 +1,86 @@
+# CI Pipeline Design: DriveX
+
+## 1. Document Control
+
+- **Pipeline Provider:** GitHub Actions
+- **Workflow File(s):** `.github/workflows/ci.yml`
+- **Target Commit:** `831ae4a` + Phase 4 working-tree changes
+- **Status:** `IMPLEMENTED — hosted run NOT RUN yet (no push from this host)`
+- **Owner:** DevOps (pipeline mechanics) · QA Skill (gate definitions)
+
+---
+
+## 2. Triggers & Protection
+
+| Trigger | Branches/Paths | Runs | Blocks Merge? |
+| :--- | :--- | :--- | :--- |
+| `push` | `main` | all jobs | Post-merge signal |
+| `pull_request` | all | all jobs | **Required checks: `quality`, `api-e2e`, `browser-e2e`** |
+| `workflow_dispatch` | manual | all jobs | Release drills |
+
+- Concurrency: cancel superseded PR runs (`cancel-in-progress` on PRs only).
+- Timeouts: quality `20m`, api-e2e `20m`, browser-e2e `30m`.
+
+---
+
+## 3. Job Graph
+
+| Job | Purpose | Needs | Services | Key Steps |
+| :--- | :--- | :--- | :--- | :--- |
+| `quality` | Static + unit gates | — | — | checkout → pnpm 9.15.9 → Node 20 → install `--frozen-lockfile` → typecheck → lint → build → unit tests |
+| `api-e2e` | Real-DB contract/RBAC/concurrency suites | `quality` | PostgreSQL 16 (`postgres:16-alpine`, healthcheck) | install → `db:deploy` → `db:seed` → API e2e (34 tests) |
+| `browser-e2e` | Playwright journeys incl. booking/admin/mobile | `quality` | PostgreSQL 16 | install → migrate+seed → install Chromium (`--with-deps`) → Playwright (webServer boots dev servers; global setup waits for API+web health) |
+
+All jobs run on `ubuntu-latest`. Playwright traces/reports upload as artifacts on failure.
+
+---
+
+## 4. Gate-to-Job Mapping (QA-owned definitions)
+
+| Gate | Command | Job | Failure Effect |
+| :--- | :--- | :--- | :--- |
+| Type safety | `pnpm typecheck` | `quality` | Pipeline FAIL |
+| Lint | `pnpm lint` | `quality` | Pipeline FAIL |
+| Build | `pnpm build` | `quality` | Pipeline FAIL |
+| Unit/component | `pnpm test` | `quality` | Pipeline FAIL |
+| API e2e | `pnpm --filter @drivex/api test:e2e` (ephemeral PG) | `api-e2e` | Pipeline FAIL |
+| Browser e2e | `pnpm test:e2e` | `browser-e2e` | Pipeline FAIL |
+| Performance | 10k `EXPLAIN`/p95 record | release-tag manual | Release blocked (not per-push) |
+
+---
+
+## 5. Environment & Secrets in CI
+
+- Ephemeral CI-only values: workflow-level `env` provides a throwaway `DATABASE_URL` pointing at the job's PostgreSQL service and clearly non-production JWT secrets (`ci-only-...`). They exist only for the ephemeral test database and are never used elsewhere.
+- `AUTH_RATE_LIMIT` is set to `1000` at workflow level (Playwright performs many logins from one IP), mirroring `test/setup-e2e.ts` and `playwright.config.ts`. Production defaults are untouched.
+- No repository secrets are required for the current pipeline.
+
+---
+
+## 6. Caching & Determinism
+
+| Cache | Key | Notes |
+| :--- | :--- | :--- |
+| pnpm store | `pnpm/action-setup` + `setup-node` cache on lockfile hash | `--frozen-lockfile` always |
+| Playwright browsers | Playwright version | Installed per run with `--with-deps chromium` for OS libraries |
+
+---
+
+## 7. Execution Log
+
+| Date | Commit | Trigger | Jobs Run | Result | Evidence / Link |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `2026-12-11` | Phase 3/4 tree | local equivalents | typecheck, lint, build, unit, API e2e, Playwright, perf | PASS (local) | `docs/quality/*` |
+| `2026-12-12` | `831ae4a` + Phase 4 tree | workflow added | hosted GitHub run | **NOT RUN** (no push from this environment) | First push/PR will execute `ci.yml` |
+
+Local equivalents already executed green: typecheck, lint, build, unit (16), API e2e (34), Playwright (15, cold start), 10k perf. The hosted run additionally proves fresh-checkout install, service-container PostgreSQL, and browser installation.
+
+---
+
+## 8. Known Gaps
+
+| ID | Gap | Owner | Target |
+| :--- | :--- | :--- | :--- |
+| `CI-01` | Canonical `docker compose up` smoke not yet in pipeline (no daemon on audit host) | DevOps | Phase 4 drill |
+| `CI-02` | No production Dockerfiles/image build job | DevOps/Architect | v1.1 hardening |
+| `CI-03` | Performance record is a release-tag manual gate, not automated | DevOps/QA | DevOps Phase 4 |

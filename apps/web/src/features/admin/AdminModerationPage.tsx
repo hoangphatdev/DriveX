@@ -1,5 +1,5 @@
 import type { AdminSummaryDto, ListingDetailDto, ListingStatus } from '@drivex/shared';
-import { CheckCircle2, Settings, ShieldAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, Eye, Loader2, Settings, ShieldAlert, X, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '../../components/layout/AppHeader';
@@ -8,17 +8,28 @@ import { apiGet, apiGetPaginated, apiPost, ApiError } from '../../lib/api-client
 import { formatOdo, formatVndExact } from '../../lib/formatters';
 import { useAuth } from '../auth/auth-context';
 
-const STATUS_TABS: Array<{ value: ListingStatus; label: string }> = [
+const STATUS_TABS: Array<{ value: ListingStatus | 'ALL'; label: string }> = [
   { value: 'PENDING_APPROVAL', label: 'Chờ duyệt' },
   { value: 'AVAILABLE', label: 'Đang bán' },
   { value: 'REJECTED', label: 'Bị từ chối' },
   { value: 'RESERVED', label: 'Đã giữ chỗ' },
   { value: 'SOLD', label: 'Đã bán' },
+  { value: 'DRAFT', label: 'Bản nháp' },
+  { value: 'ALL', label: 'Tất cả' },
+];
+
+const ALL_STATUSES: ListingStatus[] = [
+  'PENDING_APPROVAL',
+  'AVAILABLE',
+  'REJECTED',
+  'RESERVED',
+  'SOLD',
+  'DRAFT',
 ];
 
 export function AdminModerationPage(): ReactElement {
   const { user, loading: authLoading } = useAuth();
-  const [status, setStatus] = useState<ListingStatus>('PENDING_APPROVAL');
+  const [status, setStatus] = useState<ListingStatus | 'ALL'>('PENDING_APPROVAL');
   const [summary, setSummary] = useState<AdminSummaryDto | null>(null);
   const [listings, setListings] = useState<ListingDetailDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,6 +39,8 @@ export function AdminModerationPage(): ReactElement {
   const [rejectTarget, setRejectTarget] = useState<ListingDetailDto | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [rejectError, setRejectError] = useState<string | null>(null);
+  const [inspectData, setInspectData] = useState<ListingDetailDto | null>(null);
+  const [inspectLoadingId, setInspectLoadingId] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     if (user?.role !== 'ADMIN') {
@@ -37,12 +50,30 @@ export function AdminModerationPage(): ReactElement {
     setLoading(true);
     setError(null);
     try {
-      const [sumRes, listRes] = await Promise.all([
-        apiGet<AdminSummaryDto>('/admin/summary'),
-        apiGetPaginated<ListingDetailDto>(`/admin/listings?status=${status}&page=1&limit=50`),
-      ]);
+      const sumRes = await apiGet<AdminSummaryDto>('/admin/summary');
       setSummary(sumRes);
-      setListings(listRes.data);
+
+      if (status === 'ALL') {
+        const pages = await Promise.all(
+          ALL_STATUSES.map((singleStatus) =>
+            apiGetPaginated<ListingDetailDto>(
+              `/admin/listings?status=${singleStatus}&page=1&limit=50`,
+            ),
+          ),
+        );
+        const byId = new Map<string, ListingDetailDto>();
+        for (const page of pages) {
+          for (const item of page.data) {
+            byId.set(item.id, item);
+          }
+        }
+        setListings([...byId.values()]);
+      } else {
+        const listRes = await apiGetPaginated<ListingDetailDto>(
+          `/admin/listings?status=${status}&page=1&limit=50`,
+        );
+        setListings(listRes.data);
+      }
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : 'Không thể tải danh sách kiểm duyệt.',
@@ -63,6 +94,7 @@ export function AdminModerationPage(): ReactElement {
     setError(null);
     try {
       await apiPost(`/admin/listings/${listingId}/approve`);
+      setInspectData(null);
       await loadData();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Không thể duyệt tin đăng.');
@@ -79,6 +111,7 @@ export function AdminModerationPage(): ReactElement {
     try {
       await apiPost(`/admin/listings/${rejectTarget.id}/reject`, { reason: rejectReason });
       setRejectTarget(null);
+      setInspectData(null);
       setRejectReason('');
       await loadData();
     } catch (err) {
@@ -87,6 +120,21 @@ export function AdminModerationPage(): ReactElement {
       );
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function handleInspect(item: ListingDetailDto): Promise<void> {
+    setInspectData(item);
+    setInspectLoadingId(item.id);
+    setError(null);
+
+    try {
+      const detail = await apiGet<ListingDetailDto>(`/admin/listings/${item.id}`);
+      setInspectData(detail);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Không thể tải chi tiết kiểm duyệt.');
+    } finally {
+      setInspectLoadingId(null);
     }
   }
 
@@ -202,37 +250,221 @@ export function AdminModerationPage(): ReactElement {
                   )}
                 </div>
 
-                {item.status === 'PENDING_APPROVAL' && (
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={busyId === item.id}
-                      onClick={() => void handleApprove(item.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-                    >
-                      <CheckCircle2 className="size-4" aria-hidden="true" />
-                      Duyệt tin
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busyId === item.id}
-                      onClick={() => {
-                        setRejectTarget(item);
-                        setRejectReason('');
-                        setRejectError(null);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-                    >
-                      <XCircle className="size-4" aria-hidden="true" />
-                      Từ chối
-                    </button>
-                  </div>
-                )}
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={inspectLoadingId === item.id}
+                    onClick={() => void handleInspect(item)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-line px-4 py-2 text-xs font-semibold text-ink-secondary transition hover:border-line-strong hover:text-ink"
+                  >
+                    {inspectLoadingId === item.id ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Eye className="size-4" aria-hidden="true" />
+                    )}
+                    Kiểm tra
+                  </button>
+                  {item.status === 'PENDING_APPROVAL' && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busyId === item.id}
+                        onClick={() => void handleApprove(item.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        <CheckCircle2 className="size-4" aria-hidden="true" />
+                        Duyệt tin
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === item.id}
+                        onClick={() => {
+                          setRejectTarget(item);
+                          setRejectReason('');
+                          setRejectError(null);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                      >
+                        <XCircle className="size-4" aria-hidden="true" />
+                        Từ chối
+                      </button>
+                    </>
+                  )}
+                </div>
               </article>
             ))}
           </div>
         )}
       </main>
+
+      {inspectData && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-ink/40"
+          role="presentation"
+          onClick={() => setInspectData(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chi tiết kiểm duyệt"
+            className="h-full w-full max-w-xl overflow-y-auto bg-surface p-6 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-600">
+                  Kiểm tra tin đăng
+                </p>
+                <h2 className="mt-1 text-lg font-bold text-ink">{inspectData.title}</h2>
+                <p className="mt-1 text-xs text-ink-secondary">
+                  {inspectData.seller.name} (
+                  {inspectData.seller.sellerType === 'DEALERSHIP'
+                    ? 'Đại lý / Showroom'
+                    : 'Người bán cá nhân'}
+                  )
+                  {inspectData.seller.province ? ` · ${inspectData.seller.province}` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectData(null)}
+                className="rounded-lg p-1.5 text-ink-muted transition hover:bg-subtle hover:text-ink"
+                aria-label="Đóng"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex items-center gap-2">
+              <StatusBadge tone="neutral">{inspectData.status}</StatusBadge>
+              <span className="tabular text-sm font-bold text-primary-600">
+                {formatVndExact(inspectData.askingPrice)}
+              </span>
+              {inspectLoadingId === inspectData.id && (
+                <Loader2 className="size-4 animate-spin text-primary-600" aria-label="Đang tải" />
+              )}
+            </div>
+
+            {inspectData.images.length > 0 ? (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {inspectData.images.map((image) => (
+                  <img
+                    key={image.id}
+                    src={image.url}
+                    alt={inspectData.title}
+                    className="aspect-video w-full rounded-lg object-cover"
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 rounded-lg bg-subtle px-3 py-2 text-xs text-ink-secondary">
+                Tin chưa có ảnh.
+              </p>
+            )}
+
+            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Hãng / Dòng xe</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
+                  {inspectData.make.name} {inspectData.model.name}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Kiểu dáng</dt>
+                <dd className="mt-0.5 font-semibold text-ink">{inspectData.bodyType.name}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Năm sản xuất</dt>
+                <dd className="tabular mt-0.5 font-semibold text-ink">
+                  {inspectData.manufacturingYear}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">ODO</dt>
+                <dd className="tabular mt-0.5 font-semibold text-ink">
+                  {formatOdo(inspectData.mileageOdo)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Hộp số / Nhiên liệu</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
+                  {inspectData.transmission} · {inspectData.fuelType}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Tỉnh / Thành</dt>
+                <dd className="mt-0.5 font-semibold text-ink">{inspectData.province.name}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Màu ngoại thất</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
+                  {inspectData.exteriorColor ?? '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">Xuất xứ</dt>
+                <dd className="mt-0.5 font-semibold text-ink">{inspectData.origin ?? '—'}</dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-xs font-medium text-ink-muted">
+                  Giấy tờ / Đăng kiểm & Pháp lý
+                </dt>
+                <dd className="mt-0.5 font-semibold text-ink">{inspectData.legalStatus}</dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-xs font-medium text-ink-muted">Mô tả của người bán</dt>
+                <dd className="mt-0.5 text-ink-secondary">
+                  {inspectData.description ?? '—'}
+                </dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-xs font-medium text-ink-muted">Người bán</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
+                  {inspectData.seller.name}
+                  {inspectData.seller.phone ? ` · ${inspectData.seller.phone}` : ''}
+                  {inspectData.seller.showroomAddress
+                    ? ` · ${inspectData.seller.showroomAddress}`
+                    : ''}
+                </dd>
+              </div>
+            </dl>
+
+            {inspectData.moderation?.rejectionReason && (
+              <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                <strong>Lý do từ chối trước đó:</strong>{' '}
+                {inspectData.moderation.rejectionReason}
+              </div>
+            )}
+
+            {inspectData.status === 'PENDING_APPROVAL' && (
+              <div className="mt-6 flex gap-2 border-t border-line pt-4">
+                <button
+                  type="button"
+                  disabled={busyId === inspectData.id}
+                  onClick={() => void handleApprove(inspectData.id)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  <CheckCircle2 className="size-4" aria-hidden="true" />
+                  Duyệt tin
+                </button>
+                <button
+                  type="button"
+                  disabled={busyId === inspectData.id}
+                  onClick={() => {
+                    setRejectTarget(inspectData);
+                    setRejectReason('');
+                    setRejectError(null);
+                  }}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                >
+                  <XCircle className="size-4" aria-hidden="true" />
+                  Từ chối với lý do
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {rejectTarget && (
         <div

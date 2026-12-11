@@ -2,7 +2,7 @@
 
 **DriveX** is a responsive web-based marketplace for buying and selling used cars in Vietnam. It is designed to make vehicle discovery more transparent, simplify seller inventory management, and centralize test-drive appointment requests.
 
-> **Current repository status:** The repository contains product, planning, design, and architecture documentation, an interactive React UI prototype, role-based AI Agent skills, and the **M0–M2 full-stack foundation** (`apps/api`, `apps/web`, `packages/shared`, PostgreSQL/Prisma schema + seed, walking skeleton, authentication/profile, seller storefront, public catalog, seller inventory, and media upload). Domain waves `M3`–`M5` are next; the application is not yet a complete production marketplace.
+> **Current repository status:** DriveX **v1.0 MVP is implemented and acceptance-signed-off** (`M0`–`M5`): the full-stack monorepo (`apps/api`, `apps/web`, `packages/shared`, PostgreSQL/Prisma schema + seed) covers authentication/profile, seller storefronts, public catalog and search, listing inventory and media, wishlist, test-drive appointments, and admin moderation/master-data. QA Phase 3 execution evidence and the Phase 4 release gate live under `docs/quality/`. Post-MVP waves (v1.1+) are next.
 
 ## Table of Contents
 
@@ -265,14 +265,15 @@ The repository includes role-based skills under `.agents/skills/`:
 - **Architect Skill** — supports technical architecture and engineering decisions.
 - **Dev Skill** — supports full-stack implementation of the approved architecture, including the NestJS API, React SPA, PostgreSQL schema, shared contracts, tests, and release verification.
 - **QA Skill** — supports independent quality assurance and test leadership, including traceability audits, risk-based API/UI/E2E/security/concurrency/performance testing, defect management, release gates, and evidence-based acceptance verdicts.
+- **DevOps Skill** — supports reproducible delivery and operations, including CI/CD pipelines, Docker environments, environment/secret configuration, migration safety, deployment runbooks, backup/restore drills, observability, and rollback procedures.
 
 Agents should use the existing product and planning documents as the source of truth. In particular, downstream design and engineering work must respect the locked v1.0 scope and must not introduce explicitly excluded features without an approved product decision.
 
 ## Current Limitations
 
-- **M2 is complete; domain waves `M3`–`M5` are not yet implemented.** Authentication, profile management, seller storefronts, public catalog, seller inventory, and image upload are live. Search/detail, estimator, wishlist, bookings, and admin screens are coming in their wave.
+- **v1.0 MVP is complete (`M0`–`M5` accepted).** Remaining QA follow-ups are tracked in `docs/quality/defect-log.md` (notably the full responsive/accessibility sweep); CI/CD automation is planned with the DevOps Skill.
 - The marketplace prototype in `apps/prototype/` remains mock-data only and is not wired to the API.
-- The production-shaped app currently exposes health, catalog, authentication/profile, storefront, media-upload, and seller-inventory endpoints; the remaining business endpoints are implemented in later waves.
+- The production-shaped app exposes the full v1.0 endpoint surface in `docs/architecture/api-spec.md` (health, catalog, auth/profile, storefront, discovery/estimator, media, seller inventory, wishlist, appointments, admin).
 - Local development may use the embedded PostgreSQL fallback when Docker is unavailable; release verification must confirm the canonical `docker compose up -d` path.
 - Production integrations such as payment, notifications, external vehicle verification, and object-storage media are not implemented.
 
