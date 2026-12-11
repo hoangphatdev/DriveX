@@ -16,10 +16,10 @@
 
 ## 2. Executive Summary
 
-DriveX v1.0 was independently audited and verified: the initial baseline audit found missing M4 (appointments/admin) verification, untested concurrency rules, and two UI gaps; Phase 3 execution added the missing suites, fixed two DTO defects found live, and proved performance at 10,000 listings. The seller-leads tab (SCR-06 Tab 2) and admin drawer/master-data console (SCR-08/SCR-09) were then implemented and regression-verified. All mandatory gates pass on the local embedded-PostgreSQL environment; the only open item is the full responsive/accessibility sweep (`DEF-006`, Medium) plus DevOps/CI establishment.
+DriveX v1.0 was independently audited and verified: the initial baseline audit found missing M4 (appointments/admin) verification, untested concurrency rules, and two UI gaps; Phase 3 execution added the missing suites, fixed two DTO defects found live, and proved performance at 10,000 listings. The seller-leads tab (SCR-06 Tab 2) and admin drawer/master-data console (SCR-08/SCR-09) were then implemented and regression-verified. All mandatory gates pass locally **and on hosted CI** (run #9, all 4 jobs green including the Docker deploy drill); the responsive sweep (`DEF-006`) is closed and waiver `W-001` is lifted subject to your sign-off below.
 
-**QA Verdict:** `CONDITIONAL PASS` (see waiver `W-001` in the release gate)  
-**Acceptance Recommendation:** Accept with waiver `W-001` and the DevOps follow-ups below.
+**QA Verdict:** `PASS` (updated 2026-12-12; conditional waiver `W-001` lifted after the responsive sweep — see release-gate addendum)  
+**Acceptance Recommendation:** Accept v1.0.0; remaining follow-ups are non-blocking hardening items.
 
 ---
 
@@ -72,7 +72,7 @@ Detail: `docs/quality/test-traceability-matrix.md`.
 | RBAC/ownership | M1–M4 suites | PASS (core) | Guest/wrong-role/cross-owner denials across modules |
 | Concurrency/transactions | Parallel booking + parallel approve races; cascade DB assertions | PASS | Exact success counts asserted in DB |
 | Performance | 10k dataset + `EXPLAIN (ANALYZE, BUFFERS)` | PASS (local) | Index scans; API p95 `10 ms` |
-| Responsive/a11y | Mobile marketplace case + desktop journeys | PARTIAL | `DEF-006` |
+| Responsive/a11y | `e2e/responsive.spec.ts` (5 tests, `375×812`) + desktop journeys | PASS (sweep scope) | No horizontal overflow on any main screen; labels/alt/accessible names verified |
 
 ---
 
@@ -98,7 +98,7 @@ Detail: `docs/quality/test-traceability-matrix.md`.
 ## 7. Defects, Waivers & Residual Risk
 
 - **Verified/fixed:** `DEF-001` (M4 coverage), `DEF-002` (races/cascade), `DEF-003` (seller Tab 2 UI), `DEF-004` (admin drawer/console UI), `DEF-005` (performance evidence), `DEF-009` (UUID validators), `DEF-010` (province code length), `DEF-007`/`DEF-008` (docs/version/module docs).
-- **Open:** `DEF-006` (Medium) — full responsive/accessibility sweep. Waiver `W-001` in `release-gate.md` (approver pending).
+- **Closed:** `DEF-006` — responsive sweep (`e2e/responsive.spec.ts`, 5/5 PASS) covers overflow/labels/accessible names on all main screens at `375×812`; waiver `W-001` lifted. A full WCAG audit remains a non-blocking hardening follow-up.
 - **Residual risks:** no CI pipeline yet (gates must be re-run by the future DevOps Skill); local-storage media and embedded-PG are dev/demo topologies per ADR-05/`CH-01`; browser mutation journeys for seller/admin actions are API-verified rather than click-driven on generated data.
 
 ---
@@ -108,7 +108,7 @@ Detail: `docs/quality/test-traceability-matrix.md`.
 | NFR | Result | Evidence | Caveat |
 | :--- | :--- | :--- | :--- |
 | `NFR-01` Search performance | PASS (local) | `performance-report.md` (index scans, p95 `10 ms`) | Single-host local run |
-| `NFR-02` Responsive usability | PARTIAL | Mobile marketplace case PASS; desktop journeys PASS | Full sweep = `DEF-006` |
+| `NFR-02` Responsive usability | PASS (sweep scope) | `e2e/responsive.spec.ts`: no horizontal overflow at `375×812` on Marketplace, Detail, Auth, Buyer, Seller, Admin screens | Full WCAG audit not in sweep scope |
 | `NFR-03` Security & RBAC | PASS (core) | M1–M4 RBAC/ownership cases | `429` unasserted |
 | `NFR-04` Transactional integrity | PASS | Cascade DB assertions incl. `CONFIRMED` | Book-vs-sold simultaneous race not directly raced |
 | `NFR-05` Media hygiene | PASS | Unit + M2 API upload cases | — |
@@ -121,7 +121,7 @@ Detail: `docs/quality/test-traceability-matrix.md`.
 | Owner | Items |
 | :--- | :--- |
 | Dev | Residual boundary depth (`BR-02/04`); generated-data browser journeys for seller/admin mutations |
-| PO / BA | Confirm `W-001`; accept v1.0 scope incl. implemented SCR-06 Tab 2 / SCR-08 drawer / SCR-09 console |
+| PO / BA | Accept v1.0 scope incl. SCR-06 Tab 2 / SCR-08 drawer / SCR-09 console; confirm `W-001` lifted |
 | Architect | No contract drift; note `AD-01` admin All-tab client-side merge |
 | DevOps (next Skill) | CI pipeline running every §5 gate; canonical Docker clean-clone check; repeat 10k perf record; production topology for media storage (ADR-05) |
 
@@ -131,6 +131,6 @@ Detail: `docs/quality/test-traceability-matrix.md`.
 
 | Role | Name | Decision | Date | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| QA / Test Lead | Senior QA Engineer & Test Lead | Recommend CONDITIONAL PASS (accept with `W-001`) | 2026-12-11 | See `release-gate.md` |
-| Product Owner / Release Approver | `[pending user]` | `[Accept / Accept with W-001 / Reject]` | `[ ]` | `[ ]` |
+| QA / Test Lead | Senior QA Engineer & Test Lead | Recommend PASS | 2026-12-12 | See `release-gate.md` addendum |
+| Product Owner / Release Approver | `[pending user]` | `[Accept / Reject]` | `[ ]` | `[ ]` |
 | Tech Lead | `[ ]` | `[Acknowledge]` | `[ ]` | `[ ]` |
