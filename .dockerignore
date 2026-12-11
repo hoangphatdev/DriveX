@@ -1,0 +1,15 @@
+# Keep build contexts small and deterministic.
+.git
+.data
+**/node_modules
+**/dist
+coverage
+test-results
+playwright-report
+blob-report
+.env
+.env.*
+!**/.env.example
+uploads
+apps/api/uploads
+apps/prototype
