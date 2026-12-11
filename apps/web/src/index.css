@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-600: #1e3a8a;
+  --color-primary-700: #172554;
+
+  --color-accent-600: #0284c7;
+
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-subtle: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+
+  --color-ink: #0f172a;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #94a3b8;
+
+  --color-status-available-bg: #dcfce7;
+  --color-status-available-fg: #166534;
+  --color-status-available-line: #bbf7d0;
+  --color-status-reserved-bg: #fef3c7;
+  --color-status-reserved-fg: #92400e;
+  --color-status-reserved-line: #fde68a;
+  --color-status-sold-bg: #f1f5f9;
+  --color-status-sold-fg: #475569;
+  --color-status-sold-line: #cbd5e1;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: #dbeafe;
+    color: #172554;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

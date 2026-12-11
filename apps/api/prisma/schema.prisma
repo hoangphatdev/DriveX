@@ -1,0 +1,342 @@
+// DriveX MVP schema — mirrors docs/architecture/database-schema.md (LOCKED).
+// Partial indexes, CHECK constraints, extensions, and the search-text helper
+// live in versioned raw SQL migrations (see prisma/migrations/*_constraints).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  BUYER
+  INDIVIDUAL_SELLER
+  DEALER
+  ADMIN
+}
+
+enum SellerType {
+  INDIVIDUAL
+  DEALERSHIP
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_APPROVAL
+  REJECTED
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+enum Transmission {
+  AT
+  MT
+}
+
+enum FuelType {
+  GASOLINE
+  DIESEL
+  HYBRID
+  ELECTRIC
+}
+
+enum MediaStatus {
+  PENDING
+  ATTACHED
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+  COMPLETED
+  CANCELLED
+}
+
+enum AppointmentSlot {
+  SLOT_09_00_10_30
+  SLOT_14_00_15_30
+  SLOT_16_00_17_30
+}
+
+enum CancelledBy {
+  BUYER
+  SYSTEM
+}
+
+model Province {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      String   @unique @db.VarChar(10)
+  name      String   @unique @db.VarChar(120)
+  slug      String   @unique @db.VarChar(140)
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order") @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  users       User[]
+  listings    CarListing[]
+  feeSchedule RegionalFeeSchedule?
+
+  @@index([isActive, sortOrder])
+  @@map("provinces")
+}
+
+model Make {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String   @unique @db.VarChar(120)
+  slug      String   @unique @db.VarChar(140)
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order") @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  models   Model[]
+  listings CarListing[]
+
+  @@index([isActive, sortOrder])
+  @@map("makes")
+}
+
+model BodyType {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String   @unique @db.VarChar(120)
+  slug      String   @unique @db.VarChar(140)
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order") @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  listings CarListing[]
+
+  @@index([isActive, sortOrder])
+  @@map("body_types")
+}
+
+model Model {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  makeId    String   @map("make_id") @db.Uuid
+  name      String   @db.VarChar(120)
+  slug      String   @db.VarChar(140)
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order") @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  make     Make         @relation(fields: [makeId], references: [id], onDelete: Restrict)
+  listings CarListing[]
+
+  @@unique([makeId, slug])
+  @@unique([makeId, name])
+  @@index([makeId, isActive, sortOrder])
+  @@map("models")
+}
+
+model User {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String    @unique @db.VarChar(255)
+  phone        String    @unique @db.VarChar(20)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  fullName     String    @map("full_name") @db.VarChar(120)
+  role         UserRole
+  provinceId   String?   @map("province_id") @db.Uuid
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  province             Province?              @relation(fields: [provinceId], references: [id], onDelete: Restrict)
+  sellerProfile        SellerProfile?
+  refreshTokens        RefreshToken[]
+  listings             CarListing[]           @relation("ListingSeller")
+  approvedListings     CarListing[]           @relation("ListingApprover")
+  mediaAssets          MediaAsset[]
+  wishlists            Wishlist[]
+  buyerAppointments    TestDriveAppointment[] @relation("AppointmentBuyer")
+  sellerAppointments   TestDriveAppointment[] @relation("AppointmentSeller")
+  updatedFeeSchedules  RegionalFeeSchedule[]
+
+  @@index([role, isActive])
+  @@map("users")
+}
+
+model SellerProfile {
+  userId         String     @id @map("user_id") @db.Uuid
+  sellerType     SellerType @map("seller_type")
+  showroomName   String?    @map("showroom_name") @db.VarChar(160)
+  showroomAddress String?   @map("showroom_address")
+  storefrontSlug String     @unique @map("storefront_slug") @db.VarChar(180)
+  bio            String?
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("seller_profiles")
+}
+
+model RefreshToken {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  tokenHash    String    @unique @map("token_hash") @db.Char(64)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz
+  replacedById String?   @map("replaced_by_id") @db.Uuid
+  userAgent    String?   @map("user_agent") @db.VarChar(300)
+  ip           String?   @db.Inet
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replacedBy RefreshToken?  @relation("TokenRotation", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces   RefreshToken[] @relation("TokenRotation")
+
+  @@map("refresh_tokens")
+}
+
+model RegionalFeeSchedule {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provinceId         String   @unique @map("province_id") @db.Uuid
+  transferTaxRate    Decimal  @default(0.0200) @map("transfer_tax_rate") @db.Decimal(5, 4)
+  licensePlateFee    BigInt   @map("license_plate_fee")
+  roadMaintenanceFee BigInt   @map("road_maintenance_fee")
+  inspectionFee      BigInt   @map("inspection_fee")
+  civilInsuranceFee  BigInt   @map("civil_insurance_fee")
+  effectiveFrom      DateTime @default(now()) @map("effective_from") @db.Date
+  updatedBy          String?  @map("updated_by") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  province Province @relation(fields: [provinceId], references: [id], onDelete: Restrict)
+  updatedByUser User? @relation(fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@map("regional_fee_schedules")
+}
+
+model CarListing {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId          String        @map("seller_id") @db.Uuid
+  makeId            String        @map("make_id") @db.Uuid
+  modelId           String        @map("model_id") @db.Uuid
+  bodyTypeId        String        @map("body_type_id") @db.Uuid
+  provinceId        String        @map("province_id") @db.Uuid
+  title             String        @db.VarChar(200)
+  description       String?
+  manufacturingYear Int           @map("manufacturing_year") @db.SmallInt
+  mileageOdo        Int           @map("mileage_odo")
+  transmission      Transmission
+  fuelType          FuelType      @map("fuel_type")
+  exteriorColor     String?       @map("exterior_color") @db.VarChar(50)
+  origin            String?       @db.VarChar(100)
+  askingPrice       BigInt        @map("asking_price")
+  legalStatus       String        @map("legal_status")
+  status            ListingStatus @default(DRAFT)
+  rejectionReason   String?       @map("rejection_reason")
+  searchText        String        @default("") @map("search_text")
+  submittedAt       DateTime?     @map("submitted_at") @db.Timestamptz
+  approvedAt        DateTime?     @map("approved_at") @db.Timestamptz
+  publishedAt       DateTime?     @map("published_at") @db.Timestamptz
+  soldAt            DateTime?     @map("sold_at") @db.Timestamptz
+  approvedBy        String?       @map("approved_by") @db.Uuid
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  seller   User     @relation("ListingSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  make     Make     @relation(fields: [makeId], references: [id], onDelete: Restrict)
+  model    Model    @relation(fields: [modelId], references: [id], onDelete: Restrict)
+  bodyType BodyType @relation(fields: [bodyTypeId], references: [id], onDelete: Restrict)
+  province Province @relation(fields: [provinceId], references: [id], onDelete: Restrict)
+  approver User?    @relation("ListingApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+
+  images       CarImage[]
+  wishlists    Wishlist[]
+  appointments TestDriveAppointment[]
+
+  @@index([sellerId, status, updatedAt(sort: Desc)])
+  @@index([status, submittedAt])
+  @@index([makeId, modelId])
+  @@index([provinceId])
+  @@index([bodyTypeId])
+  @@index([manufacturingYear])
+  @@index([approvedBy])
+  @@map("car_listings")
+}
+
+model MediaAsset {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId    String      @map("owner_id") @db.Uuid
+  storageKey String      @unique @map("storage_key") @db.VarChar(300)
+  mimeType   String      @map("mime_type") @db.VarChar(50)
+  sizeBytes  Int         @map("size_bytes")
+  width      Int?
+  height     Int?
+  status     MediaStatus @default(PENDING)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  owner  User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  images CarImage[]
+
+  @@index([ownerId, status])
+  @@map("media_assets")
+}
+
+model CarImage {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  mediaId   String   @unique @map("media_id") @db.Uuid
+  sortOrder Int      @map("sort_order") @db.SmallInt
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  listing CarListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  media   MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([listingId, sortOrder])
+  @@index([listingId, sortOrder])
+  @@map("car_images")
+}
+
+model Wishlist {
+  buyerId   String   @map("buyer_id") @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  buyer   User       @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  listing CarListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([buyerId, listingId])
+  @@index([buyerId, createdAt(sort: Desc)])
+  @@map("wishlists")
+}
+
+model TestDriveAppointment {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId          String            @map("listing_id") @db.Uuid
+  buyerId            String            @map("buyer_id") @db.Uuid
+  sellerId           String            @map("seller_id") @db.Uuid
+  scheduledDate      DateTime          @map("scheduled_date") @db.Date
+  timeSlot           AppointmentSlot   @map("time_slot")
+  buyerName          String            @map("buyer_name") @db.VarChar(120)
+  buyerPhone         String            @map("buyer_phone") @db.VarChar(20)
+  note               String?
+  status             AppointmentStatus @default(PENDING)
+  declineReason      String?           @map("decline_reason")
+  cancellationReason String?           @map("cancellation_reason")
+  cancelledBy        CancelledBy?      @map("cancelled_by")
+  confirmedAt        DateTime?         @map("confirmed_at") @db.Timestamptz
+  completedAt        DateTime?         @map("completed_at") @db.Timestamptz
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  listing CarListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  buyer   User       @relation("AppointmentBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller  User       @relation("AppointmentSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+
+  @@index([sellerId, status, scheduledDate])
+  @@index([buyerId, scheduledDate(sort: Desc)])
+  @@index([listingId, status])
+  @@map("test_drive_appointments")
+}
