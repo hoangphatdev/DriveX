@@ -74,6 +74,15 @@ export function AppHeader(): ReactElement {
                   <span className="hidden sm:inline">Xe đã lưu</span>
                 </Link>
               )}
+              {user.role === 'ADMIN' && (
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                >
+                  <LayoutDashboard className="size-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Quản trị</span>
+                </Link>
+              )}
               {isSellerRole(user.role) && (
                 <>
                   <Link

@@ -5,4 +5,6 @@ export * from './contracts/catalog';
 export * from './contracts/auth';
 export * from './contracts/media';
 export * from './contracts/listings';
+export * from './contracts/bookings';
+export * from './contracts/admin';
 export * from './validation/phone';

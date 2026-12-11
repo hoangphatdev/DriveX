@@ -10,7 +10,9 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { StorageModule } from './common/storage/storage.module';
+import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.module';
 import { ListingsModule } from './modules/listings/listings.module';
@@ -53,6 +55,8 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
     MediaModule,
     ListingsModule,
     WishlistModule,
+    BookingsModule,
+    AdminModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
