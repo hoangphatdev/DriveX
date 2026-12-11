@@ -1,4 +1,10 @@
-import type { CatalogBootstrapDto, ListingDetailDto, OnRoadCostDto } from '@drivex/shared';
+import {
+  APPOINTMENT_SLOTS,
+  type AppointmentSlot,
+  type CatalogBootstrapDto,
+  type ListingDetailDto,
+  type OnRoadCostDto,
+} from '@drivex/shared';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -67,7 +73,15 @@ export function ListingDetailPage(): ReactElement {
   const [estimateError, setEstimateError] = useState<string | null>(null);
 
   const [wishlistBusy, setWishlistBusy] = useState(false);
-  const [bookingNotice, setBookingNotice] = useState<string | null>(null);
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [bookingDate, setBookingDate] = useState('');
+  const [bookingSlot, setBookingSlot] = useState<AppointmentSlot>('SLOT_09_00_10_30');
+  const [bookingName, setBookingName] = useState('');
+  const [bookingPhone, setBookingPhone] = useState('');
+  const [bookingNote, setBookingNote] = useState('');
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!id) return;
@@ -126,6 +140,37 @@ export function ListingDetailPage(): ReactElement {
       // Non-blocking
     } finally {
       setWishlistBusy(false);
+    }
+  }
+
+  function openBookingModal(): void {
+    setBookingError(null);
+    setBookingSuccess(false);
+    setBookingName(user?.fullName ?? '');
+    setBookingPhone(user?.phone ?? '');
+    setBookingModalOpen(true);
+  }
+
+  async function handleBookingSubmit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (!listing) return;
+    setBookingSubmitting(true);
+    setBookingError(null);
+    try {
+      await apiPost(`/listings/${listing.id}/appointments`, {
+        scheduledDate: bookingDate,
+        timeSlot: bookingSlot,
+        buyerName: bookingName,
+        buyerPhone: bookingPhone,
+        note: bookingNote || undefined,
+      });
+      setBookingSuccess(true);
+    } catch (err) {
+      setBookingError(
+        err instanceof ApiError ? err.message : 'Không thể đặt lịch xem xe. Vui lòng thử lại.',
+      );
+    } finally {
+      setBookingSubmitting(false);
     }
   }
 
@@ -331,11 +376,7 @@ export function ListingDetailPage(): ReactElement {
                     <button
                       type="button"
                       disabled={!listing.canBook}
-                      onClick={() =>
-                        setBookingNotice(
-                          'Tính năng đặt lịch hẹn xem xe sẽ được mở ở Wave M4 (Transactions).',
-                        )
-                      }
+                      onClick={openBookingModal}
                       className="w-full rounded-xl bg-primary-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-muted"
                     >
                       {listing.canBook
@@ -362,12 +403,6 @@ export function ListingDetailPage(): ReactElement {
                         />
                         {listing.isWishlisted ? 'Đã lưu vào danh sách' : 'Lưu xe yêu thích'}
                       </button>
-                    )}
-
-                    {bookingNotice && (
-                      <p className="rounded-xl border border-primary-100 bg-primary-50 px-3 py-2 text-xs text-primary-700">
-                        {bookingNotice}
-                      </p>
                     )}
                   </div>
                 </div>
@@ -495,6 +530,151 @@ export function ListingDetailPage(): ReactElement {
           </div>
         )}
       </main>
+
+      {bookingModalOpen && listing && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Đặt lịch xem xe"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl">
+            <h2 className="text-lg font-bold text-ink">Đặt lịch xem xe</h2>
+            <p className="mt-1 text-xs text-ink-secondary">{listing.title}</p>
+
+            {user?.role !== 'BUYER' ? (
+              <div className="mt-4 space-y-4">
+                <p className="text-sm text-ink-secondary">
+                  Vui lòng đăng nhập bằng tài khoản Người mua để đặt lịch xem xe.
+                </p>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBookingModalOpen(false)}
+                    className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink"
+                  >
+                    Đóng
+                  </button>
+                  <Link
+                    to="/auth"
+                    className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white"
+                  >
+                    Đăng nhập
+                  </Link>
+                </div>
+              </div>
+            ) : bookingSuccess ? (
+              <div className="mt-4 space-y-4">
+                <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
+                  Đã gửi yêu cầu đặt lịch xem xe thành công!
+                </p>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBookingModalOpen(false)}
+                    className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink"
+                  >
+                    Đóng
+                  </button>
+                  <Link
+                    to="/buyer"
+                    className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white"
+                  >
+                    Xem lịch hẹn
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={(e) => void handleBookingSubmit(e)} className="mt-4 space-y-3">
+                <label className="block text-xs font-semibold text-ink-secondary">
+                  Ngày xem xe *
+                  <input
+                    type="date"
+                    required
+                    value={bookingDate}
+                    onChange={(e) => setBookingDate(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                  />
+                </label>
+
+                <label className="block text-xs font-semibold text-ink-secondary">
+                  Khung giờ *
+                  <select
+                    value={bookingSlot}
+                    onChange={(e) => setBookingSlot(e.target.value as AppointmentSlot)}
+                    className="mt-1 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                  >
+                    {APPOINTMENT_SLOTS.map((slot) => (
+                      <option key={slot} value={slot}>
+                        {slot === 'SLOT_09_00_10_30'
+                          ? '09:00 – 10:30'
+                          : slot === 'SLOT_14_00_15_30'
+                            ? '14:00 – 15:30'
+                            : '16:00 – 17:30'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block text-xs font-semibold text-ink-secondary">
+                  Họ và tên *
+                  <input
+                    type="text"
+                    required
+                    value={bookingName}
+                    onChange={(e) => setBookingName(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                  />
+                </label>
+
+                <label className="block text-xs font-semibold text-ink-secondary">
+                  Số điện thoại *
+                  <input
+                    type="tel"
+                    required
+                    value={bookingPhone}
+                    onChange={(e) => setBookingPhone(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                  />
+                </label>
+
+                <label className="block text-xs font-semibold text-ink-secondary">
+                  Ghi chú
+                  <textarea
+                    rows={2}
+                    value={bookingNote}
+                    onChange={(e) => setBookingNote(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                  />
+                </label>
+
+                {bookingError && (
+                  <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                    {bookingError}
+                  </p>
+                )}
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setBookingModalOpen(false)}
+                    className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={bookingSubmitting}
+                    className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {bookingSubmitting ? 'Đang gửi...' : 'Xác nhận đặt lịch'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
