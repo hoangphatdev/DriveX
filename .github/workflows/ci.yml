@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
         with:
@@ -78,6 +80,8 @@ jobs:
       DATABASE_URL: postgresql://drivex:drivex@localhost:5432/drivex?schema=public
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
         with:
@@ -125,6 +129,8 @@ jobs:
       DATABASE_URL: postgresql://drivex:drivex@localhost:5432/drivex?schema=public
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
         with:
