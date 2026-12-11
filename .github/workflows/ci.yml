@@ -177,3 +177,54 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+
+  docker-deploy-drill:
+    name: Docker Deploy Drill (compose smoke)
+    needs: [quality, api-e2e, browser-e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POSTGRES_PASSWORD: ci-only-postgres-password
+      PUBLIC_ORIGIN: http://localhost:8080
+      WEB_PORT: '8080'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Validate compose configuration
+        run: docker compose -f docker-compose.prod.yml config -q
+
+      - name: Build and start production-like stack
+        run: docker compose -f docker-compose.prod.yml up -d --build
+
+      - name: Apply migrations and seed
+        run: >-
+          docker compose -f docker-compose.prod.yml run --rm api
+          sh -c "pnpm exec prisma migrate deploy && pnpm db:seed"
+
+      - name: Smoke checks through the web proxy
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/api/v1/health; then
+              break
+            fi
+            if [ "$i" = "30" ]; then
+              echo "API did not become healthy through the web proxy" >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8080/api/v1/catalog/bootstrap | head -c 300
+          echo
+          curl -fsS http://localhost:8080/ | grep -i "drivex" | head -1
+
+      - name: Dump compose logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs --no-color --tail 200
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose -f docker-compose.prod.yml down -v
