@@ -26,7 +26,7 @@ export class JwtAuthGuard implements CanActivate {
 
     if (!token) {
       throw new UnauthorizedException({
-        code: 'UNAUTHORIZED',
+        code: 'UNAUTHENTICATED',
         message: 'Authentication required.',
       });
     }
@@ -37,7 +37,7 @@ export class JwtAuthGuard implements CanActivate {
       return true;
     } catch {
       throw new UnauthorizedException({
-        code: 'INVALID_TOKEN',
+        code: 'UNAUTHENTICATED',
         message: 'Access token is invalid or expired.',
       });
     }

@@ -1,11 +1,32 @@
-import { CarFront } from 'lucide-react';
+import { CarFront, LogIn, LogOut, Store, UserRound } from 'lucide-react';
 import type { ReactElement } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { useAuth } from '../../features/auth/auth-context';
+
+const ROLE_LABELS = {
+  BUYER: 'Người mua',
+  INDIVIDUAL_SELLER: 'Người bán cá nhân',
+  DEALER: 'Đại lý / Showroom',
+  ADMIN: 'Quản trị viên',
+} as const;
+
+function isSellerRole(role: string | undefined): boolean {
+  return role === 'INDIVIDUAL_SELLER' || role === 'DEALER';
+}
 
 export function AppHeader(): ReactElement {
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout(): Promise<void> {
+    navigate('/');
+    await logout();
+  }
+
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a className="flex items-center gap-2.5" href="/" aria-label="DriveX home">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <Link className="flex items-center gap-2.5" to="/" aria-label="DriveX home">
           <span className="grid size-9 place-items-center rounded-xl bg-primary-600 text-white shadow-sm">
             <CarFront className="size-5" aria-hidden="true" />
           </span>
@@ -15,24 +36,73 @@ export function AppHeader(): ReactElement {
               Verified marketplace
             </span>
           </span>
-        </a>
+        </Link>
 
-        <nav className="hidden items-center gap-7 text-sm font-medium text-ink-secondary md:flex">
-          <span aria-disabled="true" className="cursor-default">
+        <nav className="hidden items-center gap-1 text-sm font-medium text-ink-secondary md:flex">
+          <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
             Mua xe
           </span>
-          <span aria-disabled="true" className="cursor-default">
+          <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
             Bán xe
           </span>
-          <span aria-disabled="true" className="cursor-default">
+          <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
             Lịch lái thử
           </span>
         </nav>
 
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary-100 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-600">
-          <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-          M0 · Foundation
-        </span>
+        <div className="flex items-center gap-2">
+          {loading ? (
+            <span className="h-8 w-24 animate-pulse rounded-full bg-subtle" aria-hidden="true" />
+          ) : user ? (
+            <>
+              <span className="hidden items-center gap-1.5 rounded-full border border-primary-100 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-600 sm:inline-flex">
+                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                {ROLE_LABELS[user.role]}
+              </span>
+              {isSellerRole(user.role) && (
+                <Link
+                  to={`/sellers/${user.id}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                >
+                  <Store className="size-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Cửa hàng</span>
+                </Link>
+              )}
+              <Link
+                to="/profile"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+              >
+                <UserRound className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{user.fullName}</span>
+                <span className="sm:hidden">Hồ sơ</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Đăng xuất</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/auth?mode=register"
+                className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink sm:inline-flex"
+              >
+                Tạo tài khoản
+              </Link>
+              <Link
+                to="/auth"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
+              >
+                <LogIn className="size-4" aria-hidden="true" />
+                Đăng nhập
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

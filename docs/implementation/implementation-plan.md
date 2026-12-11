@@ -3,8 +3,8 @@
 ## 1. Document Control
 
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
-- **Plan Version:** `v0.3`
-- **Status:** `M0 COMPLETE — AWAITING PHASE 2 REVIEW`
+- **Plan Version:** `v0.4`
+- **Status:** `M1 COMPLETE — AWAITING PHASE 3 REVIEW`
 - **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
 - **Prepared On:** `2026-12-11`
 - **Approved By:** User (Phase 1 approval: "Approve plan")
@@ -149,7 +149,7 @@ DriveX/
 | ID | Wave / Milestone | Scope | FR / BR | Exit Criteria | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `M0` | Foundation & walking skeleton | Environment setup (Node 20 LTS, pnpm 9, PostgreSQL 16), workspace, Prisma schema/migrations/seed, shared package, NestJS common pipeline, React shell, health + `GET /catalog/bootstrap` | `NFR-03`, `NFR-05` | Toolchain verified; clean install; migration + seed succeed; API health OK; web loads real catalog data; smoke test green | `[x]` DONE |
-| `M1` | Identity & catalog | Auth, refresh rotation, profile, seller storefront, public catalog | `FR-01`–`FR-03`, `BR-09` | Auth/RBAC/profile tests pass; `SCR-04`, `SCR-03` work | `[ ]` |
+| `M1` | Identity & catalog | Auth, refresh rotation, profile, seller storefront, public catalog | `FR-01`–`FR-03`, `BR-09` | Auth/RBAC/profile tests pass; `SCR-04`, `SCR-03` work | `[x]` DONE |
 | `M2` | Inventory & media | Media upload/validation, seller listing create/edit/submit, lifecycle | `FR-04`, `FR-05`, `BR-02`–`BR-04`, `NFR-05` | Listing validation, critical-edit re-approval, quota tests pass; `SCR-06`, `SCR-07` work | `[ ]` |
 | `M3` | Discovery & estimator | Public search, detail, on-road cost, wishlist | `FR-06`–`FR-08`, `BR-01`, `BR-06`, `BR-11`, `BR-12`, `NFR-01` | Search excludes private statuses; estimator formula/fallback tests pass; `SCR-01`, `SCR-02`, wishlist work | `[ ]` |
 | `M4` | Transactions & admin | Buyer/seller appointments, admin moderation, master data/fees | `FR-09`–`FR-12`, `BR-05`, `BR-07`, `BR-08`, `BR-10`, `NFR-04` | Booking guard + cascade + reason tests pass; `SCR-05`, `SCR-06`, `SCR-08`, `SCR-09`, modals work | `[ ]` |
@@ -257,8 +257,8 @@ pnpm test:e2e
 
 | Change ID | Description | Reason | Approved By | Date |
 | :--- | :--- | :--- | :--- | :--- |
-| `CH-01` | Local-development PostgreSQL fallback via `scripts/dev-db.mjs` (embedded PostgreSQL 16) when Docker is unavailable; `docker-compose.yml` stays canonical | Execution host has no Docker/Compose/psql and no passwordless `sudo`; `Q-03A` cannot be executed as written on this machine | Pending Phase 2 review | 2026-12-11 |
-| `CH-02` | Node `v20.20.2` installed under `~/.local/node20`; pnpm `9.15.9` installed there; root `engines` enforces `>=20 <21` | System Node is `v26.15.0`, below the required baseline; no `sudo` | Pending Phase 2 review | 2026-12-11 |
+| `CH-01` | Local-development PostgreSQL fallback via `scripts/dev-db.mjs` (embedded PostgreSQL 16) when Docker is unavailable; `docker-compose.yml` stays canonical | Execution host has no Docker/Compose/psql and no passwordless `sudo`; `Q-03A` cannot be executed as written on this machine | User (`M0 approved`, `Chấp nhận`) | 2026-12-11 |
+| `CH-02` | Node `v20.20.2` installed under `~/.local/node20`; pnpm `9.15.9` installed there; root `engines` enforces `>=20 <21` | System Node is `v26.15.0`, below the required baseline; no `sudo` | User (`M0 approved`, `Chấp nhận`) | 2026-12-11 |
 
 ---
 
@@ -282,14 +282,39 @@ Detailed evidence: `docs/implementation/modules/foundation.md`.
 
 ---
 
-## 11. Approval
+## 11. M1 Evidence
+
+| Gate | Command | Result |
+| :--- | :--- | :--- |
+| API build | `pnpm --filter @drivex/api build` | Exit 0 |
+| Type safety | `pnpm typecheck` | Exit 0 (shared + api + web) |
+| Lint | `pnpm lint` | Exit 0; 0 errors |
+| Unit/component tests | `pnpm test` | Exit 0; 8 test files/tests passed (api: 3 slugify; web: 3 formatters + 2 components) |
+| API integration | `pnpm --filter @drivex/api test:e2e` | 15 passed (2 suites: M0 smoke + M1 identity/storefront/catalog) |
+| Browser E2E | `pnpm test:e2e` | 4 Playwright Chromium tests passed |
+| Runtime probe | `GET /api/v1/health` | `200`, `database=up` |
+| Runtime probe | `GET /api/v1/sellers/:id` | `200` for seeded dealership; `404` for unknown seller |
+| Runtime probe | `GET /api/v1/provinces` | `200`, 63 provinces |
+
+Module delivery documents:
+
+- `docs/implementation/modules/auth.md`
+- `docs/implementation/modules/users.md`
+- `docs/implementation/modules/sellers.md`
+- `docs/implementation/modules/catalog.md`
+
+---
+
+## 12. Approval
 
 - [x] User approved the Phase 1 plan (`Approve plan`, 2026-12-11).
 - [x] Developer confirms the plan, prerequisites, and milestone order.
 - [x] Phase 1 decisions `Q-01`–`Q-06` recorded.
 - [x] Phase 2 / M0 scaffold, migrations, seed, walking skeleton, and smoke tests completed.
-- [ ] User reviews M0 and authorizes `M1 — Identity & Catalog`.
-- [ ] User acknowledges or rejects `CH-01` (embedded PostgreSQL fallback) and `CH-02` (user-local Node 20).
+- [x] User reviewed M0 and authorized `M1 — Identity & Catalog` (`Approve M0`, 2026-12-11).
+- [x] User accepted `CH-01` (embedded PostgreSQL fallback) and `CH-02` (user-local Node 20) (`Chấp nhận`, 2026-12-11).
+- [ ] User reviews `M1 — Identity & Catalog` and authorizes `M2 — Inventory & Media`.
 
 **Phase 1 sign-off:** User — `2026-12-11`.
-**Phase 2 sign-off:** `[Pending user review]` — `[Date]`.
+**Phase 2 sign-off:** User — `2026-12-11`.
+**Phase 3 sign-off (M1):** Pending user review.

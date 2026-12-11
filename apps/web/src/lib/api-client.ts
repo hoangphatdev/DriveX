@@ -1,4 +1,8 @@
-import type { ErrorEnvelope, SuccessEnvelope } from '@drivex/shared';
+import type {
+  ErrorEnvelope,
+  PaginationMeta,
+  SuccessEnvelope,
+} from '@drivex/shared';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
 
@@ -14,6 +18,15 @@ export class ApiError extends Error {
   }
 }
 
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: PaginationMeta;
+}
+
+interface RequestOptions extends Omit<RequestInit, 'body'> {
+  body?: unknown;
+}
+
 async function parseBody(response: Response): Promise<unknown> {
   const text = await response.text();
   if (!text) {
@@ -27,21 +40,29 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, options: RequestOptions = {}): Promise<SuccessEnvelope<T>> {
+  const { body, headers, ...init } = options;
+  const hasBody = body !== undefined;
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    method: 'GET',
     credentials: 'include',
     headers: {
       Accept: 'application/json',
-      ...init?.headers,
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+      ...headers,
     },
+    ...(hasBody ? { body: JSON.stringify(body) } : {}),
   });
 
-  const body = await parseBody(response);
+  if (response.status === 204) {
+    return { success: true, data: null as T };
+  }
+
+  const parsed = await parseBody(response);
 
   if (!response.ok) {
-    const envelope = body as ErrorEnvelope | null;
+    const envelope = parsed as ErrorEnvelope | null;
     throw new ApiError(
       envelope?.error?.code ?? 'REQUEST_FAILED',
       envelope?.error?.message ?? `Request failed with status ${response.status}.`,
@@ -50,10 +71,39 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
 
-  const envelope = body as SuccessEnvelope<T>;
+  const envelope = parsed as SuccessEnvelope<T> | null;
   if (!envelope || envelope.success !== true) {
     throw new ApiError('INVALID_RESPONSE', 'The API returned an unexpected response shape.', 500);
   }
 
-  return envelope.data;
+  return envelope;
+}
+
+export async function apiGet<T>(path: string, init?: RequestOptions): Promise<T> {
+  return (await request<T>(path, { ...init, method: 'GET' })).data;
+}
+
+export async function apiGetPaginated<T>(
+  path: string,
+  init?: RequestOptions,
+): Promise<PaginatedResponse<T>> {
+  const envelope = await request<T[]>(path, { ...init, method: 'GET' });
+
+  if (!envelope.meta) {
+    throw new ApiError('INVALID_RESPONSE', 'The API response is missing pagination meta.', 500);
+  }
+
+  return { data: envelope.data, meta: envelope.meta };
+}
+
+export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  return (await request<T>(path, { method: 'POST', body })).data;
+}
+
+export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
+  return (await request<T>(path, { method: 'PATCH', body })).data;
+}
+
+export async function apiDelete<T>(path: string): Promise<T> {
+  return (await request<T>(path, { method: 'DELETE' })).data;
 }

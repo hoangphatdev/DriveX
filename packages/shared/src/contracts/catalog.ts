@@ -7,6 +7,13 @@ export interface ModelDto {
   makeId: string;
 }
 
+/** Lightweight make projection for `GET /makes`. */
+export interface MakeSummaryDto {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 export interface MakeDto {
   id: string;
   name: string;
