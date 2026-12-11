@@ -22,7 +22,7 @@ export class AdminListingsQueryDto extends PaginationQueryDto {
   status: ListingStatus = 'PENDING_APPROVAL';
 
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   sellerId?: string;
 }
 
@@ -35,7 +35,7 @@ export class RejectListingDto {
 
 export class AdminModelsQueryDto {
   @IsOptional()
-  @IsUUID('4')
+  @IsUUID()
   makeId?: string;
 }
 
@@ -82,14 +82,14 @@ export class UpdateMasterItemDto {
 }
 
 export class CreateModelDto extends CreateMasterItemDto {
-  @IsUUID('4')
+  @IsUUID()
   makeId!: string;
 }
 
 export class CreateProvinceDto extends CreateMasterItemDto {
   @IsString()
   @IsNotEmpty()
-  @MaxLength(20)
+  @MaxLength(10)
   code!: string;
 }
 

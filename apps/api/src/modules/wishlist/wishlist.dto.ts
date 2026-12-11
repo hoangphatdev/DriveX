@@ -4,6 +4,6 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 export class WishlistQueryDto extends PaginationQueryDto {}
 
 export class AddWishlistDto {
-  @IsUUID('4')
+  @IsUUID()
   listingId!: string;
 }
