@@ -103,6 +103,6 @@ export class PublicListingQueryDto extends PaginationQueryDto {
 }
 
 export class OnRoadCostQueryDto {
-  @IsUUID('4')
+  @IsUUID()
   provinceId!: string;
 }
