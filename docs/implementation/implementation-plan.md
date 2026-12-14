@@ -483,7 +483,7 @@ pnpm test:e2e
 - [x] User reviewed V3 evidence and authorized `V4 — Hardening & release` ("bắt đầu V4", 2026-12-14).
 - [x] All v1.1 waves V0–V4 complete; full quality gates green; implementation report ready for release sign-off.
 
-**v1.1 Developer/Release handoff:** Senior Dev Skill — `2026-12-14`. **User release sign-off:** `[pending]`.
+**v1.1 Developer/Release handoff:** Senior Dev Skill — `2026-12-14`. **User release sign-off:** Approved — `2026-12-14` (tag `v1.1.0`).
 
 **Phase 1 v1.1 sign-off:** User — `2026-12-14` (V0 authorization).
 **V0 completion:** Developer — `2026-12-14` (module evidence + quality gates green).
