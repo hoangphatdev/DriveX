@@ -87,3 +87,41 @@
 | **Thoughts & Feelings** | _"Reports are structured, so I can decide fast instead of chasing context."_ | _"Every decision is traceable, and the Seller sees the reason."_ |
 | **Pain Points / Risks** | Duplicate reports flooding the queue; reports on non-public listings. | Blank reasons; hard-deleting a listing to 'solve' a report. |
 | **System Opportunities** | `BR-14` duplicate guard & public-only scope; `BR-15` SLA clock and audit entry; `BR-10` no hard-delete. | `BR-05` mandatory reason path reused; `NFR-03` admin-only `403`. |
+
+---
+
+## 7. v2.0 Journey Delta — Car Buyer (Deposit, Inspection & Chat)
+
+- **Actor:** Registered Buyer; verified-dealer listings only for deposits.
+
+| Stage | 8. Deposit Hold | 9. Inspection & Trust | 10. Chat, Release/Refund Outcome |
+| :--- | :--- | :--- | :--- |
+| **User Actions** | Pays sandbox deposit (5%, clamped) on a verified dealer's car; sees reserved-hold badge and 48h countdown. | Books inspection slot; receives structured result and trust badge. | Chats in real time with the dealer; after `COMPLETED`, handover proceeds offline and admin releases escrow — or requests refund with reason on failure/expiry. |
+| **Touchpoints** | Listing detail deposit action (`BR-18`) | Inspection booking + result view (`BR-20`) | Listing chat thread (`BR-21`), deposit status (`BR-19`) |
+| **Thoughts & Feelings** | _"My money is held by the platform, not sent to a stranger's account."_ | _"I see accident/flood findings before I commit the rest offline."_ | _"Answers come in minutes inside the listing, not across Zalo threads."_ |
+| **Pain Points / Risks** | Deposit amount confusion; double charge on retry; dealer not yet verified. | Inspector delay beyond 48h; ambiguous `FAILED` severity. | Release attempted before completion; dispute without evidence. |
+| **System Opportunities** | Idempotent hold + cap (`BR-18`, `NFR-11`); expiry auto-refund. | 48h SLA clock from `HELD` (OBJ-11); badge only on `COMPLETED`. | Release guard (`BR-19`); reasoned refund; chat p95 <1s (`NFR-12`). |
+
+---
+
+## 8. v2.0 Journey Delta — Seller / Dealership (KYC, Deposit & Funnel)
+
+| Stage | 7. KYC Verification | 8. Deposit & Inspection Coordination | 9. Chat & Funnel Review |
+| :--- | :--- | :--- | :--- |
+| **User Actions** | Submits dealer documents; fixes deficiencies after a reasoned rejection. | Accepts held deposits on own listings; presents the car for inspection; follows result. | Replies in listing threads; reviews view → booking → deposit funnel per listing. |
+| **Touchpoints** | KYC submission (`BR-22`) | Deposit/inspection status (`BR-18`, `BR-20`) | Chat (`BR-21`), analytics (`FR-23`) |
+| **Thoughts & Feelings** | _"One verification unlocks deposits without card handling."_ | _"The car is held and the inspection is scheduled — no-shows drop."_ | _"I can see which listings actually convert to money held."_ |
+| **Pain Points / Risks** | KYC rejection loops; unverified dealer blocked at checkout. | Inspection no-show/failure; hold expiry before attendance. | Abusive chat; funnel data disputes. |
+| **System Opportunities** | Audit + mandatory reject reason (`BR-22`). | Hold expiry/refund path (`BR-19`); structured result (`BR-20`). | Participant-only threads (`BR-21`); aggregated funnel, no PII (`BR-17`). |
+
+---
+
+## 9. v2.0 Journey Delta — Platform Admin (KYC, Escrow & Disputes)
+
+| Stage | 7. KYC Review | 8. Escrow & Dispute Decisions | 9. Chat Moderation |
+| :--- | :--- | :--- | :--- |
+| **User Actions** | Reviews dealer documents; verifies or rejects with reason. | Releases only after `COMPLETED`; refunds with reason; works disputes within 7 days. | Reads flagged threads, applies limits/removals with audit note. |
+| **Touchpoints** | KYC console (`FR-22`) | Escrow/dispute console (`FR-19`) | Chat moderation (`FR-21`) |
+| **Thoughts & Feelings** | _"Only legitimate showrooms can take buyer money."_ | _"Every đồng has a ledger entry I can defend."_ | _"Abuse is visible in context, inside the listing thread."_ |
+| **Pain Points / Risks** | Forged documents; queue backlog vs 48h holds. | Double-release races; gateway webhook duplicates. | Off-platform scam attempts inside chat. |
+| **System Opportunities** | Append-only audit (`NFR-14`). | Exactly-once webhook + concurrency guard (`NFR-11`, `NFR-13`). | Moderation read access + rate limits (`BR-21`). |
