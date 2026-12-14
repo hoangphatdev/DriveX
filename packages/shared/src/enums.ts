@@ -87,3 +87,22 @@ export type ReportResolutionAction = (typeof REPORT_RESOLUTION_ACTIONS)[number];
 
 export const PRICE_ALERT_STATUSES = ['UNREAD', 'READ'] as const;
 export type PriceAlertStatus = (typeof PRICE_ALERT_STATUSES)[number];
+
+// v2.0 additive enums — docs/architecture/database-schema.md §13.2.
+export const DEPOSIT_STATUSES = ['HELD', 'RELEASED', 'REFUNDED'] as const;
+export type DepositStatus = (typeof DEPOSIT_STATUSES)[number];
+
+export const LEDGER_EVENT_TYPES = ['HOLD', 'RELEASE', 'REFUND'] as const;
+export type LedgerEventType = (typeof LEDGER_EVENT_TYPES)[number];
+
+export const INSPECTION_STATUSES = ['SCHEDULED', 'COMPLETED', 'FAILED', 'EXPIRED'] as const;
+export type InspectionStatus = (typeof INSPECTION_STATUSES)[number];
+
+export const INSPECTION_RESULTS = ['PASS', 'FAIL'] as const;
+export type InspectionResult = (typeof INSPECTION_RESULTS)[number];
+
+export const KYC_STATUSES = ['NOT_SUBMITTED', 'PENDING', 'VERIFIED', 'REJECTED'] as const;
+export type KycStatus = (typeof KYC_STATUSES)[number];
+
+export const CHAT_THREAD_STATUSES = ['ACTIVE', 'CLOSED'] as const;
+export type ChatThreadStatus = (typeof CHAT_THREAD_STATUSES)[number];

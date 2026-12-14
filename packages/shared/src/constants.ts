@@ -69,3 +69,33 @@ export const V1_1_ERROR_CODES = [
   'ALERT_NOT_OWNED',
 ] as const;
 export type V11ErrorCode = (typeof V1_1_ERROR_CODES)[number];
+
+/** `BR-18`: deposit 5% clamped 1M–20M VNĐ, 48h hold (env-overridable in API config). */
+export const DEPOSIT_RULES = {
+  PERCENT: 5,
+  MIN_VND: 1_000_000,
+  MAX_VND: 20_000_000,
+  HOLD_HOURS: 48,
+} as const;
+
+/** `BR-20`: inspection SLA from deposit hold (OBJ-11). */
+export const INSPECTION_SLA_HOURS = 48;
+
+/** `BR-21`: chat message bounds. */
+export const CHAT_RULES = {
+  MAX_BODY_LENGTH: 1000,
+  PAGE_LIMIT: 50,
+} as const;
+
+/** v2.0 error codes appended to `docs/architecture/api-spec.md` §12.4. */
+export const V2_ERROR_CODES = [
+  'KYC_REQUIRED',
+  'LISTING_ON_HOLD',
+  'ESCROW_RELEASE_BLOCKED',
+  'DEPOSIT_ALREADY_DECIDED',
+  'INSPECTION_NOT_BOOKABLE',
+  'FORBIDDEN_PARTICIPANT',
+  'THREAD_CLOSED',
+  'WEBHOOK_SIGNATURE_INVALID',
+] as const;
+export type V2ErrorCode = (typeof V2_ERROR_CODES)[number];

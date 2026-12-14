@@ -91,6 +91,43 @@ enum PriceAlertStatus {
   READ
 }
 
+// v2.0 additive enums — docs/architecture/database-schema.md §13.
+enum DepositStatus {
+  HELD
+  RELEASED
+  REFUNDED
+}
+
+enum LedgerEventType {
+  HOLD
+  RELEASE
+  REFUND
+}
+
+enum InspectionStatus {
+  SCHEDULED
+  COMPLETED
+  FAILED
+  EXPIRED
+}
+
+enum InspectionResult {
+  PASS
+  FAIL
+}
+
+enum KycStatus {
+  NOT_SUBMITTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ChatThreadStatus {
+  ACTIVE
+  CLOSED
+}
+
 model Province {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   code      String   @unique @db.VarChar(10)
@@ -185,6 +222,16 @@ model User {
   submittedReports     ListingReport[]        @relation("ReportReporter")
   resolvedReports      ListingReport[]        @relation("ReportResolver")
   priceDropAlerts      PriceDropAlert[]
+  buyerDeposits        EscrowDeposit[]        @relation("DepositBuyer")
+  sellerDeposits       EscrowDeposit[]        @relation("DepositSeller")
+  decidedDeposits      EscrowDeposit[]        @relation("DepositDecider")
+  ledgerActorEntries   EscrowLedgerEntry[]    @relation("LedgerActor")
+  buyerInspections     Inspection[]           @relation("InspectionBuyer")
+  sellerInspections    Inspection[]           @relation("InspectionSeller")
+  buyerChats           ChatThread[]           @relation("ChatBuyer")
+  sellerChats          ChatThread[]           @relation("ChatSeller")
+  sentChatMessages     ChatMessage[]
+  kycDecisions         SellerProfile[]        @relation("KycDecider")
 
   @@index([role, isActive])
   @@map("users")
@@ -197,11 +244,19 @@ model SellerProfile {
   showroomAddress String?   @map("showroom_address")
   storefrontSlug String     @unique @map("storefront_slug") @db.VarChar(180)
   bio            String?
+  // v2.0 `BR-22`: dealer verification gate for deposit receiving.
+  kycStatus            KycStatus  @default(NOT_SUBMITTED) @map("kyc_status")
+  kycSubmittedAt       DateTime?  @map("kyc_submitted_at") @db.Timestamptz
+  kycDecidedBy         String?    @map("kyc_decided_by") @db.Uuid
+  kycDecidedAt         DateTime?  @map("kyc_decided_at") @db.Timestamptz
+  kycDecisionReason    String?    @map("kyc_decision_reason")
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kycDecider User? @relation("KycDecider", fields: [kycDecidedBy], references: [id], onDelete: Restrict)
 
+  @@index([kycStatus])
   @@map("seller_profiles")
 }
 
@@ -284,6 +339,9 @@ model CarListing {
   appointments    TestDriveAppointment[]
   reports         ListingReport[]
   priceDropAlerts PriceDropAlert[]
+  deposits        EscrowDeposit[]
+  inspections     Inspection[]
+  chatThreads     ChatThread[]
 
   @@index([sellerId, status, updatedAt(sort: Desc)])
   @@index([status, submittedAt])
@@ -413,4 +471,123 @@ model PriceDropAlert {
   @@index([buyerId, status, createdAt(sort: Desc)])
   @@index([listingId, status])
   @@map("price_drop_alerts")
+}
+
+/// `BR-18`/`BR-19`: refundable reservation deposit held in escrow (sandbox).
+/// Partial unique (one HELD per buyer+listing) lives in the raw SQL migration.
+model EscrowDeposit {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  buyerId             String        @map("buyer_id") @db.Uuid
+  sellerId            String        @map("seller_id") @db.Uuid
+  listingId           String        @map("listing_id") @db.Uuid
+  inspectionId        String?       @unique @map("inspection_id") @db.Uuid
+  askingPriceSnapshot BigInt        @map("asking_price_snapshot")
+  depositAmount       BigInt        @map("deposit_amount")
+  status              DepositStatus @default(HELD)
+  expiresAt           DateTime      @map("expires_at") @db.Timestamptz
+  paymentTokenHash    String        @map("payment_token_hash") @db.VarChar(64)
+  gatewayRef          String?       @map("gateway_ref") @db.VarChar(120)
+  idempotencyKey      String        @unique @map("idempotency_key") @db.Uuid
+  decisionReason      String?       @map("decision_reason")
+  decidedBy           String?       @map("decided_by") @db.Uuid
+  decidedAt           DateTime?     @map("decided_at") @db.Timestamptz
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  buyer      User        @relation("DepositBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller     User        @relation("DepositSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  decider    User?       @relation("DepositDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+  listing    CarListing  @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  inspection Inspection? @relation("DepositInspection", fields: [inspectionId], references: [id], onDelete: Restrict)
+  ledger     EscrowLedgerEntry[]
+  inspections Inspection[] @relation("DepositInspections")
+
+  @@index([sellerId, status])
+  @@index([status, expiresAt])
+  @@index([buyerId, createdAt(sort: Desc)])
+  @@map("escrow_deposits")
+}
+
+/// Append-only money ledger (`BR-19`, `NFR-11`, `NFR-14`): never updated/deleted via API.
+model EscrowLedgerEntry {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  depositId      String          @map("deposit_id") @db.Uuid
+  eventType      LedgerEventType @map("event_type")
+  amount         BigInt
+  actorId        String?         @map("actor_id") @db.Uuid
+  reason         String?
+  gatewayEventId String?         @unique @map("gateway_event_id") @db.VarChar(160)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  deposit EscrowDeposit @relation(fields: [depositId], references: [id], onDelete: Restrict)
+  actor   User?         @relation("LedgerActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([depositId, createdAt])
+  @@map("escrow_ledger_entries")
+}
+
+/// `BR-20`: third-party inspection booked after a deposit hold.
+model Inspection {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  depositId      String           @map("deposit_id") @db.Uuid
+  listingId      String           @map("listing_id") @db.Uuid
+  buyerId        String           @map("buyer_id") @db.Uuid
+  sellerId       String           @map("seller_id") @db.Uuid
+  externalRef    String?          @map("external_ref") @db.VarChar(120)
+  scheduledAt    DateTime         @map("scheduled_at") @db.Timestamptz
+  status         InspectionStatus @default(SCHEDULED)
+  overallResult  InspectionResult? @map("overall_result")
+  accidentFound  Boolean?         @map("accident_found")
+  floodFound     Boolean?         @map("flood_found")
+  odoVerified    Boolean?         @map("odo_verified")
+  findings       String?
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  deposit  EscrowDeposit @relation("DepositInspections", fields: [depositId], references: [id], onDelete: Restrict)
+  listing  CarListing    @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  buyer    User          @relation("InspectionBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller   User          @relation("InspectionSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  linkedDeposit EscrowDeposit? @relation("DepositInspection")
+
+  @@index([status, scheduledAt])
+  @@index([depositId, status])
+  @@map("inspections")
+}
+
+/// `BR-21`: listing-scoped buyer↔seller thread (unique per participant triple).
+model ChatThread {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId     String           @map("listing_id") @db.Uuid
+  buyerId       String           @map("buyer_id") @db.Uuid
+  sellerId      String           @map("seller_id") @db.Uuid
+  status        ChatThreadStatus @default(ACTIVE)
+  lastMessageAt DateTime?        @map("last_message_at") @db.Timestamptz
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  listing  CarListing    @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  buyer    User          @relation("ChatBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller   User          @relation("ChatSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  messages ChatMessage[]
+
+  @@unique([buyerId, sellerId, listingId])
+  @@index([sellerId, lastMessageAt(sort: Desc)])
+  @@index([buyerId, lastMessageAt(sort: Desc)])
+  @@map("chat_threads")
+}
+
+model ChatMessage {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  threadId  String   @map("thread_id") @db.Uuid
+  senderId  String   @map("sender_id") @db.Uuid
+  body      String   @db.VarChar(1000)
+  readAt    DateTime? @map("read_at") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  thread ChatThread @relation(fields: [threadId], references: [id], onDelete: Restrict)
+  sender User       @relation(fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([threadId, createdAt])
+  @@map("chat_messages")
 }

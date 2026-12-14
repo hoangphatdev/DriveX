@@ -10,4 +10,5 @@ export * from './contracts/admin';
 export * from './contracts/reports';
 export * from './contracts/notifications';
 export * from './contracts/comparison';
+export * from './contracts/transactions';
 export * from './validation/phone';

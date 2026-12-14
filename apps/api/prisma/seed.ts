@@ -232,6 +232,32 @@ async function seedUsers(provinceIds: Map<string, string>): Promise<{
     });
     sellerIds.set(seller.key, user.id);
 
+    // v2.0 KYC demo states: hoangnam VERIFIED, saigon PENDING, individual NOT_SUBMITTED.
+    const kyc =
+      seller.key === 'hoangnam'
+        ? {
+            kycStatus: 'VERIFIED' as const,
+            kycSubmittedAt: new Date('2026-11-01T00:00:00.000Z'),
+            kycDecidedBy: admin.id,
+            kycDecidedAt: new Date('2026-11-02T00:00:00.000Z'),
+            kycDecisionReason: null,
+          }
+        : seller.key === 'saigon'
+          ? {
+              kycStatus: 'PENDING' as const,
+              kycSubmittedAt: new Date('2026-12-10T00:00:00.000Z'),
+              kycDecidedBy: null,
+              kycDecidedAt: null,
+              kycDecisionReason: null,
+            }
+          : {
+              kycStatus: 'NOT_SUBMITTED' as const,
+              kycSubmittedAt: null,
+              kycDecidedBy: null,
+              kycDecidedAt: null,
+              kycDecisionReason: null,
+            };
+
     await prisma.sellerProfile.upsert({
       where: { userId: user.id },
       update: {
@@ -240,6 +266,7 @@ async function seedUsers(provinceIds: Map<string, string>): Promise<{
         showroomAddress: seller.showroomAddress,
         storefrontSlug: seller.storefrontSlug,
         bio: seller.bio,
+        ...kyc,
       },
       create: {
         userId: user.id,
@@ -248,6 +275,7 @@ async function seedUsers(provinceIds: Map<string, string>): Promise<{
         showroomAddress: seller.showroomAddress,
         storefrontSlug: seller.storefrontSlug,
         bio: seller.bio,
+        ...kyc,
       },
     });
   }
@@ -372,12 +400,99 @@ async function seedV11Fixtures(accounts: Awaited<ReturnType<typeof seedUsers>>):
   });
 }
 
+/** v2.0 fixtures: HELD deposit + SCHEDULED inspection + sample chat on verified dealer's car-02. */
+async function seedV2Fixtures(accounts: Awaited<ReturnType<typeof seedUsers>>): Promise<void> {
+  if (!SEED_DEMO) return;
+  const sellerId = accounts.sellerIds.get('hoangnam');
+  if (!sellerId) return;
+  const listingId = stableUuid('listing:car-02');
+  const depositId = stableUuid('deposit:v2:car-02');
+  const inspectionId = stableUuid('inspection:v2:car-02');
+  const threadId = stableUuid('chat:v2:car-02');
+
+  await prisma.escrowDeposit.upsert({
+    where: { id: depositId },
+    update: {},
+    create: {
+      id: depositId,
+      buyerId: accounts.buyerId,
+      sellerId,
+      listingId,
+      askingPriceSnapshot: 765_000_000n,
+      depositAmount: 20_000_000n,
+      status: 'HELD',
+      expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
+      paymentTokenHash: 'seed-sandbox-token-hash-car02',
+      gatewayRef: 'sandbox_seed_car02',
+      idempotencyKey: stableUuid('deposit:v2:car-02:idempotency'),
+    },
+  });
+
+  await prisma.escrowLedgerEntry.upsert({
+    where: { id: stableUuid('ledger:v2:car-02:hold') },
+    update: {},
+    create: {
+      id: stableUuid('ledger:v2:car-02:hold'),
+      depositId,
+      eventType: 'HOLD',
+      amount: 20_000_000n,
+      actorId: accounts.buyerId,
+      gatewayEventId: 'seed-hold-car02',
+    },
+  });
+
+  await prisma.inspection.upsert({
+    where: { id: inspectionId },
+    update: {},
+    create: {
+      id: inspectionId,
+      depositId,
+      listingId,
+      buyerId: accounts.buyerId,
+      sellerId,
+      externalRef: 'seed-inspector-hanoi',
+      scheduledAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      status: 'SCHEDULED',
+    },
+  });
+
+  await prisma.escrowDeposit.update({
+    where: { id: depositId },
+    data: { inspectionId },
+  });
+
+  await prisma.chatThread.upsert({
+    where: { id: threadId },
+    update: {},
+    create: {
+      id: threadId,
+      listingId,
+      buyerId: accounts.buyerId,
+      sellerId,
+      status: 'ACTIVE',
+      lastMessageAt: new Date(),
+    },
+  });
+
+  await prisma.chatMessage.upsert({
+    where: { id: stableUuid('chatmsg:v2:car-02:1') },
+    update: {},
+    create: {
+      id: stableUuid('chatmsg:v2:car-02:1'),
+      threadId,
+      senderId: accounts.buyerId,
+      body: 'Hello, is the CX-5 still available for inspection this weekend?',
+    },
+  });
+}
+
 async function main(): Promise<void> {
   const provinceIds = await seedProvinces();
   const catalog = await seedCatalog();
   const accounts = await seedUsers(provinceIds);
   await seedListings(provinceIds, catalog, accounts);
   await seedV11Fixtures(accounts);
+  await seedV2Fixtures(accounts);
 
   const [provinces, makes, models, bodyTypes, users, listings, reports, alerts] =
     await Promise.all([
