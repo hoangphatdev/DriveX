@@ -1,6 +1,6 @@
 # Screen Specifications: DriveX
 
-> **Traceability Rule:** Every screen ID (`SCR-01`–`SCR-09`) and modal (`MODAL-01`–`MODAL-03`) maps directly to locked MVP v1.0 Features (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`) in `docs/product/feature-list.md`. Zero Out-of-Scope features (`FT-08`, `FT-09`, `FT-12`, `FT-15`, Online Escrow) are included.
+> **Traceability Rule:** `SCR-01`–`SCR-09` and `MODAL-01`–`MODAL-03` map to the accepted v1.0 features (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`). v1.1 adds `SCR-10` (`FT-08`) and `MODAL-04` (`FT-15`) and extends `SCR-02`, `SCR-05`, `SCR-06`, `SCR-08`. Still excluded: `FT-12` (v2.0), `FT-16` (stretch — no screen), online escrow, native apps. This is specification-only: `apps/prototype/` is intentionally unchanged.
 
 ---
 
@@ -111,3 +111,34 @@
 * **`MODAL-01`: Test-Drive Booking Modal (`COMP-07`)** — Triggered from `SCR-02` for `Available`/`Reserved` vehicles (`FT-10`).
 * **`MODAL-02`: Mandatory Reason Modal** — Used by Seller when declining an appointment (`SCR-06`, `FT-11`) and by Admin when rejecting a listing (`SCR-08`, `FT-13`).
 * **`MODAL-03`: Mark Vehicle as Sold Confirmation Modal** — Warns Seller that confirming `Sold` removes the car from active search, locks spec/price edits, and auto-cancels all `Pending` appointments (`SCR-06`, `FT-04`).
+
+---
+
+## v1.1 Screen Delta (Specification Only — Prototype Not Modified)
+
+### `SCR-10`: Side-by-Side Vehicle Comparison *(new — `FT-08`, `US-15`, `BR-13`, `FR-13`)*
+* **Target Actors:** Guest, Registered Buyer
+* **Layout Structure:**
+  * **Header:** Page title, selection summary (`2–3 vehicles`), and one **shared Province/City selector** applied to every column's on-road estimate (`BR-06`).
+  * **Main:** `COMP-11` comparison table — columns per vehicle (thumbnail, title, exact VND price, `StatusBadge`), aligned rows for Year, ODO, Transmission, Fuel, Body Type, Province, Legal/Inspection Status, and On-Road Cost Estimate.
+  * **Footer / CTA:** *Book Test Drive* per column (disabled with `Sold` overlay for non-public states), *Save to Wishlist* for authenticated Buyers.
+* **UI States & Business Rules:** `Available`/`Reserved` only; <2 or >3 blocked; `Sold` column badged with disabled booking; mobile layout stacks columns into a scrollable comparison with a sticky province selector. `NFR-07 < 500ms`.
+
+### `MODAL-04`: Report Listing Reason Modal *(new — `FT-15`, `US-16`, `BR-14`, `FR-14`)*
+* **Trigger:** *Report this listing* action on `SCR-02` (authenticated Buyer).
+* **Elements:** `COMP-13` — mandatory category picker (`Stale / Sold elsewhere`, `Wrong specs or photos`, `Suspected fraud`), optional note, Submit / Cancel.
+* **States:** blank category blocks Submit; duplicate `Open` report shows existing status; Guest is prompted to sign in with return target.
+
+### Extensions to existing screens
+* **`SCR-02`:** add a secondary *Report this listing* action → `MODAL-04`; no change to the estimator or booking CTA (`BR-07` unchanged).
+* **`SCR-05`:** add `COMP-12` price-drop unread badge on Wishlist and a toast/card with old → new price and deep link (`BR-16`); `Sold` items keep their existing badge (`BR-11`).
+* **`SCR-06`:** add `COMP-15` read-only report-outcome banner above the affected listing row (`BR-15`); the existing price-edit path stays as `SCR-07` + re-moderation (`BR-04`).
+* **`SCR-08`:** add a **Reports** tab alongside `Pending Approval`/`Available`/`Rejected`/`All Listings`; rows use `COMP-14`, resolution opens a drawer with `Dismiss`, `Requeue for moderation`, `Reject listing` (`MODAL-02` reason) and read-only audit fields (`BR-15`).
+
+### Design Sign-off & Handoff (2026-12-14)
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| UI/UX Designer | Senior Design Skill | Delta specified; self-check passed | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — v1.1 design specification locked** | 2026-12-14 |
+
+> `docs/design/` is the visual/structural reference for downstream Architect and Developer skills. Per user decision, **no prototype code was created or modified** in this release; `apps/prototype/` remains the accepted v1.0 walkthrough.
