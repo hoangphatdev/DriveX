@@ -5,7 +5,7 @@
 - **Pipeline Provider:** GitHub Actions
 - **Workflow File(s):** `.github/workflows/ci.yml`
 - **Target Commit:** `831ae4a` + Phase 4 working-tree changes
-- **Status:** `IMPLEMENTED — hosted run NOT RUN yet (no push from this host)`
+- **Status:** `IMPLEMENTED — verified by hosted CI run #9 (all 4 jobs green, 2026-12-12)`
 - **Owner:** DevOps (pipeline mechanics) · QA Skill (gate definitions)
 
 ---
