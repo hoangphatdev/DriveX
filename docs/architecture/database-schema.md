@@ -5,9 +5,9 @@
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
 - **Database:** PostgreSQL `16.x`
 - **ORM:** Prisma `6.x` (partial indexes/extensions via raw SQL migrations)
-- **Architecture Version:** v1.0 (MVP Baseline — Architect Signed-Off)
-- **Document Status:** `LOCKED — Architect Signed-Off 2026-12-04`
-- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-12`, `NFR-01`–`NFR-06`), `docs/architecture/tech-stack.md`, `docs/architecture/system-architecture.md`
+- **Architecture Version:** v1.1 (v1.0 Accepted + two additive tables)
+- **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
+- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-17`, `NFR-01`–`NFR-10`), `docs/architecture/tech-stack.md`, `docs/architecture/system-architecture.md`
 
 ### 1.1. Conventions
 
@@ -821,3 +821,129 @@ model CarListing {
 | `NFR-01` Search < 500ms | 7 partial B-tree + GIN trigram + operational indexes |
 | `NFR-04` Zero orphaned bookings | Transaction + row lock; verified by integration test |
 | `NFR-05` Media hygiene | `media_assets` MIME/size CHECKs + server-side magic-byte validation |
+
+---
+
+## 12. v1.1 Additive Schema (Two New Tables)
+
+No v1.0 table or enum is altered. `listing_status` and `appointment_status` remain exactly as defined in §3; report and alert states are new, independent enums.
+
+### 12.1 ERD delta
+
+```mermaid
+erDiagram
+    USERS ||--o{ LISTING_REPORTS : "submits (reporter_id)"
+    USERS ||--o{ LISTING_REPORTS : "resolves (resolved_by)"
+    CAR_LISTINGS ||--o{ LISTING_REPORTS : "reported listing"
+    USERS ||--o{ PRICE_DROP_ALERTS : "notified buyer"
+    CAR_LISTINGS ||--o{ PRICE_DROP_ALERTS : "price change"
+
+    LISTING_REPORTS {
+        uuid id PK
+        uuid reporter_id FK
+        uuid listing_id FK
+        enum reason_category "STALE_SOLD | WRONG_SPECS | SUSPECTED_FRAUD"
+        text note
+        enum status "OPEN | RESOLVED"
+        enum resolution_action "DISMISS | REQUEUE | REJECT"
+        text resolution_reason
+        uuid resolved_by FK
+        timestamptz resolved_at
+        timestamptz created_at
+    }
+    PRICE_DROP_ALERTS {
+        uuid id PK
+        uuid buyer_id FK
+        uuid listing_id FK
+        bigint old_price
+        bigint new_price
+        uuid approval_event_id "idempotency key"
+        enum status "UNREAD | READ"
+        timestamptz created_at
+        timestamptz read_at
+    }
+```
+
+### 12.2 New enums
+
+| Enum | Values | Notes |
+| :--- | :--- | :--- |
+| `report_reason_category` | `STALE_SOLD`, `WRONG_SPECS`, `SUSPECTED_FRAUD` | Mandatory category (`BR-14`) |
+| `report_status` | `OPEN`, `RESOLVED` | No delete; history preserved (`BR-10`) |
+| `report_resolution_action` | `DISMISS`, `REQUEUE`, `REJECT` | `REQUEUE` → listing `PENDING_APPROVAL`; `REJECT` → `REJECTED` with reason |
+| `price_alert_status` | `UNREAD`, `READ` | Dedupe while unread (`BR-16`) |
+
+### 12.3 Table specs & constraints
+
+**`listing_reports`**
+- FK `reporter_id → users(id)`, `resolved_by → users(id)`, `listing_id → car_listings(id)`, all `ON DELETE RESTRICT` (`BR-10`).
+- `CHECK (new report requires non-null reason_category)` enforced by `NOT NULL`.
+- `CHECK (status = 'OPEN' OR (status = 'RESOLVED' AND resolution_action IS NOT NULL AND resolved_at IS NOT NULL))`.
+- `CHECK (resolution_action <> 'REJECT' OR (resolution_reason IS NOT NULL AND LENGTH(TRIM(resolution_reason)) > 0))` (`BR-05`).
+- Partial unique: `uq_report_open_per_buyer_listing ON listing_reports (reporter_id, listing_id) WHERE status = 'OPEN'` (`BR-14`).
+- Queue index: `idx_reports_status_created ON listing_reports (status, created_at)` for the 24h SLA queue.
+
+**`price_drop_alerts`**
+- FK `buyer_id → users(id)`, `listing_id → car_listings(id)`, `ON DELETE RESTRICT`.
+- `CHECK (new_price < old_price)` (`BR-16`).
+- Prices are `bigint` integer VND (`BR-12`).
+- Partial unique: `uq_alert_unread_per_event ON price_drop_alerts (buyer_id, listing_id, approval_event_id) WHERE status = 'UNREAD'` (dedupe).
+- Read index: `idx_alerts_buyer_status ON price_drop_alerts (buyer_id, status, created_at DESC)`.
+
+### 12.4 Reference DDL (additive migration)
+
+```sql
+CREATE TYPE report_reason_category AS ENUM ('STALE_SOLD','WRONG_SPECS','SUSPECTED_FRAUD');
+CREATE TYPE report_status AS ENUM ('OPEN','RESOLVED');
+CREATE TYPE report_resolution_action AS ENUM ('DISMISS','REQUEUE','REJECT');
+CREATE TYPE price_alert_status AS ENUM ('UNREAD','READ');
+
+CREATE TABLE listing_reports (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  reporter_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  listing_id uuid NOT NULL REFERENCES car_listings(id) ON DELETE RESTRICT,
+  reason_category report_reason_category NOT NULL,
+  note text,
+  status report_status NOT NULL DEFAULT 'OPEN',
+  resolution_action report_resolution_action,
+  resolution_reason text,
+  resolved_by uuid REFERENCES users(id) ON DELETE RESTRICT,
+  resolved_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT ck_report_resolution CHECK (
+    status = 'OPEN' OR (resolution_action IS NOT NULL AND resolved_at IS NOT NULL)
+  ),
+  CONSTRAINT ck_report_reject_reason CHECK (
+    resolution_action <> 'REJECT' OR (resolution_reason IS NOT NULL AND length(btrim(resolution_reason)) > 0)
+  )
+);
+CREATE UNIQUE INDEX uq_report_open_per_buyer_listing
+  ON listing_reports (reporter_id, listing_id) WHERE status = 'OPEN';
+CREATE INDEX idx_reports_status_created ON listing_reports (status, created_at);
+
+CREATE TABLE price_drop_alerts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  buyer_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  listing_id uuid NOT NULL REFERENCES car_listings(id) ON DELETE RESTRICT,
+  old_price bigint NOT NULL CHECK (old_price > 0),
+  new_price bigint NOT NULL CHECK (new_price > 0),
+  approval_event_id uuid NOT NULL,
+  status price_alert_status NOT NULL DEFAULT 'UNREAD',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  read_at timestamptz,
+  CONSTRAINT ck_alert_price_drop CHECK (new_price < old_price)
+);
+CREATE UNIQUE INDEX uq_alert_unread_per_event
+  ON price_drop_alerts (buyer_id, listing_id, approval_event_id) WHERE status = 'UNREAD';
+CREATE INDEX idx_alerts_buyer_status ON price_drop_alerts (buyer_id, status, created_at DESC);
+```
+
+### 12.5 Traceability delta
+
+| Rule / NFR | Schema mechanism |
+| :--- | :--- |
+| `BR-13` comparison | No new table; reuses §5 public indexes + `regional_fee_schedules` |
+| `BR-14` report guard | `uq_report_open_per_buyer_listing`, `reason_category NOT NULL` |
+| `BR-15` triage/audit | `resolution_action/reason/resolved_by/resolved_at`, no DELETE |
+| `BR-16` alert dedupe | `uq_alert_unread_per_event`, `approval_event_id`, `ck_alert_price_drop` |
+| `NFR-08` latency | Insert in the same approval transaction (`ADR-17`) |

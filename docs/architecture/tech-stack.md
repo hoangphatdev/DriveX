@@ -3,13 +3,13 @@
 ## 1. Document Control & Overview
 
 - **Project Name:** DriveX — Automotive Marketplace & Car Trading Web Platform
-- **Architecture Version:** v1.0 (MVP Baseline — Architect Signed-Off)
-- **Document Status:** `LOCKED — Architect Signed-Off 2026-12-04`
+- **Architecture Version:** v1.1 (v1.0 Accepted + additive Comparison / Reporting / Price-drop Alert / Hardening)
+- **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
 - **Upstream References:**
-  - Business Requirements: `docs/planning/brd.md` (`BR-01`–`BR-12`, `FR-01`–`FR-12`, `NFR-01`–`NFR-06`), `docs/planning/traceability-matrix.md`
-  - UI/UX Design: `docs/design/screen-spec.md` (`SCR-01`–`SCR-09`, `MODAL-01`–`MODAL-03`), `docs/design/design-tokens.md`, `docs/design/component-library.md`
-  - Product Decisions: `docs/product/decision-log.md` (`DEC-01`–`DEC-05`), `docs/product/product-goals-scope.md`
-- **Scope Guardrail:** This stack supports **Option B** (Verified Marketplace + Test-Drive Booking + Vietnam On-Road Cost Estimator) only. No technology choice in this document may be used to justify `Out-of-Scope` capabilities (online deposit/escrow, native apps, third-party inspection dispatch, AI valuation, live auctions, in-app chat, comparison, price alerts, fraud reporting).
+  - Business Requirements: `docs/planning/brd.md` (`BR-01`–`BR-17`, `FR-01`–`FR-17`, `NFR-01`–`NFR-10`), `docs/planning/traceability-matrix.md`
+  - UI/UX Design: `docs/design/screen-spec.md` (`SCR-01`–`SCR-10`, `MODAL-01`–`MODAL-04`), `docs/design/design-tokens.md`, `docs/design/component-library.md`
+  - Product Decisions: `docs/product/decision-log.md` (`DEC-01`–`DEC-13`), `docs/product/product-goals-scope.md`
+- **Scope Guardrail:** v1.0 stack choices are **unchanged**; v1.1 adds only additive modules/tables/endpoints for `FT-08`, `FT-09`, `FT-15` (and stretch `FT-16`). Forbidden: online deposit/escrow, native apps, third-party inspection dispatch, AI valuation, live auctions, in-app chat (`FT-12`, v2.0), bulk CSV import, 24h reminders, `Rescheduled` workflow, email/push integrations.
 - **Business Rule Numbering:** All references use the **locked BRD numbering** `BR-01`–`BR-12`:
   - `BR-03` = Individual Seller 3-listing quota · `BR-04` = moderation & critical-edit re-approval
   - `BR-05` = mandatory rejection/decline reasons · `BR-06` = Vietnam on-road cost formula
@@ -146,6 +146,26 @@
   - **Local dev:** Vite dev server proxies `/api` to `http://localhost:3000`, keeping the browser origin same-site.
 - **Consequences:** Auth works in both topologies. The fallback adds a CSRF guard that must be enabled by configuration, not code changes.
 
+### `ADR-14`: Additive Module Boundaries for v1.1
+- **Context:** Comparison, stale/fraud reporting and price-drop alerts introduce new responsibilities but must not destabilise the accepted v1.0 transaction paths.
+- **Decision:** Add three NestJS modules — `comparison` (read-only aggregate), `reports` (buyer submit + admin triage), `notifications` (in-app price-drop alerts) — alongside the unchanged v1.0 modules. Cross-module writes reuse existing listing/admin services rather than duplicating state transitions.
+- **Consequences:** No new deployable, no new runtime infrastructure; module boundaries remain extractable later.
+
+### `ADR-15`: Report & Alert Persistence with Partial Unique Dedupe
+- **Context:** `BR-14` needs one open report per buyer+listing; `BR-16` needs one unread alert per approved price change.
+- **Decision:** Add `listing_reports` and `price_drop_alerts` tables with enum status columns and **partial unique indexes** scoped to `OPEN` / `UNREAD` states; resolution and read events keep historical rows instead of deleting them (`BR-10`).
+- **Consequences:** Race-safe duplicate guards at the database layer; audit trail preserved; no message broker or external notification service.
+
+### `ADR-16`: Comparison as Read-Only Aggregation
+- **Context:** `BR-13` requires 2–3 aligned spec/cost rows without any persistence or new entity.
+- **Decision:** Implement `GET /comparisons` as a read-only aggregation over public listings, reusing `regional_fee_schedules` and the v1.0 partial search indexes; no `comparisons` table.
+- **Consequences:** `NFR-07 < 500ms` achieved with existing index strategy; no schema migration beyond the two additive tables.
+
+### `ADR-17`: In-Transaction Alert Generation on Approval
+- **Context:** `BR-16` requires alerts only after an Admin-approved price decrease returns the listing to `AVAILABLE`; a post-commit job could miss approvals or emit duplicates.
+- **Decision:** Inside the existing `PENDING_APPROVAL → AVAILABLE` Prisma interactive transaction, insert `price_drop_alerts` for wishlisting buyers using `approval_event_id` as idempotency key and `ON CONFLICT DO NOTHING` dedupe.
+- **Consequences:** Alert visible well within `NFR-08 ≤60s`; no background worker, Redis, or email/push dependency; rollback of approval also rolls back alerts.
+
 ---
 
 ## 4. Environment Configuration
@@ -250,9 +270,13 @@ volumes:
 | `NFR-04` Transactional integrity | Prisma interactive transaction + `SELECT ... FOR UPDATE`; partial unique booking index |
 | `NFR-05` Media hygiene | Magic-byte MIME sniffing, size/count validation, `StorageService` abstraction |
 | `NFR-06` Localization | Integer VND in DB/API; `vi-VN` formatting in web; `Asia/Ho_Chi_Minh` business timezone |
+| `NFR-07` Comparison `< 500ms` | Reuse partial public-listing indexes + fee schedule in read-only `comparison` module |
+| `NFR-08` Alert `≤60s` | In-transaction insert in `price_drop_alerts` (`ADR-17`) |
+| `NFR-09` WCAG/responsive sweep | Tailwind tokens + Playwright `375×812` / `1440×900` sweep (QA evidence) |
+| `NFR-10` Build footprint | Docker image-size budget + deploy drill (`docs/devops/`) |
 
 ---
 
 ## 8. Scope Compliance Statement
 
-This technology stack introduces **no** table, endpoint, or dependency for: online deposit/escrow payment, native mobile applications, third-party physical inspection dispatch, new-car inventory, live bidding, AI valuation, side-by-side comparison, automated price-drop alerts, in-app chat, or fraud/stale reporting. Any such request must be rejected and referred to `docs/product/decision-log.md` (`DEC-03`, `DEC-04`, `DEC-05`).
+v1.0 introduced no table, endpoint, or dependency for comparison, price alerts, or reporting. **v1.1 now adds** those three product-locked capabilities (`DEC-06`, `DEC-10`) through additive modules/tables/endpoints only. Still forbidden: online deposit/escrow payment, native mobile applications, third-party physical inspection dispatch, new-car inventory, live bidding, AI valuation, in-app real-time chat (`DEC-07`), email/push integrations (`DEC-08`), bulk CSV import, 24h reminders and `Rescheduled` (`DEC-13`). Any such request must be rejected and referred to `docs/product/decision-log.md`.

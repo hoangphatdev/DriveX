@@ -3,12 +3,12 @@
 ## 1. Document Control & Conventions
 
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
-- **API Version:** `v1` (MVP Baseline — Architect Signed-Off)
-- **Document Status:** `LOCKED — Architect Signed-Off 2026-12-04`
+- **API Version:** `v1` — v1.0 baseline **unchanged** + additive v1.1 surface (`#57`–`#65`)
+- **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
 - **Base URL:** `/api/v1`
-- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-12`, `FR-01`–`FR-12`, `NFR-01`–`NFR-06`), `docs/design/screen-spec.md`, `docs/architecture/database-schema.md`, `docs/architecture/system-architecture.md`
-- **Business Rule Numbering:** Locked BRD numbering (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade). Older draft numbering is superseded.
-- **Endpoint Count:** **56 business endpoints** across 9 groups, plus 1 operational health probe (`GET /api/v1/health`) outside the business contract.
+- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-17`, `FR-01`–`FR-17`, `NFR-01`–`NFR-10`), `docs/design/screen-spec.md` (`SCR-01`–`SCR-10`), `docs/architecture/database-schema.md` §12, `docs/architecture/system-architecture.md` §14–§15
+- **Business Rule Numbering:** Locked BRD numbering (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive). Older draft numbering is superseded.
+- **Endpoint Count:** **65 business endpoints** (v1.0 `#1`–`#56` unchanged + v1.1 `#57`–`#65`), plus 1 operational health probe outside the business contract.
 
 ### 1.1. Transport & Format
 
@@ -666,7 +666,7 @@ The following were explicitly excluded and must be rejected in review:
 - `POST /payments`, `/deposits`, `/escrow`, `/refunds`, `/invoices` (`DEC-03`).
 - `POST /listings/:id/reserve-with-deposit` or any online reservation payment.
 - `/messages`, `/chat`, `/conversations`, websocket gateways (`DEC-05`).
-- `/comparisons`, `/price-alerts`, `/reports`, `/fraud-reports` (`DEC-05`).
+- ~~`/comparisons`, `/reports`~~ — **now in scope for v1.1** (`DEC-06`, endpoints `#57`–`#61` below). Still forbidden: `/price-alerts` as an email/push integration (`DEC-08`); in-app alerts are `/notifications/price-drops` (`#62`–`#64`). `/chat`, `/messages`, `/conversations` remain v2.0 (`DEC-07`).
 - `/inspections`, `/inspection-requests`, third-party inspection dispatch (`DEC-04`).
 - `/new-cars`, `/auctions`, `/valuations`, `/financing`, `/emi` (`DEC-04`).
 - `DELETE /admin/makes/:id`, `/admin/models/:id`, `/admin/body-types/:id`, `/admin/provinces/:id` (`BR-10`).
@@ -684,3 +684,126 @@ The following were explicitly excluded and must be rejected in review:
 5. `RESERVED` must **not** expose an enabled booking CTA (`BRD` wins over the prototype copy).
 6. Keep `askingPrice` as integer VND end-to-end; serialize Prisma `BigInt` to `Number` in the response interceptor.
 7. Do not add endpoints outside this catalog without an approved architecture change.
+
+---
+
+## 10. v1.1 Additive Endpoints (`#57`–`#65`)
+
+All v1.0 contracts (`#1`–`#56`) remain unchanged and backward compatible. New endpoints follow the same response envelope, `bigint`→`Number` serialization, and error catalog. No new rate-limit class beyond the existing auth guard.
+
+| # | Method | Endpoint | Roles | Description & Rules |
+| :--- | :--- | :--- | :--- | :--- |
+| 57 | `GET` | `/comparisons?listingIds=&provinceId=` | Public | 2–3 `AVAILABLE`/`RESERVED` listings; aligned spec/price rows; on-road cost computed server-side with one shared province (`BR-13`, `BR-06`, `NFR-07`). No DB write. |
+| 58 | `POST` | `/listings/:id/reports` | Buyer | `{ reasonCategory, note? }`; mandatory category (`BR-14`); listing must be public; one `OPEN` report per buyer+listing → `409 DUPLICATE_OPEN_REPORT`. |
+| 59 | `GET` | `/reports?status=&page=&limit=` | Admin | Report queue (`OPEN`/`RESOLVED`), created timestamp + SLA indicator (`BR-15`). |
+| 60 | `GET` | `/reports/:id` | Admin | Detail: category, note, target listing preview, reporter, resolution/audit fields. |
+| 61 | `POST` | `/reports/:id/resolve` | Admin | `{ action: 'DISMISS'|'REQUEUE'|'REJECT', reason? }`; reason required for `REJECT` (`BR-05`); `REQUEUE` → listing `PENDING_APPROVAL`, `REJECT` → `REJECTED`; persists actor/time/action/reason (`BR-15`). |
+| 62 | `GET` | `/notifications/price-drops` | Buyer | Alerts `UNREAD`/`READ` with `oldPrice`, `newPrice`, listing summary, deep link (`BR-16`). |
+| 63 | `POST` | `/notifications/price-drops/:id/read` | Buyer owner | `UNREAD → READ`; idempotent (`200` if already read). |
+| 64 | `GET` | `/notifications/unread-count` | Buyer | Count for `COMP-01`/`COMP-12` badge. |
+| 65 | `GET` | `/seller/listings/:id/metrics` | Seller/Dealer owner | Stretch `FT-16`/`BR-17`: aggregated view count + booking-conversion, no viewer PII. |
+
+### 10.1 Sample contracts
+
+**`GET /api/v1/comparisons?listingIds=<id1>&listingIds=<id2>&provinceId=<uuid>` — `200 OK`**
+```json
+{
+  "success": true,
+  "data": {
+    "provinceId": "uuid",
+    "vehicles": [
+      {
+        "listingId": "uuid",
+        "title": "2021 Mazda CX-5",
+        "askingPrice": 685000000,
+        "status": "AVAILABLE",
+        "specs": { "year": 2021, "odoKm": 34000, "transmission": "AT", "fuelType": "GASOLINE" },
+        "onRoadEstimate": { "total": 701480700, "fallbackApplied": false }
+      }
+    ],
+    "disclaimer": "Reference estimate only; final fees are determined by local authorities."
+  }
+}
+```
+- `400 INVALID_COMPARISON_SIZE` when fewer than 2 or more than 3 ids; `404 LISTING_NOT_PUBLIC` for a non-`AVAILABLE`/`RESERVED` listing.
+
+**`POST /api/v1/listings/:id/reports` — `201 Created`**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "listingId": "uuid",
+    "reasonCategory": "STALE_SOLD",
+    "note": "Already sold elsewhere",
+    "status": "OPEN",
+    "createdAt": "2026-12-14T09:00:00Z"
+  }
+}
+```
+- `409 DUPLICATE_OPEN_REPORT` via the partial unique index (`BR-14`); `403` for non-Buyer roles; `404` for non-public listing.
+
+**`POST /api/v1/reports/:id/resolve` — `200 OK`**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "status": "RESOLVED",
+    "resolutionAction": "REQUEUE",
+    "resolvedBy": "uuid",
+    "resolvedAt": "2026-12-14T10:12:00Z",
+    "listingStatus": "PENDING_APPROVAL"
+  }
+}
+```
+- `409 REPORT_ALREADY_RESOLVED` when the row is no longer `OPEN`; `400 REASON_REQUIRED` for `REJECT` with blank reason.
+
+**`GET /api/v1/notifications/price-drops` — `200 OK`**
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "id": "uuid",
+        "listingId": "uuid",
+        "title": "2019 Toyota Camry 2.0",
+        "oldPrice": 720000000,
+        "newPrice": 685000000,
+        "status": "UNREAD",
+        "createdAt": "2026-12-14T10:12:00Z"
+      }
+    ],
+    "unreadCount": 1
+  }
+}
+```
+
+### 10.2 New error codes (append to §5 catalog)
+
+| Code | HTTP | Meaning |
+| :--- | :--- | :--- |
+| `INVALID_COMPARISON_SIZE` | `400` | Comparison selection is not 2–3 vehicles. |
+| `LISTING_NOT_PUBLIC` | `404` | Listing is not `AVAILABLE`/`RESERVED` for comparison or reporting. |
+| `DUPLICATE_OPEN_REPORT` | `409` | Buyer already has an `OPEN` report on this listing. |
+| `REPORT_ALREADY_RESOLVED` | `409` | Resolution attempted on a non-`OPEN` report. |
+| `REASON_REQUIRED` | `400` | `REJECT` resolution without a non-blank reason. |
+| `ALERT_NOT_OWNED` | `403` | Buyer tried to read another buyer's alert. |
+
+### 10.3 Screen → endpoint traceability (v1.1 delta)
+
+| Screen / Component | Endpoints |
+| :--- | :--- |
+| `SCR-10` / `COMP-11` Comparison | `#57` |
+| `SCR-02` → `MODAL-04` / `COMP-13` Report | `#58` |
+| `SCR-08` Reports tab / `COMP-14` | `#59`, `#60`, `#61` |
+| `SCR-05` / `COMP-12` price-drop badge | `#62`, `#63`, `#64` |
+| Dealer metrics (stretch) / `COMP-15` outcome banner | `#65`, `#60` |
+
+## 11. Architect Sign-off (2026-12-14)
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| System Architect | Senior Architect Skill | v1.1 additive API catalog self-checked | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — API contract locked for Developer Skill** | 2026-12-14 |
