@@ -24,7 +24,7 @@ import {
   Store,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { AppHeader } from '../../components/layout/AppHeader';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { apiDelete, apiGet, apiPost, ApiError } from '../../lib/api-client';
@@ -63,6 +63,7 @@ const FUEL_LABELS = {
 
 export function ListingDetailPage(): ReactElement {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [listing, setListing] = useState<ListingDetailDto | null>(null);
   const [catalog, setCatalog] = useState<CatalogBootstrapDto | null>(null);
@@ -92,6 +93,11 @@ export function ListingDetailPage(): ReactElement {
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
   const [reportSuccess, setReportSuccess] = useState(false);
+
+  const [depositModalOpen, setDepositModalOpen] = useState(false);
+  const [depositToken, setDepositToken] = useState('sandbox-token');
+  const [depositSubmitting, setDepositSubmitting] = useState(false);
+  const [depositError, setDepositError] = useState<string | null>(null);
 
   const loadDetail = useCallback(async () => {
     if (!id) return;
@@ -205,6 +211,32 @@ export function ListingDetailPage(): ReactElement {
       setReportSubmitting(false);
     }
   }
+
+  async function handleDepositSubmit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (!listing) return;
+    setDepositSubmitting(true);
+    setDepositError(null);
+    try {
+      const created = await apiPost<{ id: string }>(`/listings/${listing.id}/deposits`, {
+        paymentToken: depositToken,
+        idempotencyKey: crypto.randomUUID(),
+      });
+      navigate(`/deposits/${created.id}`);
+    } catch (err) {
+      setDepositError(
+        err instanceof ApiError && err.code === 'KYC_REQUIRED'
+          ? 'Đại lý chưa được xác minh KYC nên chưa nhận đặt cọc.'
+          : 'Không thể đặt cọc. Vui lòng thử lại.',
+      );
+    } finally {
+      setDepositSubmitting(false);
+    }
+  }
+
+  const depositAmount = listing
+    ? Math.min(20_000_000, Math.max(1_000_000, Math.round(listing.askingPrice * 0.05)))
+    : 0;
 
   const activeImage = listing?.images[activeImageIndex] ?? listing?.images[0] ?? null;
   const canWishlist =
@@ -436,6 +468,21 @@ export function ListingDetailPage(): ReactElement {
                         {listing.isWishlisted ? 'Đã lưu vào danh sách' : 'Lưu xe yêu thích'}
                       </button>
                     )}
+
+                    {user?.role === 'BUYER' &&
+                      (listing.status === 'AVAILABLE' || listing.status === 'RESERVED') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDepositError(null);
+                            setDepositModalOpen(true);
+                          }}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90"
+                        >
+                          <ShieldCheck className="size-4" aria-hidden="true" />
+                          Đặt cọc giữ xe (ký quỹ)
+                        </button>
+                      )}
 
                     {user?.role === 'BUYER' && (
                       <button
@@ -813,6 +860,58 @@ export function ListingDetailPage(): ReactElement {
                 </div>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {depositModalOpen && listing && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Đặt cọc giữ xe"
+            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-ink">Đặt cọc giữ xe</h2>
+              <button
+                type="button"
+                aria-label="Đóng"
+                onClick={() => setDepositModalOpen(false)}
+                className="rounded-lg px-2 py-1 text-ink-muted hover:bg-subtle"
+              >
+                ×
+              </button>
+            </div>
+            <dl className="tabular mt-4 grid gap-2 text-sm">
+              <div className="flex justify-between"><dt className="text-ink-secondary">Giá xe</dt><dd className="font-semibold text-ink">{formatVndExact(listing.askingPrice)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-secondary">Tiền cọc (5%, tối đa 20 triệu)</dt><dd className="font-bold text-primary-600">{formatVndExact(depositAmount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-secondary">Thời gian giữ</dt><dd className="text-ink">48 giờ</dd></div>
+            </dl>
+            <p className="mt-3 text-xs text-ink-muted">
+              Thanh toán thử nghiệm (sandbox) — tiền được giữ ký quỹ và chỉ giải ngân sau khi kiểm định hoàn tất.
+            </p>
+            <form onSubmit={(e) => void handleDepositSubmit(e)} className="mt-4 space-y-3">
+              <label className="block text-xs font-semibold text-ink-secondary">
+                Mã thanh toán sandbox
+                <input
+                  value={depositToken}
+                  onChange={(e) => setDepositToken(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                />
+              </label>
+              {depositError && (
+                <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{depositError}</p>
+              )}
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setDepositModalOpen(false)} className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink">
+                  Hủy
+                </button>
+                <button type="submit" disabled={depositSubmitting} className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                  {depositSubmitting ? 'Đang gửi...' : 'Xác nhận đặt cọc'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

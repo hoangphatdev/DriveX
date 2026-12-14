@@ -18,6 +18,7 @@ import { Link, Navigate } from 'react-router';
 import type {
   AppointmentDto,
   AppointmentStatus,
+  KycStatusDto,
   ListingStatus,
   SellerListingDto,
   SellerSummaryDto,
@@ -84,6 +85,8 @@ export function SellerDashboardPage(): ReactElement {
   const [declineTarget, setDeclineTarget] = useState<AppointmentDto | null>(null);
   const [declineReason, setDeclineReason] = useState('');
   const [declineError, setDeclineError] = useState<string | null>(null);
+  const [kyc, setKyc] = useState<KycStatusDto | null>(null);
+  const [kycBusy, setKycBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -111,6 +114,30 @@ export function SellerDashboardPage(): ReactElement {
       void load();
     }
   }, [user, load]);
+
+  useEffect(() => {
+    if (user?.role !== 'DEALER') return;
+    let active = true;
+    apiGet<KycStatusDto>('/seller/kyc')
+      .then((result) => {
+        if (active) setKyc(result);
+      })
+      .catch(() => {
+        if (active) setKyc(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  async function submitKyc(): Promise<void> {
+    setKycBusy(true);
+    try {
+      setKyc(await apiPost<KycStatusDto>('/seller/kyc/submit'));
+    } finally {
+      setKycBusy(false);
+    }
+  }
 
   if (authLoading) {
     return (
@@ -255,6 +282,31 @@ export function SellerDashboardPage(): ReactElement {
             </Link>
           </div>
         </header>
+
+        {user.role === 'DEALER' && kyc && (
+          <section aria-label="Trạng thái KYC" className="mt-6 flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-secondary">
+              <strong className="text-ink">Xác minh đại lý (KYC):</strong>{' '}
+              {kyc.kycStatus === 'VERIFIED'
+                ? 'Đã xác minh — đủ điều kiện nhận đặt cọc.'
+                : kyc.kycStatus === 'PENDING'
+                  ? 'Đang chờ duyệt.'
+                  : kyc.kycStatus === 'REJECTED'
+                    ? `Bị từ chối${kyc.decisionReason ? `: ${kyc.decisionReason}` : ''}. Vui lòng gửi lại hồ sơ.`
+                    : 'Chưa gửi hồ sơ — chưa thể nhận đặt cọc.'}
+            </p>
+            {(kyc.kycStatus === 'NOT_SUBMITTED' || kyc.kycStatus === 'REJECTED') && (
+              <button
+                type="button"
+                disabled={kycBusy}
+                onClick={() => void submitKyc()}
+                className="shrink-0 rounded-lg bg-primary-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              >
+                {kycBusy ? 'Đang gửi...' : 'Gửi hồ sơ KYC'}
+              </button>
+            )}
+          </section>
+        )}
 
         <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {kpis.map((kpi) => (

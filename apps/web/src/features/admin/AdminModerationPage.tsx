@@ -207,6 +207,12 @@ export function AdminModerationPage(): ReactElement {
           >
             Báo cáo
           </Link>
+          <Link
+            to="/admin/kyc-escrow"
+            className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle"
+          >
+            KYC & ký quỹ
+          </Link>
         </div>
 
         {authLoading || loading ? (

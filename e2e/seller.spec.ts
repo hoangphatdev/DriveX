@@ -17,7 +17,7 @@ test('dealer opens the seller dashboard with KPIs and own inventory', async ({ p
   await expect(page.getByText('Kênh người bán · SCR-06')).toBeVisible();
 
   const kpis = ['Tổng tin đăng', 'Đang bán', 'Đã giữ chỗ', 'Chờ duyệt', 'Đã bán'];
-  const kpiStrip = page.locator('section').first();
+  const kpiStrip = page.locator('section').filter({ hasText: 'Tổng tin đăng' }).first();
   for (const label of kpis) {
     await expect(kpiStrip.getByText(label, { exact: true })).toBeVisible();
   }

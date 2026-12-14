@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { AdminConsolePage } from '../features/admin/AdminConsolePage';
 import { AdminMasterDataPage } from '../features/admin/AdminMasterDataPage';
 import { AdminModerationPage } from '../features/admin/AdminModerationPage';
 import { AdminReportsPage } from '../features/admin/AdminReportsPage';
@@ -13,6 +14,7 @@ import { MarketplacePage } from '../features/listings/MarketplacePage';
 import { ListingFormPage } from '../features/seller/ListingFormPage';
 import { SellerDashboardPage } from '../features/seller/SellerDashboardPage';
 import { StorefrontPage } from '../features/sellers/StorefrontPage';
+import { DepositDetailPage } from '../features/transactions/DepositDetailPage';
 
 export const router = createBrowserRouter([
   {
@@ -42,6 +44,14 @@ export const router = createBrowserRouter([
   {
     path: '/admin/reports',
     element: <AdminReportsPage />,
+  },
+  {
+    path: '/admin/kyc-escrow',
+    element: <AdminConsolePage />,
+  },
+  {
+    path: '/deposits/:id',
+    element: <DepositDetailPage />,
   },
   {
     path: '/admin/master-data',

@@ -17,6 +17,8 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { ComparisonModule } from './modules/comparison/comparison.module';
 import { HealthModule } from './modules/health/health.module';
 import { ListingsModule } from './modules/listings/listings.module';
+import { EscrowModule } from './modules/escrow/escrow.module';
+import { InspectionsModule } from './modules/inspections/inspections.module';
 import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ReportsModule } from './modules/reports/reports.module';
@@ -62,6 +64,8 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
     BookingsModule,
     ReportsModule,
     NotificationsModule,
+    EscrowModule,
+    InspectionsModule,
     AdminModule,
   ],
   providers: [

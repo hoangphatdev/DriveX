@@ -1,5 +1,6 @@
 import type {
   AppointmentDto,
+  DepositDto,
   PriceDropAlertDto,
   PriceDropAlertListDto,
   WishlistItemDto,
@@ -55,10 +56,11 @@ const SLOT_LABELS: Record<AppointmentDto['timeSlot'], string> = {
 
 export function BuyerDashboardPage(): ReactElement {
   const { user, loading: authLoading } = useAuth();
-  const [tab, setTab] = useState<'wishlist' | 'appointments'>('wishlist');
+  const [tab, setTab] = useState<'wishlist' | 'deposits' | 'appointments'>('wishlist');
   const [items, setItems] = useState<WishlistItemDto[]>([]);
   const [appointments, setAppointments] = useState<AppointmentDto[]>([]);
   const [alerts, setAlerts] = useState<PriceDropAlertDto[]>([]);
+  const [deposits, setDeposits] = useState<DepositDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -71,14 +73,16 @@ export function BuyerDashboardPage(): ReactElement {
     setLoading(true);
     setError(null);
     try {
-      const [wishlistRes, apptRes, alertRes] = await Promise.all([
+      const [wishlistRes, apptRes, alertRes, depositRes] = await Promise.all([
         apiGetPaginated<WishlistItemDto>('/wishlist?page=1&limit=50'),
         apiGetPaginated<AppointmentDto>('/appointments?page=1&limit=50'),
         apiGet<PriceDropAlertListDto>('/notifications/price-drops'),
+        apiGetPaginated<DepositDto>('/deposits?page=1&limit=50'),
       ]);
       setItems(wishlistRes.data);
       setAppointments(apptRes.data);
       setAlerts(alertRes.items);
+      setDeposits(depositRes.data);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : 'Không thể tải dữ liệu người mua.',
@@ -150,7 +154,7 @@ export function BuyerDashboardPage(): ReactElement {
               Không gian người mua
             </p>
             <h1 className="mt-1 text-2xl font-extrabold text-ink">
-              {tab === 'wishlist' ? 'Xe đã lưu' : 'Lịch hẹn xem xe'}
+              {tab === 'wishlist' ? 'Xe đã lưu' : tab === 'deposits' ? 'Đặt cọc ký quỹ' : 'Lịch hẹn xem xe'}
             </h1>
           </div>
           <Link
@@ -185,6 +189,17 @@ export function BuyerDashboardPage(): ReactElement {
           >
             <Calendar className="size-4" aria-hidden="true" />
             Lịch hẹn ({appointments.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('deposits')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              tab === 'deposits'
+                ? 'bg-primary-600 text-white'
+                : 'bg-surface text-ink-secondary hover:bg-subtle'
+            }`}
+          >
+            Đặt cọc ({deposits.length})
           </button>
         </div>
 
@@ -333,6 +348,33 @@ export function BuyerDashboardPage(): ReactElement {
             </div>
             )}
           </>
+        ) : tab === 'deposits' ? (
+          deposits.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-line bg-surface p-10 text-center">
+              <h2 className="text-lg font-bold text-ink">Chưa đặt cọc xe nào</h2>
+              <p className="mt-1 text-sm text-ink-secondary">
+                Khi đặt cọc giữ xe, trạng thái ký quỹ và kiểm định sẽ hiển thị tại đây.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-6 space-y-3">
+              {deposits.map((deposit) => (
+                <li key={deposit.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <Link to={`/deposits/${deposit.id}`} className="tabular text-sm font-bold text-primary-600 hover:underline">
+                      {formatVndExact(deposit.depositAmount)}
+                    </Link>
+                    <p className="tabular mt-1 text-xs text-ink-secondary">
+                      {deposit.status} · hết hạn {new Date(deposit.expiresAt).toLocaleString('vi-VN')}
+                    </p>
+                  </div>
+                  <Link to={`/deposits/${deposit.id}`} className="rounded-xl border border-line px-3 py-2 text-xs font-semibold text-ink hover:bg-subtle">
+                    Xem ký quỹ
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )
         ) : appointments.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-line bg-surface p-10 text-center">
             <Calendar className="mx-auto size-10 text-ink-muted" aria-hidden="true" />
