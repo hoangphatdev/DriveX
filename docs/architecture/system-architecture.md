@@ -3,11 +3,11 @@
 ## 1. Document Control & Scope
 
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform (Vietnam, used cars)
-- **Architecture Version:** v1.0 (MVP Baseline — Architect Signed-Off)
-- **Document Status:** `LOCKED — Architect Signed-Off 2026-12-04`
-- **Upstream:** `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`, `docs/design/screen-spec.md`, `docs/design/user-flow.md`, `docs/product/decision-log.md`
-- **Scope:** Option B only — Verified Marketplace + Test-Drive Booking + Vietnam On-Road Cost Estimator. No payment, escrow, native app, inspection dispatch, chat, comparison, price alert, fraud report, new car, auction, or AI valuation.
-- **Business Rule Numbering:** Locked BRD numbering `BR-01`–`BR-12` (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade).
+- **Architecture Version:** v1.1 (v1.0 Accepted + additive Comparison / Reporting / Price-drop Alert / Hardening)
+- **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
+- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-17`), `docs/planning/traceability-matrix.md`, `docs/design/screen-spec.md` (`SCR-01`–`SCR-10`), `docs/design/user-flow.md`, `docs/product/decision-log.md` (`DEC-01`–`DEC-13`)
+- **Scope:** v1.0 baseline unchanged; v1.1 adds comparison (`FT-08`), stale/fraud reporting (`FT-15`) and in-app price-drop alerts (`FT-09`) via additive modules/tables/endpoints (§14–§16). Forbidden: payment/escrow, native app, inspection dispatch, chat (`FT-12`, v2.0), email/push, new car, auction, AI valuation, CSV import, reminders, `Rescheduled`.
+- **Business Rule Numbering:** Locked BRD numbering `BR-01`–`BR-17` (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive).
 
 ### 1.1. Resolved Document Conflicts
 
@@ -595,8 +595,83 @@ The following are **not** present and must not be added under this architecture 
 - Payment, deposit, escrow, refund, invoice, or transaction tables/endpoints (`DEC-03`).
 - Native app APIs, push notifications, real-time sockets (`DEC-04`, `DEC-05`).
 - Inspection dispatch, inspection reports, KYC/license verification workflows (`DEC-04`).
-- Chat/messages, comparison, price-drop alerts, fraud/stale reports (`DEC-05`).
+- Chat/messages (`DEC-07`, v2.0). Comparison, price-drop alerts and fraud/stale reporting are **v1.1-locked** (`DEC-06`) and specified in §14–§15 below.
 - New-car inventory, auctions, AI valuation, financing/EMI calculators.
 - `DELETE` endpoints for master data or listings (`BR-10`; drafts are retained until submitted).
 
 Any future addition requires an explicit Product Decision Log update and an Architect change request.
+
+---
+
+## 14. v1.1 Additive Modules & Boundaries
+
+| Module | Responsibility | Persistence / Dependency |
+| :--- | :--- | :--- |
+| `comparison` | Read-only 2–3 vehicle alignment + shared-province on-road estimate (`BR-13`, `FR-13`) | Reuses `car_listings`, `regional_fee_schedules`; **no new table** |
+| `reports` | Buyer report submission (`BR-14`) + Admin triage with SLA/audit (`BR-15`) | `listing_reports`; reuses `listings` / `admin` transition services |
+| `notifications` | In-app price-drop alerts (`BR-16`) | `price_drop_alerts`; created inside approval transaction |
+
+All v1.0 modules, guards, cookies, storage adapter and deployment topology are unchanged. No Redis, WebSocket, email provider or background worker is introduced.
+
+## 15. v1.1 Critical Sequence Flows
+
+### 15.1 Admin approval of a price decrease → price-drop alert (`BR-04`, `BR-16`, `NFR-08`)
+
+```mermaid
+sequenceDiagram
+    actor Admin
+    participant API as Admin API (approve)
+    participant DB as PostgreSQL (ACID Tx)
+    participant W as Wishlist rows
+    Admin->>API: POST /admin/listings/:id/approve
+    API->>DB: BEGIN; SELECT listing FOR UPDATE
+    API->>DB: UPDATE car_listings status -> AVAILABLE
+    API->>W: SELECT buyer_ids wishlisting this listing
+    API->>DB: INSERT price_drop_alerts (approval_event_id, old/new price)<br/>ON CONFLICT DO NOTHING
+    API->>DB: COMMIT
+    API-->>Admin: 200 OK (alertsCreated count)
+    Note over API,DB: Alert visible <=60s; rollback of approval rolls back alerts (ADR-17)
+```
+
+### 15.2 Buyer report → Admin resolution (`BR-14`, `BR-15`)
+
+```mermaid
+sequenceDiagram
+    actor Buyer
+    actor Admin
+    participant API as Reports API
+    participant DB as PostgreSQL (ACID Tx)
+    Buyer->>API: POST /listings/:id/reports {reasonCategory, note?}
+    API->>DB: INSERT listing_reports (OPEN)
+    Note over DB: Partial unique uq_report_open_per_buyer_listing
+    Admin->>API: POST /reports/:id/resolve {action, reason?}
+    API->>DB: BEGIN; SELECT report FOR UPDATE; require OPEN
+    alt REQUEUE / REJECT
+        API->>DB: Reuse listing transition service (PENDING_APPROVAL / REJECTED)
+    end
+    API->>DB: UPDATE report -> RESOLVED + actor/time/action/reason
+    API->>DB: COMMIT
+    API-->>Admin: 200 OK (audit entry)
+```
+
+### 15.3 Comparison read path (`BR-13`, `NFR-07`)
+
+```mermaid
+sequenceDiagram
+    actor Buyer
+    participant API as Comparison API
+    participant DB as PostgreSQL
+    Buyer->>API: GET /comparisons?listingIds=2..3&provinceId=...
+    API->>API: Validate count 2–3 and public statuses only
+    API->>DB: SELECT listings using partial public indexes
+    API->>DB: SELECT fee row from regional_fee_schedules
+    API->>API: Compute aligned rows + on-road cost (server-side)
+    API-->>Buyer: 200 OK (no DB write)
+```
+
+## 16. Architect Sign-off (2026-12-14)
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| System Architect | Senior Architect Skill | v1.1 additive blueprint self-checked | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — `docs/architecture/` locked for Developer Skill** | 2026-12-14 |
