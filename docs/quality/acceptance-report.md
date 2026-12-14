@@ -175,4 +175,4 @@ All v2.0 requirements verified on a fresh DB: deposit/escrow (`BR-18/19`), inspe
 | Role | Name | Decision | Date |
 | :--- | :--- | :--- | :--- |
 | QA / Test Lead | Senior QA Engineer & Test Lead | Recommend PASS | 2026-12-15 |
-| Product Owner / Release Approver | `[pending user]` | `[Accept / Reject]` | `[ ]` |
+| Product Owner / Release Approver | Repository owner (user) | **Approved — QA acceptance signed off** | 2026-12-15 |

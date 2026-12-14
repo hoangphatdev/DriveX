@@ -128,7 +128,7 @@
 - **QA Mode:** `BASELINE_AUDIT` (Phase 1–2) → execution + gate (Phase 3–4)
 - **Gate Date:** `2026-12-15`
 - **Prepared By:** Senior QA Engineer & Test Lead
-- **Status:** `PASS — recommended, pending user sign-off`
+- **Status:** `PASS — signed off 2026-12-15`
 - **Environment:** Node `20.20.2`, pnpm `9.15.9`, embedded PostgreSQL 16 (`pnpm db:local`; Docker daemon unavailable locally — deviation recorded, CI canonical path unchanged). Fresh DB (`migrate reset`) per job.
 
 ## 2. Mandatory Quality Gates
@@ -183,4 +183,4 @@ No waiver required for PASS (Low limitation documented).
 | Role | Name | Decision | Date |
 | :--- | :--- | :--- | :--- |
 | QA / Test Lead | Senior QA Engineer & Test Lead | Recommend PASS | 2026-12-15 |
-| Product Owner / Release Approver | `[pending user]` | `[Accept / Reject]` | `[ ]` |
+| Product Owner / Release Approver | Repository owner (user) | **Approved — QA sign-off accepted** | 2026-12-15 |
