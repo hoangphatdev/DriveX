@@ -134,3 +134,45 @@ Detail: `docs/quality/test-traceability-matrix.md`.
 | QA / Test Lead | Senior QA Engineer & Test Lead | Recommend PASS | 2026-12-12 | See `release-gate.md` addendum |
 | Product Owner / Release Approver | `[pending user]` | `[Accept / Reject]` | `[ ]` | `[ ]` |
 | Tech Lead | `[ ]` | `[Acknowledge]` | `[ ]` | `[ ]` |
+
+---
+---
+
+# Part II — QA Acceptance Report: DriveX v2.0.0 (2026-12-15)
+
+- **Target:** `v2.0.0` @ `0cebb65` (+ QA test additions in the sign-off commit; no production-code changes by QA)
+- **Mode:** `BASELINE_AUDIT` → executed gates → release gate (see `release-gate.md` Part II)
+
+## 1. Verified Scope
+
+All v2.0 requirements verified on a fresh DB: deposit/escrow (`BR-18/19`), inspection (`BR-20`), chat (`BR-21`), KYC (`BR-22`), funnel (`BR-17` ext.), plus full v1.0/v1.1 regression (m1–m4, v1–v4 suites). QA added five tests closing the Phase 1 evidence gaps (`DEF-011`…`DEF-014`): parallel deposit holds, KYC reject/resubmit/approve, WS handshake + non-participant send, inspection negatives.
+
+## 2. Gate Results
+
+| Gate | Result |
+| :--- | :--- |
+| typecheck / lint / build | PASS |
+| unit/component | PASS — API 30, web 5 |
+| API e2e (fresh DB) | PASS — 61 tests / 14 suites |
+| Playwright (fresh DB) | PASS — 32 tests |
+| Performance | PASS (recorded) — v1.0 10k search evidence + v2.0 latency samples (21–45 ms, single-sample limit stated) |
+
+## 3. Defects, Waivers & Residual Risk
+
+- `DEF-011`…`DEF-014`: **verified** by QA-added regression tests.
+- `DEF-015` (Low): funnel `views` counts raw detail events (no dedupe) — accepted limitation, v2.1 candidate.
+- No waivers required. Residuals: manual WCAG AA audit, hosted-Docker verification, chat load/rate-limit depth.
+
+## 4. Handoff
+
+- **Dev:** none blocking; rate-limit load test and view dedupe are backlog candidates.
+- **PO/BA:** accept `DEF-015` limitation or schedule dedupe in v2.1.
+- **Architect:** none — no contract drift found.
+- **DevOps:** confirm hosted CI green (incl. Docker image budget) on the sign-off commit.
+
+## 5. Sign-off
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| QA / Test Lead | Senior QA Engineer & Test Lead | Recommend PASS | 2026-12-15 |
+| Product Owner / Release Approver | `[pending user]` | `[Accept / Reject]` | `[ ]` |
