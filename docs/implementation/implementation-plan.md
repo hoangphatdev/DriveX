@@ -417,7 +417,7 @@ Module delivery documents:
 
 | ID | Wave | Scope | Requirements | Exit Criteria | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `V0` | Additive foundation | Prisma migration for 4 enums + `listing_reports` + `price_drop_alerts` + 4 indexes; shared enums/constants/DTOs; seed fixtures | `BR-14`–`BR-16`, `BR-10` | Migration applies via `prisma migrate deploy/dev`; no `db push`; constraints/indexes verified in DB; seed idempotent; typecheck green | `[ ]` |
+| `V0` | Additive foundation | Prisma migration for 4 enums + `listing_reports` + `price_drop_alerts` + 4 indexes; shared enums/constants/DTOs; seed fixtures | `BR-14`–`BR-16`, `BR-10` | Migration applies via `prisma migrate deploy/dev`; no `db push`; constraints/indexes verified in DB; seed idempotent; typecheck green | `DONE — 2026-12-14` (evidence: `modules/v1-1-foundation.md`) |
 | `V1` | Comparison | `GET /comparisons` (`#57`), `SCR-10`/`COMP-11`, read-only, shared province | `FT-08`, `BR-13`, `BR-06`, `NFR-07` | 2–3 selection guard; `Sold` badge + disabled CTA; aligned VND rows; p95 `< 500ms` evidence | `[ ]` |
 | `V2` | Reporting & triage | `#58`–`#61`, `MODAL-04`/`COMP-13`, `SCR-08` Reports tab/`COMP-14`, `COMP-15` banner | `FT-15`, `BR-14`, `BR-15`, `BR-05`, `BR-10` | Duplicate-open guard (DB + API); reason required for `REJECT`; listing transitions in one transaction; audit trail asserted; RBAC matrix green | `[ ]` |
 | `V3` | Price-drop alerts | `#62`–`#64`, `COMP-12` badge in `SCR-05`/nav | `FT-09`, `BR-16`, `BR-04`, `BR-11`, `NFR-08` | Alerts created inside approval transaction; dedupe; no alert on `Sold`; ≤60s latency evidence | `[ ]` |
@@ -470,8 +470,12 @@ pnpm test:e2e
 | :--- | :--- | :--- | :--- | :--- |
 | `CH-03` | Dev Skill scope text updated to v1.1-aware | v1.0 text forbade now-locked comparison/alerts/reporting | User ("đồng ý tất cả theo đề xuất") | 2026-12-14 |
 | `CH-04` | Local Node 20.20.2 provisioned; `engines` unchanged | Host Node v26 violates `>=20 <21` | User ("đồng ý tất cả theo đề xuất") | 2026-12-14 |
+| `CH-05` | Removed `DROP INDEX idx_listings_search_trgm` from generated V0 migration | Local DB drift from a previously removed stray migration would have degraded search | Developer (documented in module evidence) | 2026-12-14 |
+| `CH-06` | Used `pnpm db:local` embedded PostgreSQL instead of Docker Compose | Docker daemon socket unavailable on host; repo-documented fallback | Developer (documented in module evidence) | 2026-12-14 |
 
-- [ ] Developer confirms v1.1 plan, prerequisites, and wave order.
-- [ ] User approves the v1.1 plan and authorizes `V0 — Additive foundation`.
+- [x] Developer confirms v1.1 plan, prerequisites, and wave order.
+- [x] User approved `V0 — Additive foundation` ("duyệt v0", 2026-12-14).
+- [ ] User reviews V0 evidence and authorizes `V1 — Comparison`.
 
-**Phase 1 v1.1 sign-off:** `[pending user]` — `[date]`
+**Phase 1 v1.1 sign-off:** User — `2026-12-14` (V0 authorization).
+**V0 completion:** Developer — `2026-12-14` (module evidence + quality gates green).

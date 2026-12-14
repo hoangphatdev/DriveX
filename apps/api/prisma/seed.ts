@@ -3,6 +3,7 @@
  * - Master data: 63 provinces + fee schedules, makes/models, body types (`§8.1–8.2`).
  * - Accounts: admin + buyer + 2 dealers + 1 individual seller (`§8.3`, `Q-04A`).
  * - Inventory: 13 prototype-parity listings (statuses preserved).
+ * - v1.1 fixtures: one OPEN report and one UNREAD price-drop alert for demo buyer.
  * Demo accounts are created only when `SEED_DEMO=true` (default in `.env.example`).
  */
 import { createHash } from 'node:crypto';
@@ -335,24 +336,65 @@ async function seedListings(
   }
 }
 
+/** v1.1 additive fixtures for comparison/report/alert demos (idempotent by stable UUID). */
+async function seedV11Fixtures(accounts: Awaited<ReturnType<typeof seedUsers>>): Promise<void> {
+  if (!SEED_DEMO) {
+    return;
+  }
+
+  const reportedListingId = stableUuid('listing:car-01');
+  const alertListingId = stableUuid('listing:car-02');
+
+  await prisma.listingReport.upsert({
+    where: { id: stableUuid('report:v1.1:car-01') },
+    update: {},
+    create: {
+      id: stableUuid('report:v1.1:car-01'),
+      reporterId: accounts.buyerId,
+      listingId: reportedListingId,
+      reasonCategory: 'STALE_SOLD',
+      note: 'Demo report: listing may already be sold elsewhere.',
+    },
+  });
+
+  await prisma.priceDropAlert.upsert({
+    where: { id: stableUuid('alert:v1.1:car-02') },
+    update: {},
+    create: {
+      id: stableUuid('alert:v1.1:car-02'),
+      buyerId: accounts.buyerId,
+      listingId: alertListingId,
+      oldPrice: 765_000_000n,
+      newPrice: 735_000_000n,
+      approvalEventId: stableUuid('approval-event:v1.1:car-02'),
+      status: 'UNREAD',
+    },
+  });
+}
+
 async function main(): Promise<void> {
   const provinceIds = await seedProvinces();
   const catalog = await seedCatalog();
   const accounts = await seedUsers(provinceIds);
   await seedListings(provinceIds, catalog, accounts);
+  await seedV11Fixtures(accounts);
 
-  const [provinces, makes, models, bodyTypes, users, listings] = await Promise.all([
-    prisma.province.count(),
-    prisma.make.count(),
-    prisma.model.count(),
-    prisma.bodyType.count(),
-    prisma.user.count(),
-    prisma.carListing.count(),
-  ]);
+  const [provinces, makes, models, bodyTypes, users, listings, reports, alerts] =
+    await Promise.all([
+      prisma.province.count(),
+      prisma.make.count(),
+      prisma.model.count(),
+      prisma.bodyType.count(),
+      prisma.user.count(),
+      prisma.carListing.count(),
+      prisma.listingReport.count(),
+      prisma.priceDropAlert.count(),
+    ]);
 
   console.log(
     `Seed complete: ${provinces} provinces, ${makes} makes, ${models} models, ` +
-      `${bodyTypes} body types, ${users} users, ${listings} listings.`,
+      `${bodyTypes} body types, ${users} users, ${listings} listings, ` +
+      `${reports} reports, ${alerts} price-drop alerts.`,
   );
 }
 

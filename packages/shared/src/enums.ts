@@ -70,3 +70,20 @@ export const APPOINTMENT_SLOT_LABELS: Record<AppointmentSlot, string> = {
   SLOT_14_00_15_30: '14:00 - 15:30',
   SLOT_16_00_17_30: '16:00 - 17:30',
 };
+
+// v1.1 additive enums — docs/architecture/database-schema.md §12.2.
+export const REPORT_REASON_CATEGORIES = [
+  'STALE_SOLD',
+  'WRONG_SPECS',
+  'SUSPECTED_FRAUD',
+] as const;
+export type ReportReasonCategory = (typeof REPORT_REASON_CATEGORIES)[number];
+
+export const REPORT_STATUSES = ['OPEN', 'RESOLVED'] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+export const REPORT_RESOLUTION_ACTIONS = ['DISMISS', 'REQUEUE', 'REJECT'] as const;
+export type ReportResolutionAction = (typeof REPORT_RESOLUTION_ACTIONS)[number];
+
+export const PRICE_ALERT_STATUSES = ['UNREAD', 'READ'] as const;
+export type PriceAlertStatus = (typeof PRICE_ALERT_STATUSES)[number];
