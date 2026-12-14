@@ -184,4 +184,4 @@ Demo: buyer deposits from listing detail (`/deposits/:id`), books inspection the
 | Role | Name | Decision | Date |
 | :--- | :--- | :--- | :--- |
 | Developer / Tech Lead | Senior Dev Skill | v2.0 implementation complete, gates green | 2026-12-15 |
-| Product Owner / Approver | Repository owner (user) | `[pending release sign-off]` | `[ ]` |
+| Product Owner / Approver | Repository owner (user) | **Approved — DriveX v2.0 release signed off** | 2026-12-15 |
