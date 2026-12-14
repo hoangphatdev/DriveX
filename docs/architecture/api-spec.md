@@ -3,12 +3,12 @@
 ## 1. Document Control & Conventions
 
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
-- **API Version:** `v1` — v1.0 baseline **unchanged** + additive v1.1 surface (`#57`–`#65`)
+- **API Version:** `v1` — v1.0/v1.1 baselines **unchanged** + additive v2.0 surface (`#66`–`#83`; `#65` metrics now implemented)
 - **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
 - **Base URL:** `/api/v1`
-- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-17`, `FR-01`–`FR-17`, `NFR-01`–`NFR-10`), `docs/design/screen-spec.md` (`SCR-01`–`SCR-10`), `docs/architecture/database-schema.md` §12, `docs/architecture/system-architecture.md` §14–§15
-- **Business Rule Numbering:** Locked BRD numbering (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive). Older draft numbering is superseded.
-- **Endpoint Count:** **65 business endpoints** (v1.0 `#1`–`#56` unchanged + v1.1 `#57`–`#65`), plus 1 operational health probe outside the business contract.
+- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`), `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`), `docs/architecture/database-schema.md` §13, `docs/architecture/system-architecture.md` §17–§19
+- **Business Rule Numbering:** Locked BRD numbering (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive, `BR-18`–`BR-22` = v2.0 additive). Older draft numbering is superseded.
+- **Endpoint Count:** **83 business endpoints** (`#1`–`#83`; `#65` metrics implemented in v2.0), plus 1 operational health probe and 1 WebSocket namespace (`/chat`) outside the REST count.
 
 ### 1.1. Transport & Format
 
@@ -663,12 +663,12 @@ Adds to the card shape:
 
 The following were explicitly excluded and must be rejected in review:
 
-- `POST /payments`, `/deposits`, `/escrow`, `/refunds`, `/invoices` (`DEC-03`).
-- `POST /listings/:id/reserve-with-deposit` or any online reservation payment.
-- `/messages`, `/chat`, `/conversations`, websocket gateways (`DEC-05`).
-- ~~`/comparisons`, `/reports`~~ — **now in scope for v1.1** (`DEC-06`, endpoints `#57`–`#61` below). Still forbidden: `/price-alerts` as an email/push integration (`DEC-08`); in-app alerts are `/notifications/price-drops` (`#62`–`#64`). `/chat`, `/messages`, `/conversations` remain v2.0 (`DEC-07`).
-- `/inspections`, `/inspection-requests`, third-party inspection dispatch (`DEC-04`).
-- `/new-cars`, `/auctions`, `/valuations`, `/financing`, `/emi` (`DEC-04`).
+- `POST /payments` for full purchase payment, `/invoices`, real-card capture endpoints (`DEC-16`) — sandbox deposit webhook (`#71`) is the only payment callback in v2.0.
+- `POST /listings/:id/reserve-with-deposit` as a one-call alias — deposits go through `#66` so idempotency/KYC/ledger stay singular.
+- Generic `/conversations` marketplace chat — only listing-scoped threads (`#75`–`#77` + WS `/chat`) exist in v2.0 (`DEC-18`).
+- ~~`/comparisons`, `/reports`~~ — **in scope since v1.1** (`DEC-06`, `#57`–`#61`). `/price-alerts` as email/push remains forbidden (`DEC-08`); in-app alerts are `/notifications/price-drops` (`#62`–`#64`).
+- ~~`/inspections`~~ — **in scope for v2.0** (`DEC-14`, `#72`–`#74`); inspector dispatch UI is admin-mediated, inspectors hold no user role.
+- `/new-cars`, `/auctions`, `/valuations`, `/financing`, `/emi` (`DEC-15`, v2.1).
 - `DELETE /admin/makes/:id`, `/admin/models/:id`, `/admin/body-types/:id`, `/admin/provinces/:id` (`BR-10`).
 - Any `PATCH /appointments/:id/reschedule` (no `RESCHEDULED` state in v1.0).
 - Any `PATCH /users/:id/role` or admin role-escalation endpoint (`BR-09`).
@@ -684,6 +684,127 @@ The following were explicitly excluded and must be rejected in review:
 5. `RESERVED` must **not** expose an enabled booking CTA (`BRD` wins over the prototype copy).
 6. Keep `askingPrice` as integer VND end-to-end; serialize Prisma `BigInt` to `Number` in the response interceptor.
 7. Do not add endpoints outside this catalog without an approved architecture change.
+
+---
+
+## 12. v2.0 Additive Endpoints (`#66`–`#83`) & WebSocket Contract
+
+All v1.0/v1.1 contracts (`#1`–`#65`) remain unchanged and backward compatible. Numbering note: dealer metrics keeps its already-contracted number **`#65`** (planned in v1.1, implemented in v2.0) — see §12.3 — so new v2.0 endpoints run `#66`–`#83` and the distinct business total is **83**.
+
+### 12.1 Endpoint catalog
+
+| # | Method | Endpoint | Roles | Description & Rules |
+| :--- | :--- | :--- | :--- | :--- |
+| 66 | `POST` | `/listings/:id/deposits` | Buyer | `{ paymentToken, idempotencyKey }`; listing `AVAILABLE`/`RESERVED`, dealer `VERIFIED`; amount = 5% clamped 1M–20M; one `HELD`/buyer+listing; returns existing hold on retry (`BR-18`) |
+| 67 | `GET` | `/deposits` | Buyer | Own deposits, filter `status`, paginated |
+| 68 | `GET` | `/deposits/:id` | Buyer/Seller owner, Admin | Detail with inspection state + ledger summary (`COMP-17`) |
+| 69 | `POST` | `/deposits/:id/release` | Admin | Only when inspection `COMPLETED`; else `409 ESCROW_RELEASE_BLOCKED` (`BR-19`) |
+| 70 | `POST` | `/deposits/:id/refund` | Admin | `{ reason }` mandatory; terminal `REFUNDED` + ledger |
+| 71 | `POST` | `/payments/webhook` | Sandbox signature | `{ gatewayEventId, type, depositRef }`; exactly-once per event id; duplicate → `200` no-op |
+| 72 | `POST` | `/listings/:id/inspections` | Buyer/Seller/Dealer/Admin | `{ depositId, scheduledAt }`; requires deposit `HELD`, future slot (`BR-20`) |
+| 73 | `GET` | `/inspections/:id` | Participants, Admin | Booking + structured result + badge state |
+| 74 | `POST` | `/inspections/:id/result` | Inspector token / Admin | `{ overallResult, accidentFound, floodFound, odoVerified, findings, mediaIds? }` → `COMPLETED`/`FAILED` |
+| 75 | `POST` | `/chat/threads` | Buyer | `{ listingId }`; idempotent create/open (seller = listing owner) |
+| 76 | `GET` | `/chat/threads` | Buyer/Seller | Own threads + unread counts |
+| 77 | `GET` | `/chat/threads/:id/messages` | Participants, Admin | Paginated history ascending |
+| 78 | `GET` | `/seller/kyc` | Dealer | Own KYC status + decision history |
+| 79 | `POST` | `/seller/kyc/submit` | Dealer | `(Re)submit` documents from `NOT_SUBMITTED`/`REJECTED` → `PENDING` |
+| 80 | `GET` | `/admin/kyc?status=` | Admin | KYC review queue |
+| 81 | `POST` | `/admin/kyc/:sellerId/decision` | Admin | `{ decision: 'VERIFIED'|'REJECTED', reason? }`; reason required on reject |
+| 82 | `GET` | `/admin/escrow?status=` | Admin | Escrow/dispute queue with inspection + age indicators |
+| 83 | `GET` | `/admin/escrow/ledger?depositId=` | Admin | Append-only ledger (read-only) |
+
+### 12.2 Sample contracts
+
+**`POST /api/v1/listings/:id/deposits` — `201 Created`**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "listingId": "uuid",
+    "askingPriceSnapshot": 685000000,
+    "depositAmount": 20000000,
+    "status": "HELD",
+    "expiresAt": "2026-12-16T09:00:00.000Z",
+    "gatewayRef": "sandbox_…"
+  }
+}
+```
+- `403 KYC_REQUIRED` (dealer unverified / individual seller), `404 LISTING_NOT_PUBLIC`, `409 DEPOSIT_ALREADY_HELD` is **not** returned for the same buyer (existing hold is returned); a different buyer hitting the hold gets `409 LISTING_ON_HOLD`.
+
+**`POST /api/v1/deposits/:id/release` — `200 OK`**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "status": "RELEASED",
+    "decidedBy": "uuid",
+    "decidedAt": "2026-12-15T08:30:00.000Z",
+    "ledgerEntryId": "uuid"
+  }
+}
+```
+- `409 ESCROW_RELEASE_BLOCKED` (inspection not `COMPLETED`), `409 DEPOSIT_ALREADY_DECIDED` on replay.
+
+**`POST /api/v1/inspections/:id/result` — `200 OK`**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "status": "COMPLETED",
+    "overallResult": "PASS",
+    "accidentFound": false,
+    "floodFound": false,
+    "odoVerified": true
+  }
+}
+```
+
+### 12.3 WebSocket contract (`/chat` namespace)
+
+| Direction | Event | Payload | Rules |
+| :--- | :--- | :--- | :--- |
+| C→S | `chat:send` | `{ threadId, body }` | ≤1000 chars, rate-limited; persisted before broadcast |
+| S→C | `chat:message` | `{ id, threadId, senderId, body, createdAt }` | Sent to both participants |
+| C→S | `chat:read` | `{ threadId }` | Marks partner messages read |
+| S→C | `chat:error` | `{ code, message }` | e.g. `THREAD_CLOSED`, `RATE_LIMITED`, `FORBIDDEN_PARTICIPANT` |
+| C→S | `chat:kyc`-n/a | — | No other namespaces in v2.0 |
+
+- Auth: same `access_token` cookie validated during handshake; unauthenticated socket → rejected. REST `#75`–`#77` remain the reconnect/recovery path (`NFR-12`).
+- `#65 GET /seller/listings/:id/metrics` (contracted in §10) is **implemented in v2.0** as the dealer funnel endpoint (view → booking → deposit); it keeps number `#65`.
+
+### 12.4 New error codes (append to §5 catalog)
+
+| Code | HTTP | Meaning |
+| :--- | :--- | :--- |
+| `KYC_REQUIRED` | `403` | Dealer is not `VERIFIED` (deposit gate). |
+| `LISTING_ON_HOLD` | `409` | Listing already has another buyer's `HELD` deposit. |
+| `ESCROW_RELEASE_BLOCKED` | `409` | Release attempted before inspection `COMPLETED`. |
+| `DEPOSIT_ALREADY_DECIDED` | `409` | Deposit already `RELEASED`/`REFUNDED`. |
+| `INSPECTION_NOT_BOOKABLE` | `409` | Deposit is not `HELD` (or slot invalid). |
+| `FORBIDDEN_PARTICIPANT` | `403` | User is not a participant of the chat thread. |
+| `THREAD_CLOSED` | `409` | Message attempted on a `CLOSED` thread. |
+| `WEBHOOK_SIGNATURE_INVALID` | `401` | Sandbox webhook signature mismatch. |
+
+### 12.5 Screen → endpoint traceability (v2.0 delta)
+
+| Screen / Component | Endpoints |
+| :--- | :--- |
+| `SCR-11` / `COMP-16`, `COMP-17` Deposit & Escrow | `#66`, `#67`, `#68`, `#71` |
+| `SCR-12` / `COMP-18` Inspection | `#72`, `#73`, `#74` |
+| `SCR-13` / `COMP-19` Chat | `#75`, `#76`, `#77` + WS `/chat` |
+| `SCR-14` / `COMP-20`, `COMP-21` KYC & Escrow console | `#69`, `#70`, `#78`–`#83` |
+| `SCR-06` funnel / `COMP-22` | `#65` |
+
+## 13. Architect Sign-off v2.0 (2026-12-14)
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| System Architect | Senior Architect Skill | v2.0 additive blueprint self-checked | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — v2.0 API/DB contract locked for Developer Skill** | 2026-12-14 |
 
 ---
 

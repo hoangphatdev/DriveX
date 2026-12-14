@@ -3,13 +3,13 @@
 ## 1. Document Control & Overview
 
 - **Project Name:** DriveX — Automotive Marketplace & Car Trading Web Platform
-- **Architecture Version:** v1.1 (v1.0 Accepted + additive Comparison / Reporting / Price-drop Alert / Hardening)
+- **Architecture Version:** v2.0 (v1.0/v1.1 Accepted + additive Deposit/Escrow, Inspection, Chat, KYC)
 - **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
 - **Upstream References:**
-  - Business Requirements: `docs/planning/brd.md` (`BR-01`–`BR-17`, `FR-01`–`FR-17`, `NFR-01`–`NFR-10`), `docs/planning/traceability-matrix.md`
-  - UI/UX Design: `docs/design/screen-spec.md` (`SCR-01`–`SCR-10`, `MODAL-01`–`MODAL-04`), `docs/design/design-tokens.md`, `docs/design/component-library.md`
-  - Product Decisions: `docs/product/decision-log.md` (`DEC-01`–`DEC-13`), `docs/product/product-goals-scope.md`
-- **Scope Guardrail:** v1.0 stack choices are **unchanged**; v1.1 adds only additive modules/tables/endpoints for `FT-08`, `FT-09`, `FT-15` (and stretch `FT-16`). Forbidden: online deposit/escrow, native apps, third-party inspection dispatch, AI valuation, live auctions, in-app chat (`FT-12`, v2.0), bulk CSV import, 24h reminders, `Rescheduled` workflow, email/push integrations.
+  - Business Requirements: `docs/planning/brd.md` (`BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`), `docs/planning/traceability-matrix.md`
+  - UI/UX Design: `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`, `MODAL-01`–`MODAL-06`), `docs/design/design-tokens.md`, `docs/design/component-library.md`
+  - Product Decisions: `docs/product/decision-log.md` (`DEC-01`–`DEC-22`), `docs/product/product-goals-scope.md`
+- **Scope Guardrail:** v1.0/v1.1 stack choices are **unchanged**; v2.0 adds only additive modules/tables/endpoints for `FT-12`, `FT-16`, `FT-17`, `FT-18`, `FT-19` under `DEC-14`. Forbidden in v2.0: full online purchase payment and real card storage (`DEC-16`), native apps / New Car / EMI (`DEC-15`, v2.1), AI valuation, live auctions, bulk CSV import, 24h reminders, `Rescheduled` workflow, email/push providers.
 - **Business Rule Numbering:** All references use the **locked BRD numbering** `BR-01`–`BR-12`:
   - `BR-03` = Individual Seller 3-listing quota · `BR-04` = moderation & critical-edit re-approval
   - `BR-05` = mandatory rejection/decline reasons · `BR-06` = Vietnam on-road cost formula
@@ -171,6 +171,26 @@
 - **Decision:** Add nullable `car_listings.previous_asking_price BIGINT` via an additive migration. `PATCH /listings/:id` stores the old price when the change resets `AVAILABLE`/`RESERVED` to `PENDING_APPROVAL`; `POST /admin/listings/:id/approve` creates wishlist alerts when `previous_asking_price > asking_price` and clears the column in the same transaction.
 - **Consequences:** First and subsequent price drops are detected without a new event table or broker; no v1.0 enum/endpoint/contract changes; the column is internal and never exposed in response DTOs.
 
+### `ADR-19`: Additive v2.0 Modules & Sandbox Payment Abstraction
+- **Context:** v2.0 adds money movement (deposit/escrow), inspections, KYC gating and chat without breaking any v1.x contract (`DEC-14`, `DEC-16`).
+- **Decision:** Add NestJS modules `escrow`, `inspections`, `chat`; extend `admin` (KYC/escrow console endpoints) and `sellers` (`kyc_status`). Introduce `PaymentGatewayService` with a **sandbox adapter only** (signed webhook, token reference, no PAN); a real provider is a future adapter swap behind the same interface.
+- **Consequences:** No new deployable or infrastructure credential in dev/demo; escrow logic is testable against the sandbox; real-money go-live requires a new PO/Architect decision.
+
+### `ADR-20`: Append-Only Escrow Ledger & Exactly-Once Webhooks
+- **Context:** `BR-19`/`NFR-11`/`NFR-13` require auditable, race-safe money state transitions.
+- **Decision:** Persist every hold/release/refund as an immutable `escrow_ledger_entries` row; `gateway_event_id` is unique and inserted in the same transaction as the state change; deposit row is locked `FOR UPDATE` on decision; no UPDATE/DELETE API exists for ledger rows.
+- **Consequences:** Duplicate webhooks and double-release are structurally impossible to double-apply; reconciliation is a pure ledger scan.
+
+### `ADR-21`: Single-Instance Socket.IO Chat (Redis Deferred)
+- **Context:** `BR-21`/`NFR-12` need real-time delivery, but v2.0 scope excludes new infrastructure (`DEC-18`); the current topology is one API instance.
+- **Decision:** Use `@nestjs/websockets` + Socket.IO with cookie-JWT handshake auth; persist messages in PostgreSQL **before** broadcast; clients refetch history on reconnect. The gateway sits behind the `chat` module boundary so a Redis adapter can be added in v2.1 without contract changes.
+- **Consequences:** p95 <1s and no-loss-on-reconnect within one instance; horizontal scaling is explicitly deferred (documented constraint, not silent).
+
+### `ADR-22`: KYC State on Seller Profile (No New Role)
+- **Context:** `BR-22` gates deposit receiving on verification without adding a sixth user role or breaking `BR-09`.
+- **Decision:** Add `kyc_status` lifecycle columns to `seller_profiles` for `DEALER` accounts; `VERIFIED` is a precondition checked in the escrow service at hold creation. Individual sellers keep `NOT_SUBMITTED` and cannot receive deposits in v2.0.
+- **Consequences:** RBAC matrix and role enum are unchanged; verification is an attribute of the dealership, auditable per decision.
+
 ---
 
 ## 4. Environment Configuration
@@ -194,6 +214,12 @@
 | `TZ` | `Asia/Ho_Chi_Minh` | Business date/time calculations (`BR-07`) |
 | `SEED_ADMIN_EMAIL` | `admin@drivex.vn` | Seeded Platform Admin |
 | `SEED_ADMIN_PASSWORD` | strong password | Seeded Admin password (dev only) |
+| `PAYMENT_GATEWAY_MODE` | `sandbox` | Sandbox adapter only in v2.0 (`DEC-16`) |
+| `PAYMENT_WEBHOOK_SECRET` | 64-char random | Sandbox webhook signature verification |
+| `DEPOSIT_PERCENT` | `5` | Deposit share of asking price (`BR-18`) |
+| `DEPOSIT_MIN_VND` | `1000000` | Clamp lower bound |
+| `DEPOSIT_MAX_VND` | `20000000` | Clamp upper bound |
+| `DEPOSIT_HOLD_HOURS` | `48` | Hold duration before auto-refund |
 
 > Secrets must never be committed. Provide `.env.example` with placeholders only.
 
@@ -279,9 +305,13 @@ volumes:
 | `NFR-08` Alert `≤60s` | In-transaction insert in `price_drop_alerts` (`ADR-17`) |
 | `NFR-09` WCAG/responsive sweep | Tailwind tokens + Playwright `375×812` / `1440×900` sweep (QA evidence) |
 | `NFR-10` Build footprint | Docker image-size budget + deploy drill (`docs/devops/`) |
+| `NFR-11` Payment integrity | Unique `gateway_event_id` ledger insert; exactly-once webhook processing |
+| `NFR-12` Chat reliability | Socket.IO single-instance gateway; persist-before-broadcast; refetch on reconnect |
+| `NFR-13` Escrow concurrency | Row lock on deposit + terminal-state guard; losers `409` |
+| `NFR-14` Audit & data protection | Append-only ledger/KYC history; sandbox tokens only, never PAN/CVV |
 
 ---
 
 ## 8. Scope Compliance Statement
 
-v1.0 introduced no table, endpoint, or dependency for comparison, price alerts, or reporting. **v1.1 now adds** those three product-locked capabilities (`DEC-06`, `DEC-10`) through additive modules/tables/endpoints only. Still forbidden: online deposit/escrow payment, native mobile applications, third-party physical inspection dispatch, new-car inventory, live bidding, AI valuation, in-app real-time chat (`DEC-07`), email/push integrations (`DEC-08`), bulk CSV import, 24h reminders and `Rescheduled` (`DEC-13`). Any such request must be rejected and referred to `docs/product/decision-log.md`.
+v1.0 introduced no table, endpoint, or dependency for comparison, price alerts, or reporting. **v1.1 adds** those three product-locked capabilities (`DEC-06`, `DEC-10`) through additive modules/tables/endpoints only. **v2.0 supersedes the v1.1 exclusions for deposit/escrow, inspection and chat** (`DEC-14`) via additive modules/tables/endpoints and ADR-19–ADR-22. Still forbidden in v2.0: full online purchase payment and real card storage (`DEC-16`), native mobile applications, new-car inventory, live bidding, AI valuation, email/push providers, bulk CSV import, 24h reminders and `Rescheduled` (`DEC-13`, `DEC-15`). Any such request must be rejected and referred to `docs/product/decision-log.md`.

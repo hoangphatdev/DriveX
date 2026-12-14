@@ -3,11 +3,11 @@
 ## 1. Document Control & Scope
 
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform (Vietnam, used cars)
-- **Architecture Version:** v1.1 (v1.0 Accepted + additive Comparison / Reporting / Price-drop Alert / Hardening)
+- **Architecture Version:** v2.0 (v1.0/v1.1 Accepted + additive Deposit/Escrow, Inspection, Chat, KYC)
 - **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
-- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-17`), `docs/planning/traceability-matrix.md`, `docs/design/screen-spec.md` (`SCR-01`–`SCR-10`), `docs/design/user-flow.md`, `docs/product/decision-log.md` (`DEC-01`–`DEC-13`)
-- **Scope:** v1.0 baseline unchanged; v1.1 adds comparison (`FT-08`), stale/fraud reporting (`FT-15`) and in-app price-drop alerts (`FT-09`) via additive modules/tables/endpoints (§14–§16). Forbidden: payment/escrow, native app, inspection dispatch, chat (`FT-12`, v2.0), email/push, new car, auction, AI valuation, CSV import, reminders, `Rescheduled`.
-- **Business Rule Numbering:** Locked BRD numbering `BR-01`–`BR-17` (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive).
+- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-22`), `docs/planning/traceability-matrix.md`, `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`), `docs/design/user-flow.md`, `docs/product/decision-log.md` (`DEC-01`–`DEC-22`)
+- **Scope:** v1.0/v1.1 baselines unchanged; v2.0 adds deposit/escrow (`FT-17`), inspection (`FT-18`), KYC/dispute console (`FT-19`), real-time chat (`FT-12`) and dealer funnel (`FT-16`) via additive modules/tables/endpoints (§17–§19). Forbidden in v2.0: full purchase payment / real card storage (`DEC-16`), native app, New Car, EMI (`DEC-15`), email/push providers, AI valuation, auctions, CSV import, reminders, `Rescheduled`.
+- **Business Rule Numbering:** Locked BRD numbering `BR-01`–`BR-22` (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive, `BR-18`–`BR-22` = v2.0 additive).
 
 ### 1.1. Resolved Document Conflicts
 
@@ -595,7 +595,7 @@ The following are **not** present and must not be added under this architecture 
 - Payment, deposit, escrow, refund, invoice, or transaction tables/endpoints (`DEC-03`).
 - Native app APIs, push notifications, real-time sockets (`DEC-04`, `DEC-05`).
 - Inspection dispatch, inspection reports, KYC/license verification workflows (`DEC-04`).
-- Chat/messages (`DEC-07`, v2.0). Comparison, price-drop alerts and fraud/stale reporting are **v1.1-locked** (`DEC-06`) and specified in §14–§15 below.
+- Chat/messages, deposit/escrow and inspection dispatch are **v2.0-locked** (`DEC-14`) and specified in §17–§19 below; comparison, price-drop alerts and fraud/stale reporting are **v1.1-locked** (`DEC-06`, §14–§16).
 - New-car inventory, auctions, AI valuation, financing/EMI calculators.
 - `DELETE` endpoints for master data or listings (`BR-10`; drafts are retained until submitted).
 
@@ -675,3 +675,88 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | System Architect | Senior Architect Skill | v1.1 additive blueprint self-checked | 2026-12-14 |
 | Product Owner / Approver | Repository owner (user) | **Approved — `docs/architecture/` locked for Developer Skill** | 2026-12-14 |
+
+---
+
+## 17. v2.0 Additive Modules & Boundaries
+
+| Module | Responsibility | Persistence / Dependency |
+| :--- | :--- | :--- |
+| `escrow` | Deposit hold/release/refund, sandbox gateway adapter + webhook, ledger reads (`BR-18`, `BR-19`) | `escrow_deposits`, `escrow_ledger_entries`; `PaymentGatewayService` (sandbox) |
+| `inspections` | Slot booking + structured result, trust-badge source (`BR-20`) | `inspections`; photos via existing `StorageService`/`media_assets` |
+| `chat` | Listing-scoped threads, Socket.IO gateway, persist-before-broadcast (`BR-21`) | `chat_threads`, `chat_messages`; cookie-JWT handshake |
+| `admin` (extended) | KYC decisions, escrow queue/release/refund, ledger view (`BR-19`, `BR-22`) | `seller_profiles.kyc_*`, escrow tables (read/decide only) |
+| `sellers` (extended) | KYC submit/status for dealers | `seller_profiles.kyc_*` |
+
+All v1.0/v1.1 modules, guards, cookie auth, storage adapter and deployment topology are unchanged. No Redis, broker, email/push provider or second deployable is introduced (`ADR-21`).
+
+## 18. v2.0 Critical Sequence Flows
+
+### 18.1 Deposit hold → inspection → release (`BR-18`–`BR-20`, `ADR-19`, `ADR-20`)
+
+```mermaid
+sequenceDiagram
+    actor Buyer
+    actor Dealer
+    participant API as Escrow API
+    participant GW as Sandbox Gateway
+    participant DB as PostgreSQL (ACID Tx)
+    Buyer->>API: POST /listings/:id/deposits {paymentToken}
+    API->>DB: BEGIN; lock listing FOR UPDATE; check dealer VERIFIED + no HELD
+    API->>GW: charge sandbox (token only, no PAN)
+    GW-->>API: gatewayRef
+    API->>DB: INSERT escrow_deposits(HELD, expiresAt=+48h) + ledger HOLD
+    API->>DB: COMMIT
+    Buyer->>API: POST /listings/:id/inspections {depositId, slot}
+    Note over API,DB: Inspector (external) completes result out-of-band
+    API->>DB: inspection COMPLETED -> trust badge
+    Admin->>API: POST /deposits/:id/release
+    API->>DB: BEGIN; lock deposit FOR UPDATE; require COMPLETED inspection
+    API->>DB: UPDATE -> RELEASED + ledger RELEASE
+    API->>DB: COMMIT
+```
+
+### 18.2 Webhook exactly-once (`NFR-11`, `ADR-20`)
+
+```mermaid
+sequenceDiagram
+    participant GW as Sandbox Gateway
+    participant API as POST /payments/webhook
+    participant DB as PostgreSQL
+    GW->>API: signed event {gateway_event_id, type, depositRef}
+    API->>API: verify signature
+    API->>DB: BEGIN; INSERT ledger(gateway_event_id) ON CONFLICT DO NOTHING
+    alt duplicate event
+        API->>DB: ROLLBACK/no-op
+        API-->>GW: 200 (already processed)
+    else first delivery
+        API->>DB: apply state transition; COMMIT
+        API-->>GW: 200 (processed)
+    end
+```
+
+### 18.3 Chat send with reconnect safety (`BR-21`, `NFR-12`, `ADR-21`)
+
+```mermaid
+sequenceDiagram
+    actor Buyer
+    participant WS as Chat Gateway (Socket.IO)
+    participant API as Chat Service
+    participant DB as PostgreSQL
+    Buyer->>WS: handshake (cookie JWT)
+    WS->>WS: verify participant of thread
+    Buyer->>WS: chat:send {threadId, body<=1000}
+    WS->>API: validate length + rate limit
+    API->>DB: INSERT chat_messages
+    API-->>WS: persisted message id
+    WS-->>Buyer: chat:message (ack)
+    WS-->>Dealer: chat:message (broadcast)
+    Note over Buyer,DB: On reconnect the client refetches GET /chat/threads/:id/messages (no loss)
+```
+
+## 19. v2.0 Architect Sign-off (2026-12-14)
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| System Architect | Senior Architect Skill | v2.0 additive blueprint self-checked | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — v2.0 `docs/architecture/` locked for Developer Skill** | 2026-12-14 |

@@ -5,9 +5,9 @@
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform
 - **Database:** PostgreSQL `16.x`
 - **ORM:** Prisma `6.x` (partial indexes/extensions via raw SQL migrations)
-- **Architecture Version:** v1.1 (v1.0 Accepted + two additive tables)
+- **Architecture Version:** v2.0 (v1.0/v1.1 Accepted + five additive tables and KYC columns)
 - **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
-- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-17`, `NFR-01`–`NFR-10`), `docs/architecture/tech-stack.md`, `docs/architecture/system-architecture.md`
+- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-22`, `NFR-01`–`NFR-14`), `docs/architecture/tech-stack.md`, `docs/architecture/system-architecture.md`
 
 ### 1.1. Conventions
 
@@ -948,3 +948,241 @@ CREATE INDEX idx_alerts_buyer_status ON price_drop_alerts (buyer_id, status, cre
 | `BR-16` alert dedupe | `uq_alert_unread_per_event`, `approval_event_id`, `ck_alert_price_drop` |
 | `NFR-08` latency | Insert in the same approval transaction (`ADR-17`) |
 | `BR-16` old price source | `car_listings.previous_asking_price` (`CH-07`), cleared on approval |
+
+---
+
+## 13. v2.0 Additive Schema (Five Tables + KYC Columns)
+
+No v1.0/v1.1 table or enum is altered except the additive `seller_profiles.kyc_*` columns. `listing_status` and `appointment_status` remain exactly as defined in §3; deposit/inspection/KYC/chat states are new, independent enums.
+
+### 13.1 ERD delta
+
+```mermaid
+erDiagram
+    USERS ||--o{ ESCROW_DEPOSITS : "buyer pays"
+    USERS ||--o{ ESCROW_DEPOSITS : "dealer receives"
+    CAR_LISTINGS ||--o{ ESCROW_DEPOSITS : "reserved vehicle"
+    ESCROW_DEPOSITS ||--|{ ESCROW_LEDGER_ENTRIES : "ledger"
+    ESCROW_DEPOSITS ||--o{ INSPECTIONS : "inspected after hold"
+    CAR_LISTINGS ||--o{ CHAT_THREADS : "listing thread"
+    CHAT_THREADS ||--|{ CHAT_MESSAGES : "messages"
+
+    ESCROW_DEPOSITS {
+        uuid id PK
+        uuid buyer_id FK
+        uuid seller_id FK
+        uuid listing_id FK
+        uuid inspection_id FK
+        bigint asking_price_snapshot
+        bigint deposit_amount
+        enum status "HELD | RELEASED | REFUNDED"
+        timestamptz expires_at
+        varchar payment_token_hash
+        varchar gateway_ref
+        uuid idempotency_key UK
+        text decision_reason
+        uuid decided_by FK
+        timestamptz decided_at
+    }
+    ESCROW_LEDGER_ENTRIES {
+        uuid id PK
+        uuid deposit_id FK
+        enum event_type "HOLD | RELEASE | REFUND"
+        bigint amount
+        uuid actor_id FK
+        text reason
+        varchar gateway_event_id UK
+        timestamptz created_at
+    }
+    INSPECTIONS {
+        uuid id PK
+        uuid deposit_id FK
+        uuid listing_id FK
+        uuid buyer_id FK
+        uuid seller_id FK
+        varchar external_ref
+        timestamptz scheduled_at
+        enum status "SCHEDULED | COMPLETED | FAILED | EXPIRED"
+        enum overall_result "PASS | FAIL"
+        boolean accident_found
+        boolean flood_found
+        boolean odo_verified
+        text findings
+    }
+    CHAT_THREADS {
+        uuid id PK
+        uuid listing_id FK
+        uuid buyer_id FK
+        uuid seller_id FK
+        enum status "ACTIVE | CLOSED"
+        timestamptz last_message_at
+    }
+    CHAT_MESSAGES {
+        uuid id PK
+        uuid thread_id FK
+        uuid sender_id FK
+        varchar body
+        timestamptz read_at
+        timestamptz created_at
+    }
+```
+
+### 13.2 New enums
+
+| Enum | Values | Notes |
+| :--- | :--- | :--- |
+| `deposit_status` | `HELD`, `RELEASED`, `REFUNDED` | Expiry transitions `HELD → REFUNDED` with system reason (`BR-18`) |
+| `ledger_event_type` | `HOLD`, `RELEASE`, `REFUND` | Append-only (`BR-19`) |
+| `inspection_status` | `SCHEDULED`, `COMPLETED`, `FAILED`, `EXPIRED` | `COMPLETED/FAILED` carry a structured result (`BR-20`) |
+| `inspection_result` | `PASS`, `FAIL` | Only set with a terminal inspection |
+| `kyc_status` | `NOT_SUBMITTED`, `PENDING`, `VERIFIED`, `REJECTED` | Lives on `seller_profiles` (`BR-22`) |
+| `chat_thread_status` | `ACTIVE`, `CLOSED` | `CLOSED` (read-only) when listing is `Sold` (`BR-21`) |
+
+### 13.3 Table specs & constraints
+
+**`escrow_deposits`**
+- FK `buyer_id/seller_id → users(id)`, `listing_id → car_listings(id)`, `decided_by → users(id)`, all `ON DELETE RESTRICT`; `inspection_id → inspections(id)` nullable, set/reused by the inspection flow.
+- `CHECK (deposit_amount > 0 AND asking_price_snapshot > 0)`; amounts `bigint` VND (`BR-12`).
+- `idempotency_key UNIQUE` (retry returns the existing hold, `BR-18`).
+- Partial unique: `uq_deposit_held_per_buyer_listing ON escrow_deposits (buyer_id, listing_id) WHERE status = 'HELD'`.
+- `CHECK (status = 'HELD' OR decided_at IS NOT NULL)`; refund requires `decision_reason` non-blank (app + CHECK for `REFUNDED`).
+- Indexes: `(seller_id, status)`, `(status, expires_at)` for expiry sweep, `(buyer_id, created_at DESC)`.
+
+**`escrow_ledger_entries`**
+- FK `deposit_id → escrow_deposits(id) ON DELETE RESTRICT`; `CHECK (amount > 0)`.
+- `gateway_event_id UNIQUE` (nullable for actor-initiated events; webhook events always set it) — exactly-once processing (`NFR-11`).
+- No UPDATE/DELETE endpoint or repository method (`NFR-14`); index `(deposit_id, created_at)`.
+
+**`inspections`**
+- FK `deposit_id → escrow_deposits(id)`, `listing_id/buyer_id/seller_id` participants, all `ON DELETE RESTRICT`.
+- Partial unique: one active (`SCHEDULED`) inspection per deposit.
+- `CHECK (status NOT IN ('COMPLETED','FAILED') OR overall_result IS NOT NULL)`; index `(status, scheduled_at)` for SLA sweeps.
+- Photos reuse `media_assets` (inspection evidence), validated exactly like listing media (`NFR-05`).
+
+**`chat_threads` / `chat_messages`**
+- `chat_threads`: `UNIQUE (buyer_id, seller_id, listing_id)`; index `(seller_id, last_message_at DESC)`, `(buyer_id, last_message_at DESC)`.
+- `chat_messages`: `CHECK (length(body) BETWEEN 1 AND 1000)`; index `(thread_id, created_at)`; sender must be a thread participant (service check, `BR-21`).
+
+**`seller_profiles` KYC columns (additive)**
+- `kyc_status kyc_status NOT NULL DEFAULT 'NOT_SUBMITTED'`, `kyc_submitted_at`, `kyc_decided_by → users(id)`, `kyc_decided_at`, `kyc_decision_reason` (required when `REJECTED`, CHECK).
+- Existing dealer rows migrate to `NOT_SUBMITTED`; seed marks demo dealers `VERIFIED` (`DEC-21`).
+
+### 13.4 Reference DDL (additive migration)
+
+```sql
+CREATE TYPE deposit_status AS ENUM ('HELD','RELEASED','REFUNDED');
+CREATE TYPE ledger_event_type AS ENUM ('HOLD','RELEASE','REFUND');
+CREATE TYPE inspection_status AS ENUM ('SCHEDULED','COMPLETED','FAILED','EXPIRED');
+CREATE TYPE inspection_result AS ENUM ('PASS','FAIL');
+CREATE TYPE kyc_status AS ENUM ('NOT_SUBMITTED','PENDING','VERIFIED','REJECTED');
+CREATE TYPE chat_thread_status AS ENUM ('ACTIVE','CLOSED');
+
+ALTER TABLE seller_profiles
+  ADD COLUMN kyc_status kyc_status NOT NULL DEFAULT 'NOT_SUBMITTED',
+  ADD COLUMN kyc_submitted_at timestamptz,
+  ADD COLUMN kyc_decided_by uuid REFERENCES users(id) ON DELETE RESTRICT,
+  ADD COLUMN kyc_decided_at timestamptz,
+  ADD COLUMN kyc_decision_reason text;
+
+CREATE TABLE escrow_deposits (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  buyer_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  seller_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  listing_id uuid NOT NULL REFERENCES car_listings(id) ON DELETE RESTRICT,
+  inspection_id uuid,
+  asking_price_snapshot bigint NOT NULL CHECK (asking_price_snapshot > 0),
+  deposit_amount bigint NOT NULL CHECK (deposit_amount > 0),
+  status deposit_status NOT NULL DEFAULT 'HELD',
+  expires_at timestamptz NOT NULL,
+  payment_token_hash varchar NOT NULL,
+  gateway_ref varchar,
+  idempotency_key uuid NOT NULL UNIQUE,
+  decision_reason text,
+  decided_by uuid REFERENCES users(id) ON DELETE RESTRICT,
+  decided_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT ck_deposit_terminal CHECK (
+    status = 'HELD' OR decided_at IS NOT NULL
+  ),
+  CONSTRAINT ck_deposit_refund_reason CHECK (
+    status <> 'REFUNDED' OR (decision_reason IS NOT NULL AND length(btrim(decision_reason)) > 0)
+  )
+);
+CREATE UNIQUE INDEX uq_deposit_held_per_buyer_listing
+  ON escrow_deposits (buyer_id, listing_id) WHERE status = 'HELD';
+CREATE INDEX idx_deposits_seller_status ON escrow_deposits (seller_id, status);
+CREATE INDEX idx_deposits_expiry ON escrow_deposits (status, expires_at);
+
+CREATE TABLE escrow_ledger_entries (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  deposit_id uuid NOT NULL REFERENCES escrow_deposits(id) ON DELETE RESTRICT,
+  event_type ledger_event_type NOT NULL,
+  amount bigint NOT NULL CHECK (amount > 0),
+  actor_id uuid REFERENCES users(id) ON DELETE RESTRICT,
+  reason text,
+  gateway_event_id varchar UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_ledger_deposit_created ON escrow_ledger_entries (deposit_id, created_at);
+
+CREATE TABLE inspections (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  deposit_id uuid NOT NULL REFERENCES escrow_deposits(id) ON DELETE RESTRICT,
+  listing_id uuid NOT NULL REFERENCES car_listings(id) ON DELETE RESTRICT,
+  buyer_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  seller_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  external_ref varchar,
+  scheduled_at timestamptz NOT NULL,
+  status inspection_status NOT NULL DEFAULT 'SCHEDULED',
+  overall_result inspection_result,
+  accident_found boolean,
+  flood_found boolean,
+  odo_verified boolean,
+  findings text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT ck_inspection_result CHECK (
+    status NOT IN ('COMPLETED','FAILED') OR overall_result IS NOT NULL
+  )
+);
+CREATE UNIQUE INDEX uq_inspection_scheduled_per_deposit
+  ON inspections (deposit_id) WHERE status = 'SCHEDULED';
+CREATE INDEX idx_inspections_status_scheduled ON inspections (status, scheduled_at);
+
+CREATE TABLE chat_threads (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_id uuid NOT NULL REFERENCES car_listings(id) ON DELETE RESTRICT,
+  buyer_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  seller_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  status chat_thread_status NOT NULL DEFAULT 'ACTIVE',
+  last_message_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT uq_chat_thread_participants UNIQUE (buyer_id, seller_id, listing_id)
+);
+
+CREATE TABLE chat_messages (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  thread_id uuid NOT NULL REFERENCES chat_threads(id) ON DELETE RESTRICT,
+  sender_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  body varchar(1000) NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+  read_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_chat_messages_thread_created ON chat_messages (thread_id, created_at);
+
+ALTER TABLE escrow_deposits
+  ADD CONSTRAINT escrow_deposits_inspection_id_fkey
+  FOREIGN KEY (inspection_id) REFERENCES inspections(id) ON DELETE RESTRICT;
+```
+
+### 13.5 Traceability delta
+
+| Rule / NFR | Schema mechanism |
+| :--- | :--- |
+| `BR-18` hold & cap | `uq_deposit_held_per_buyer_listing`, `idempotency_key UNIQUE`, amount CHECKs, `expires_at` index |
+| `BR-19` escrow/ledger | `ck_deposit_terminal`, `ck_deposit_refund_reason`, `gateway_event_id UNIQUE`, append-only convention |
+| `BR-20` inspection guard | `uq_inspection_scheduled_per_deposit`, `ck_inspection_result`, SLA index |
+| `BR-21` chat scope | `uq_chat_thread_participants`, body length CHECK, thread index |
+| `BR-22` KYC gate | `seller_profiles.kyc_status` + decision CHECKs; service checks `VERIFIED` |
+| `NFR-11`/`NFR-13` | Unique webhook id + row-locked terminal transitions |
+| `NFR-14` audit/no-PAN | No card columns exist anywhere; ledger/KYC history append-only |
