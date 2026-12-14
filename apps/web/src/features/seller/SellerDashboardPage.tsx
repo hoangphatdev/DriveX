@@ -19,6 +19,7 @@ import type {
   AppointmentDto,
   AppointmentStatus,
   KycStatusDto,
+  ListingFunnelMetricsDto,
   ListingStatus,
   SellerListingDto,
   SellerSummaryDto,
@@ -75,7 +76,8 @@ export function SellerDashboardPage(): ReactElement {
   const [summary, setSummary] = useState<SellerSummaryDto | null>(null);
   const [listings, setListings] = useState<SellerListingDto[]>([]);
   const [appointments, setAppointments] = useState<AppointmentDto[]>([]);
-  const [tab, setTab] = useState<'inventory' | 'appointments'>('inventory');
+  const [tab, setTab] = useState<'inventory' | 'appointments' | 'analytics'>('inventory');
+  const [metrics, setMetrics] = useState<ListingFunnelMetricsDto[]>([]);
   const [filter, setFilter] = useState<StatusFilter>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -102,6 +104,12 @@ export function SellerDashboardPage(): ReactElement {
       setSummary(summaryData);
       setListings(page.data);
       setAppointments(appointmentPage.data);
+      const metricRows = await Promise.all(
+        page.data.map((listing) =>
+          apiGet<ListingFunnelMetricsDto>(`/seller/listings/${listing.id}/metrics`).catch(() => null),
+        ),
+      );
+      setMetrics(metricRows.filter((row): row is ListingFunnelMetricsDto => row !== null));
     } catch (cause) {
       setError(toMessage(cause));
     } finally {
@@ -344,6 +352,19 @@ export function SellerDashboardPage(): ReactElement {
           >
             Lịch hẹn đến ({appointments.length})
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'analytics'}
+            onClick={() => setTab('analytics')}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              tab === 'analytics'
+                ? 'bg-primary-600 text-white'
+                : 'border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink'
+            }`}
+          >
+            Hiệu quả tin đăng
+          </button>
         </div>
 
         {tab === 'inventory' && (
@@ -517,6 +538,46 @@ export function SellerDashboardPage(): ReactElement {
             </div>
           )}
         </section>
+        )}
+
+        {tab === 'analytics' && (
+          <section className="mt-6 rounded-2xl border border-line bg-surface p-5" aria-label="Hiệu quả tin đăng">
+            <h2 className="text-base font-bold text-ink">Lượt xem → đặt lịch → đặt cọc</h2>
+            <p className="mt-1 text-xs text-ink-secondary">Số liệu tổng hợp theo tin đăng của bạn, không hiển thị thông tin cá nhân người xem.</p>
+            {metrics.length === 0 ? (
+              <p className="mt-3 text-sm text-ink-secondary">Chưa có dữ liệu hiệu quả.</p>
+            ) : (
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[640px] text-left text-sm">
+                  <thead>
+                    <tr className="text-xs uppercase tracking-wide text-ink-secondary">
+                      <th className="py-2 pr-3 font-semibold">Xe</th>
+                      <th className="py-2 pr-3 font-semibold">Lượt xem</th>
+                      <th className="py-2 pr-3 font-semibold">Đặt lịch</th>
+                      <th className="py-2 pr-3 font-semibold">Đặt cọc (HELD)</th>
+                      <th className="py-2 pr-3 font-semibold">Đã giải ngân</th>
+                      <th className="py-2 font-semibold">Tỷ lệ cọc</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {metrics.map((metric) => {
+                      const listing = listings.find((item) => item.id === metric.listingId);
+                      return (
+                        <tr key={metric.listingId}>
+                          <td className="py-2 pr-3 font-medium text-ink">{listing?.title ?? metric.listingId.slice(0, 8)}</td>
+                          <td className="tabular py-2 pr-3">{metric.views}</td>
+                          <td className="tabular py-2 pr-3">{metric.bookings}</td>
+                          <td className="tabular py-2 pr-3">{metric.depositsHeld}</td>
+                          <td className="tabular py-2 pr-3">{metric.depositsReleased}</td>
+                          <td className="tabular py-2">{(metric.depositConversion * 100).toFixed(1)}%</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         )}
 
         {tab === 'appointments' && (

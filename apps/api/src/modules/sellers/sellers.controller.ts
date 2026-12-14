@@ -1,5 +1,5 @@
 import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
-import type { KycStatusDto, ListingCardDto, StorefrontDto } from '@drivex/shared';
+import type { KycStatusDto, ListingCardDto, ListingFunnelMetricsDto, StorefrontDto } from '@drivex/shared';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
@@ -45,5 +45,15 @@ export class SellerKycController {
   @HttpCode(HttpStatus.OK)
   submitKyc(@CurrentUser() user: AuthenticatedUser): Promise<KycStatusDto> {
     return this.sellers.submitKyc(user.sub);
+  }
+
+  /** `GET /seller/listings/:id/metrics` — #65 funnel analytics. */
+  @Get('listings/:id/metrics')
+  @Roles('INDIVIDUAL_SELLER', 'DEALER')
+  getListingMetrics(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ListingFunnelMetricsDto> {
+    return this.sellers.getListingMetrics(user.sub, id);
   }
 }

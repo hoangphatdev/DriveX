@@ -113,3 +113,75 @@ Demo accounts unchanged from v1.0; v1.1 flows: `/compare`, report button on vehi
 | :--- | :--- | :--- | :--- |
 | Developer / Tech Lead | Senior Dev Skill | v1.1 implementation complete, gates green | 2026-12-14 |
 | Product Owner / Approver | Repository owner (user) | **Approved — DriveX v1.1 release signed off** | 2026-12-14 |
+
+---
+---
+
+# Part III — DriveX v2.0 Implementation Report (2026-12-15)
+
+- **Release:** `v2.0 — Transaction, Trust & Communication` (additive on accepted `v1.1.0`)
+- **Status:** `READY FOR SIGN-OFF`
+- **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
+- **Upstream:** locked `docs/architecture/` (Architect sign-off 2026-12-14), `docs/planning/brd.md` `BR-18`–`BR-22`
+
+## III.1 Delivered Scope
+
+| Wave | Scope | Status | Evidence |
+| :--- | :--- | :--- | :--- |
+| `W0` | Additive schema (6 enums, 5 tables, KYC columns), shared contracts, seed fixtures | DONE | `modules/v2-foundation.md` |
+| `W1` | KYC gate, escrow/deposit + sandbox webhook + ledger, inspections (`#66`–`#74`, `#78`–`#83`) | DONE | `modules/escrow.md` |
+| `W2` | Real-time listing chat (`#75`–`#77` + WS `/chat`) | DONE | `modules/chat.md` |
+| `W3` | Dealer funnel `#65`, view tracking (`CH-10`), a11y sweep extensions, release gates | DONE | `modules/hardening-v2.md` |
+
+- **API surface:** 83 business endpoints (`#1`–`#83`, `#65` metrics now implemented) + health + WS `/chat`.
+- **Database:** 19 tables (14 v1.1 + 5 v2.0) + `listing_views`; `escrow_ledger_entries` append-only.
+- **New modules:** `escrow`, `inspections`, `chat`; Socket.IO single-instance (`ADR-21`).
+
+## III.2 Architecture Conformance
+
+| Area | Result |
+| :--- | :--- |
+| Additive contracts/envelopes/error codes | Conform |
+| Sandbox payment only; no PAN stored | Conform (`DEC-16`) |
+| Prisma migrations only; no `db push` | Conform |
+| JWT cookie auth incl. WS handshake; no new role | Conform |
+| Design tokens/components `SCR-11`…`SCR-14`, `COMP-16`…`COMP-22` | Conform |
+| Scope guard (no native/New Car/EMI/full payment) | Conform |
+
+**Approved deviations:** `CH-08` Dev Skill scope, `CH-09` recurring drift-line removal, `CH-10` additive `listing_views` table for funnel `views` (FK cascade).
+
+## III.3 Quality Gate Results
+
+| Gate | Result |
+| :--- | :--- |
+| `pnpm typecheck` / `lint` / `build` | PASS |
+| `pnpm test` | PASS — API 26, web 5 |
+| API e2e (fresh DB) | PASS — 56 tests / 12 suites |
+| Playwright (fresh DB) | PASS — 32 tests |
+| `NFR-11`/`NFR-12`/`NFR-13` | exactly-once webhook, two-context chat, terminal-guard replay — PASS |
+
+## III.4 Known Limitations
+
+- Sandbox payment adapter only; no real provider or card handling.
+- Chat is single-instance (no Redis); horizontal scaling deferred to v2.1 (`ADR-21`).
+- Inspector result upload is Admin-mediated (no inspector accounts in v2.0).
+- Manual WCAG 2.2 AA audit remains a pre-launch follow-up.
+
+## III.5 Run & Demo
+
+```bash
+export PATH=/tmp/opencode/node-v20.20.2-linux-x64/bin:$PATH
+pnpm install
+pnpm db:local            # or docker compose up -d
+pnpm db:deploy && pnpm db:seed
+pnpm dev
+```
+
+Demo: buyer deposits from listing detail (`/deposits/:id`), books inspection there, chats via header **Nhắn tin**; admin uses `/admin/kyc-escrow`; dealer views funnel in seller dashboard **Hiệu quả tin đăng**.
+
+## III.6 Sign-off
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| Developer / Tech Lead | Senior Dev Skill | v2.0 implementation complete, gates green | 2026-12-15 |
+| Product Owner / Approver | Repository owner (user) | `[pending release sign-off]` | `[ ]` |

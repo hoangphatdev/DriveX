@@ -342,6 +342,7 @@ model CarListing {
   deposits        EscrowDeposit[]
   inspections     Inspection[]
   chatThreads     ChatThread[]
+  listingViews    ListingView[]
 
   @@index([sellerId, status, updatedAt(sort: Desc)])
   @@index([status, submittedAt])
@@ -590,4 +591,17 @@ model ChatMessage {
 
   @@index([threadId, createdAt])
   @@map("chat_messages")
+}
+
+/// `CH-10` (v2.0 W3): lightweight public-detail view events feeding funnel `views` (#65).
+model ListingView {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  viewerKey String   @map("viewer_key") @db.VarChar(128)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  listing CarListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, createdAt])
+  @@map("listing_views")
 }

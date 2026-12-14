@@ -148,9 +148,11 @@ test('authenticated screens pass the automated accessibility/overflow sweep at 3
 
   await login(page, 'tuan.nguyen@drivex.vn');
   await sweep(page, '/buyer');
+  await sweep(page, '/chat');
 
   await page.goto('/auth');
   await login(page, 'admin@drivex.vn');
   await sweep(page, '/admin');
   await sweep(page, '/admin/reports');
+  await sweep(page, '/admin/kyc-escrow');
 });
