@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM): DriveX
 
-> **Status:** `LOCKED — BA Signed-Off (2026-12-04)` | **Purpose:** Guarantees 100% end-to-end alignment across **PO (`docs/product/`)**, **UI/UX Design & Prototype (`docs/design/`, `apps/prototype/`)**, and **BA / BRD (`docs/planning/`)** as the Single Source of Truth for **System Architecture (Week 4)**.
+> **Status:** `LOCKED — BA Signed-Off v1.1 (2026-12-14)` | **Purpose:** Guarantees 100% end-to-end alignment across **PO (`docs/product/`)**, **UI/UX Design & Prototype (`docs/design/`, `apps/prototype/`)**, and **BA / BRD (`docs/planning/`)** as the Single Source of Truth for **System Architecture**. v1.0 rows remain accepted; v1.1 rows are product-locked under `DEC-06`.
 
 ---
 
@@ -20,11 +20,13 @@
 | **RTM-10** | Goal 3: Lead Mgmt & Sale Cascade | `FT-11`: Seller Appointment & Lead Mgmt | `BL-10` | `BR-05`, `BR-08` | `FR-10` / `US-12` | `SCR-06` (`SellerDashboardScreen.jsx`), `MODAL-02` (`ReasonModal`), `COMP-09` | `In-Scope (v1.0)` |
 | **RTM-11** | Goal 2: `100%` Admin Moderation | `FT-13`: Admin Listing Moderation Workflow | `BL-05` | `BR-03`, `BR-04`, `BR-05` | `FR-11` / `US-13` | `SCR-08` (`AdminModerationScreen.jsx`), `MODAL-02` (`ReasonModal`), `COMP-10` | `In-Scope (v1.0)` |
 | **RTM-12** | Goal 1 & 2: Standardized Catalog & Fees | `FT-14`: Vehicle Master Data & VN Fee Mgmt | `BL-02` | `BR-06`, `BR-10` | `FR-12` / `US-14` | `SCR-09` (`AdminMasterDataScreen.jsx`), `COMP-10` | `In-Scope (v1.0)` |
-| **RTM-13** | Deferred (`DEC-05`) | `FT-08`: Side-by-Side Vehicle Comparison | `BL-12` | — | Deferred (`v1.1`) | Deferred | `Out-of-Scope (v1.0)` |
-| **RTM-14** | Deferred (`DEC-05`) | `FT-09`: Automated Price-Drop Alerts | `BL-14` | — | Deferred (`v1.1`) | Deferred | `Out-of-Scope (v1.0)` |
-| **RTM-15** | Deferred (`DEC-05`) | `FT-12`: In-App Real-Time Messaging | `BL-15` | — | Deferred (`v1.1`) | Deferred | `Out-of-Scope (v1.0)` |
-| **RTM-16** | Deferred (`DEC-05`) | `FT-15`: Listing Fraud / Stale Reporting | `BL-13` | — | Deferred (`v1.1`) | Deferred | `Out-of-Scope (v1.0)` |
-| **RTM-17** | Excluded (`DEC-03`, `DEC-04`) | Online Escrow, Native Apps, New Cars, 3rd-Party Inspection | `BL-16`, `BL-17` | — | Excluded (`v2.0`) | Excluded | `Out-of-Scope (v1.0)` |
+| **RTM-13** | v1.1 G1: Decision Efficiency | `FT-08`: Side-by-Side Vehicle Comparison | `BL-12` | `BR-01`, `BR-06`, `BR-13` | `FR-13` / `US-15` | Design Skill delta pending (`SCR-TBD`) | `In-Scope (v1.1 — Must)` |
+| **RTM-14** | v1.1 G3: Retention | `FT-09`: In-App Price-Drop Alerts | `BL-14` | `BR-04`, `BR-11`, `BR-16` | `FR-16` / `US-18` | Design Skill delta pending (`SCR-05` badge + notification) | `In-Scope (v1.1 — Must)` |
+| **RTM-15** | Deferred (`DEC-07`) | `FT-12`: In-App Real-Time Messaging | `BL-15` | `BR-09` | `FT-12` / `US-TBD` | Deferred | `Out-of-Scope (v1.1) → v2.0` |
+| **RTM-16** | v1.1 G2: Trust & Freshness | `FT-15`: Listing Fraud / Stale Reporting & Admin Triage | `BL-13` | `BR-05`, `BR-10`, `BR-14`, `BR-15` | `FR-14`, `FR-15` / `US-16`, `US-17` | Design Skill delta pending (`SCR-08` report tab) | `In-Scope (v1.1 — Must)` |
+| **RTM-17** | Excluded (`DEC-03`, `DEC-04`) | Online Escrow, Native Apps, New Cars, 3rd-Party Inspection | `BL-16`, `BL-17` | — | Excluded (`v2.0`) | Excluded | `Out-of-Scope (v1.0/v1.1)` |
+| **RTM-18** | v1.1 G4: Quality Hardening | `BL-19` (no `FT-ID` by design) | `BL-19` | `BR-01`–`BR-12` (regression guard) | QA hardening items: auth `429`, browser-driven seller/admin journeys, Docker size, full WCAG | `SCR-01`–`SCR-09` + v1.1 delta (`NFR-09`, `NFR-10`) | `In-Scope (v1.1 — Must)` |
+| **RTM-19** | v1.1 Stretch: Dealer Insight | `FT-16`: Listing View & Lead Conversion Analytics | `BL-18` | `BR-17` | `FR-17` / `US-19` | Design Skill delta pending | `Could-Have (v1.1 — stretch)` |
 
 ---
 
@@ -47,7 +49,7 @@
 
 ---
 
-## 3. Non-Functional Requirements Traceability (`NFR-01`–`NFR-06`)
+## 3. Non-Functional Requirements Traceability (`NFR-01`–`NFR-10`)
 
 | NFR ID | Attribute | Applicable Screens / Modules | Verification Method |
 | :--- | :--- | :--- | :--- |
@@ -57,3 +59,22 @@
 | **`NFR-04`** | Atomic Sale Cascade | `FR-05`, `FR-10`, `BR-08` | Transaction test verifying 0 orphaned `Pending`/`Confirmed` bookings |
 | **`NFR-05`** | Media Validation Hygiene | `SCR-07`, `FR-04`, `BR-02` | File type (`JPG/PNG/WEBP`), size (`<= 5MB`), count (`3–15`) checks |
 | **`NFR-06`** | Vietnam Localization & VND Format | `SCR-01`–`SCR-09`, `BR-12` | UI formatting inspection (`685 triệu ₫`, `685.000.000 ₫`, `tabular-nums`) |
+| **`NFR-07`** | Comparison Performance (`< 500ms`) | `FR-13`, `BR-13` | API latency benchmark on comparison queries |
+| **`NFR-08`** | Alert Latency (`≤60s`) | `FR-16`, `BR-16` | Timestamp diff: Admin approval → alert creation |
+| **`NFR-09`** | Responsive/WCAG Full Sweep | `SCR-01`–`SCR-09` + v1.1 delta | Playwright `375×812` + `1440×900` sweep; labels/overflow/WCAG findings |
+| **`NFR-10`** | Build & Deploy Footprint | Docker images, `docker-compose.prod.yml` | Image-size budget record + Docker deploy drill |
+
+---
+
+## 4. Self-Check & BA Sign-off (2026-12-14)
+
+* [x] **100% Traceability:** v1.1 goals G1→`FT-08`/`BR-13`/`FR-13`/`US-15`, G2→`FT-15`/`BR-14`+`BR-15`/`FR-14`+`FR-15`/`US-16`+`US-17`, G3→`FT-09`/`BR-16`/`FR-16`/`US-18`, G4→`BL-19`/`NFR-09`+`NFR-10`.
+* [x] **Prototype coverage:** all `SCR-01`–`SCR-09` / `MODAL-01`–`MODAL-03` from `apps/prototype/` are accounted for in `brd.md`; v1.1 delta screens are explicitly marked as a Design Skill follow-up.
+* [x] **Zero Scope Creep:** no `Won't-Have` item (`FT-12`, `BL-16`, `BL-17`, email/push, CSV import, reminders, `Rescheduled`) appears in v1.1 functional requirements.
+* [x] **Rule Continuity:** `BR-01`–`BR-12` unchanged; `BR-13`–`BR-17` are additive; no new listing/appointment state introduced.
+* [ ] **Design delta:** design/prototype screens for `BR-13`–`BR-16` not yet created — next skill, non-blocking for BA lock.
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| Business Analyst | Senior BA Skill | Self-check passed; recommend lock | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — `docs/planning/` locked as Architect input** | 2026-12-14 |

@@ -3,8 +3,8 @@
 ## 1. Document Control & Executive Summary
 
 - **Project Name:** DriveX — Automotive Marketplace & Car Trading Web Platform
-- **Document Version:** v1.0 (MVP Baseline — BA Signed-Off & Locked as Single Source of Truth)
-- **Date:** 2026-12-04
+- **Document Version:** v1.1 (v1.0 Baseline Accepted + v1.1 Conversion/Trust/Quality Release — BA Signed-Off & Locked as Single Source of Truth)
+- **Date:** 2026-12-14
 - **Upstream References:**
   - Product Artifacts: `docs/product/product-vision.md`, `docs/product/product-goals-scope.md`, `docs/product/user-personas.md`, `docs/product/feature-list.md`, `docs/product/user-stories.md`, `docs/product/product-backlog.md`, `docs/product/decision-log.md`, `docs/product/roadmap.md`
   - UI/UX Design & Prototype: `docs/design/design-tokens.md`, `docs/design/component-library.md`, `docs/design/user-flow.md`, `docs/design/screen-spec.md`, `apps/prototype/`
@@ -19,7 +19,11 @@
 - **OBJ-01 (Discovery & Booking Efficiency — Goal 1):** Enable Car Buyers to search, filter used vehicles by multi-criteria specs, calculate itemized Vietnam on-road ownership costs, and submit a test-drive or viewing request in **under 3 minutes**.
 - **OBJ-02 (Supply Quality & Moderation Integrity — Goal 2):** Enforce mandatory pre-publication Admin moderation (`Pending Approval`) for **100% of newly submitted and critically edited listings**, backed by standardized Master Data catalogs (`Makes`, `Models`, `Body Types`, `Provinces`, and fee schedules).
 - **OBJ-03 (Real-Time Inventory & Lead Accuracy — Goal 3):** Maintain real-time vehicle availability (`Available`, `Reserved`, `Sold`), guaranteeing **0% new test-drive bookings** on non-`Available` vehicles (`Reserved` / `Sold`) and atomically cancelling all active (`Pending` and `Confirmed`) appointments when a vehicle transitions to `Sold`.
-- **OBJ-04 (MVP Delivery Completeness — Goal 4):** Deliver a clean, strictly scoped Responsive Web Application (Desktop `1440px` and Mobile Web `375px`) adhering to Option B (*Verified Marketplace + Test-Drive Booking + Vietnam On-Road Cost Estimator*).
+- **OBJ-04 (MVP Delivery Completeness — Goal 4):** Deliver a clean, strictly scoped Responsive Web Application (Desktop `1440px` and Mobile Web `375px`) adhering to Option B (*Verified Marketplace + Test-Drive Booking + Vietnam On-Road Cost Estimator*). **Status: ACCEPTED — tag `v1.0.0`.**
+- **OBJ-05 (v1.1 Decision Efficiency — G1):** Enable a buyer to compare 2–3 shortlisted vehicles with shared-province on-road cost in **under 2 minutes**.
+- **OBJ-06 (v1.1 Trust & Freshness — G2):** Triage **≥80%** of buyer-submitted stale/fraud reports within **24 hours**, with **100%** of resolutions persisted as an audit trail.
+- **OBJ-07 (v1.1 Retention — G3):** Generate in-app price-drop alerts for wishlisted vehicles and achieve **≥30%** open rate within 7 days.
+- **OBJ-08 (v1.1 Quality Hardening — G4):** Close the four v1.0 QA residuals with **0** new critical `BR-01`–`BR-12` regressions and a passing responsive/WCAG sweep at `375×812` and `1440×900`.
 
 ### 2.2. MVP Scope Summary (In-Scope vs. Out-of-Scope)
 
@@ -33,7 +37,13 @@
   - Online deposit or escrow payment gateway (`DEC-03`, `BL-16`).
   - Native iOS / Android mobile applications (`DEC-04`, `BL-17`).
   - Third-party physical vehicle inspection dispatch, New Car inventory sales, live bidding auctions, and AI automated valuation (`DEC-04`, `BL-17`).
-  - Post-MVP `v1.1` enhancements (`DEC-05`): Side-by-side comparison (`FT-08`), Automated price-drop alerts (`FT-09`), In-app real-time chat (`FT-12`), and Listing fraud/stale reporting (`FT-15`).
+  - Post-MVP `v1.1` enhancements (`DEC-05`): Side-by-side comparison (`FT-08`), Automated price-drop alerts (`FT-09`), In-app real-time chat (`FT-12`), and Listing fraud/stale reporting (`FT-15`). *(Historical v1.0 exclusion; `FT-08`/`FT-09`/`FT-15` are now in-scope for v1.1.)*
+- **In-Scope (`v1.1` — Locked under `DEC-06`):**
+  - `EP-03`: Side-by-side comparison of 2–3 public vehicles (`FT-08`, `BL-12`) and in-app price-drop alerts (`FT-09`, `BL-14`).
+  - `EP-05`: Buyer stale/fraud report submission and Admin triage with 24h SLA and audit trail (`FT-15`, `BL-13`).
+  - Release quality: auth `429` e2e assertion, browser-driven seller/admin mutation journeys, Docker image-size tuning, full WCAG sweep (`BL-19`).
+  - Stretch only (`Could-Have`): Dealer listing-view & lead-conversion metrics without viewer PII (`FT-16`, `BL-18`).
+- **Strictly Out-of-Scope (`v1.1`):** Real-time messaging (`FT-12`, deferred to v2.0 per `DEC-07`), email/push notification integrations (`DEC-08`), deposit/escrow (`DEC-03`), native mobile apps / New Car inventory / third-party inspection (`DEC-04`), AI valuation, bulk CSV inventory import, 24h test-drive reminders, and Seller `Rescheduled` workflow (removed from the story map as never product-locked).
 
 ### 2.3. Phase 1 Elicitation Refinements & Prototype Alignment Notes
 
@@ -48,6 +58,8 @@ The following business rules were finalized during Phase 1 BA elicitation and su
    - `SCR-07` (`CarListingFormScreen.jsx`) must differentiate critical vs. non-critical edits when updating an `Available` listing (`BR-04`) and disallow reverting an already `Available`/`Reserved` listing to `Draft`.
    - `SCR-09` (`AdminMasterDataScreen.jsx`) must expose full CRUD + `Active`/`Inactive` controls for **Body Types** and editable inputs for **Road Maintenance Fee**, **Inspection Fee**, and **Civil Liability Insurance** in addition to Makes, Models, Transfer Tax %, and Regional License Plate Fees (`FT-14`, `US-14`).
    - `SCR-01` (`FilterSidebar.jsx`) should support full **Year Range (Min–Max Year)** per `US-07` and `SCR-01` spec, and `TestDriveModal` (`MODAL-01`) must enforce future date/time validation against current server time (`BR-07`).
+7. **v1.1 Prototype Gap (Phase 1 BA audit, 2026-12-14):** `docs/design/screen-spec.md` and `apps/prototype/` currently cover only `SCR-01`–`SCR-09` / `MODAL-01`–`MODAL-03`. No comparison, report, or alert screen exists yet. `BR-13`–`BR-17` and `FR-13`–`FR-16` are therefore specified independently of screen IDs; the Design Skill must add the v1.1 screen delta before implementation and update the RTM accordingly.
+8. **v1.1 Rule Continuity:** `BR-01`–`BR-12` remain unchanged — including the `1990`–current year bound, 3–15 photos ≤5MB, Individual Seller cap of 3 `Available` listings, critical-field re-moderation (Asking Price included), and `Available`-only booking. No new critical field is added.
 
 ---
 
@@ -70,6 +82,12 @@ DriveX enforces strict role isolation (`BR-09`): an account's primary role (`Reg
 | Confirm, decline (with reason) & complete incoming appointments (`SCR-06`) | No | No (`403`) | Yes (Own cars) | Yes (Own cars) | No (`403`) |
 | Inspect, Approve & Reject `Pending Approval` listings (`SCR-08`) | No | No (`403`) | No (`403`) | No (`403`) | Yes |
 | Manage Makes, Models, Body Types, Provinces & Fee Schedules (`SCR-09`) | No | No (`403`) | No (`403`) | No (`403`) | Yes |
+| **v1.1 —** Compare 2–3 public vehicles (`BR-13`) | Yes | Yes | Read-only | Read-only | Read-only |
+| **v1.1 —** Submit stale/fraud report (`BR-14`) | No (Prompt Login) | **Yes** | No (`403`) | No (`403`) | No (`403`) |
+| **v1.1 —** View & resolve report queue (`BR-15`) | No (`403`) | No (`403`) | No (`403`) | No (`403`) | **Yes** |
+| **v1.1 —** View in-app price-drop alerts (`BR-16`) | No (`403`) | **Yes** | No (`403`) | No (`403`) | No (`403`) |
+| **v1.1 —** See report outcome reason on own listing (`BR-15`) | — | — | Yes | Yes | Yes (All) |
+| **v1.1 —** View listing view/conversion metrics (`BR-17`, stretch) | No (`403`) | No (`403`) | Own | Own | All |
 
 ---
 
@@ -138,6 +156,24 @@ stateDiagram-v2
 | `Pending` / `Confirmed` | Target Car marked `Sold` | System (Cascade) | Triggered atomically by `MODAL-03` (`BR-08`) | `Cancelled` | System reason set to `"Vehicle has been sold"` |
 | `Confirmed` | Click **Mark Completed** | Seller / Dealer | Owns target car; viewing occurred | `Completed` | Final terminal state recorded in `SCR-05`/`SCR-06` |
 
+### 4.3. v1.1 Domain State Machines — Additive Only
+
+The v1.0 Listing and Appointment state machines above are **unchanged** in v1.1. Report-triage adds two side-effect paths to the Listing machine (no new listing state): `Requeue for moderation` → `Pending Approval`, and `Reject listing` → `Rejected` through the existing `BR-05` reason path.
+
+#### Report Lifecycle (new)
+| Current State | Trigger / Action | Actor | Guard / Condition | Next State | Side Effects |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `(New)` | Submit report with mandatory reason category | Registered Buyer | Public listing; no existing `Open` report by same buyer on same listing (`BR-14`) | `Open` | Visible in Admin report queue; 24h SLA clock starts |
+| `Open` | `Dismiss` | Platform Admin | — | `Resolved` | Audit: actor, timestamp, action `Dismiss`, optional note |
+| `Open` | `Requeue for moderation` | Platform Admin | Listing in `Available`/`Reserved` | `Resolved` | Listing → `Pending Approval` (`BR-04`); audit persisted |
+| `Open` | `Reject listing` | Platform Admin | Non-empty reason (`BR-05`) | `Resolved` | Listing → `Rejected`; reason surfaced to Seller; audit persisted |
+
+#### Alert Lifecycle (new)
+| Current State | Trigger / Action | Actor | Guard / Condition | Next State | Side Effects |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `(New)` | Admin approves price decrease for a wishlisted listing | System | Listing returns to `Available` (`BR-04`, `BR-16`); no existing `Unread` alert for the same approved change | `Unread` | In-app notification with old/new price and deep link; badge on Wishlist/Dashboard |
+| `Unread` | Buyer opens notification / affected listing | Registered Buyer | Owns the alert | `Read` | Badge cleared; KPI G3 open event recorded |
+
 ---
 
 ## 5. Business Rules Catalog (`BR-01`–`BR-12`)
@@ -156,6 +192,11 @@ stateDiagram-v2
 | **BR-10** | Master Data | Non-Destructive Soft Deactivation | Admin Master Data records (`Makes`, `Models`, `Body Types`, `Provinces & Fee Schedules` in `SCR-09`) referenced by any historical listing MUST NOT be hard-deleted; Admins toggle `Active` ↔ `Inactive`. | `Inactive` records are excluded from new listing dropdowns (`SCR-07`) and search filters (`SCR-01`) while preserving historical listing integrity (`SCR-02`, `SCR-06`). |
 | **BR-11** | Wishlist | Registered Buyer Wishlist Persistence | Only `Registered Buyer` may add/remove vehicles in Wishlist (`SCR-05`); `Guest` clicks trigger sign-in redirect preserving return target. | If a wishlisted car becomes `Sold`, it remains listed in `SCR-05` clearly badged `Sold` (`US-10`). |
 | **BR-12** | Formatting | VND Currency & Numeric Presentation | Card prices (`CarCard`) use compact Vietnamese notation (`685 triệu ₫` for `< 1B`, `1,15 tỷ ₫` for `>= 1B`); detail/calculator/dashboard tables use exact VND (`685.000.000 ₫`) and `vi-VN` ODO (`34.500 km`) with `tabular-nums`. | Zero unformatted raw integers displayed to end users. |
+| **BR-13** | Comparison | 2–3 Vehicle Comparison & Shared-Province Estimate | A Guest or Registered Buyer selects **2–3** public listings (`Available` / `Reserved`) → the system renders aligned spec/price rows and an on-road cost estimate computed with **one selected shared province** using the `BR-06` formula and Admin fee data. | `Draft`, `Pending Approval`, `Rejected`, and `Sold` cannot be selected (`BR-01`); <2 or >3 selection is blocked; a compared car turning `Sold` is badged `Sold` with booking disabled. |
+| **BR-14** | Trust | Stale/Fraud Report Submission & Duplicate Guard | A Registered Buyer submits a report on a public listing with a **mandatory** category (`Stale / Sold elsewhere`, `Wrong specs or photos`, `Suspected fraud`) and optional note → create report in `Open`. | Free-text-only is blocked (`BR-05`); at most **one `Open` report per buyer per listing**; Guests are prompted to log in; non-public listings cannot be reported. |
+| **BR-15** | Trust | Admin Report Triage, SLA & Audit Trail | An Admin resolves an `Open` report via `Dismiss`, `Requeue for moderation` (listing → `Pending Approval`), or `Reject listing` (→ `Rejected`, mandatory reason) → report becomes `Resolved` with persisted actor, timestamp, action, and reason. | Target SLA **≤24h** (KPI G2); no hard-delete of reports or listings (`BR-10`); outcome reason visible to Seller; blank reason blocks `Reject listing`. |
+| **BR-16** | Retention | In-App Price-Drop Alert Generation | When an Admin approves a price decrease (`BR-04`) and the listing returns to `Available`, the system creates an `Unread` in-app alert for every buyer who wishlisted it (old price, new price, deep link, Wishlist badge). | In-app only (`DEC-08`); suppress duplicates while an `Unread` alert exists for the same change; no alert for `Sold`/non-public listings; draft edits never alert; `Sold` wishlist items keep their badge (`BR-11`). |
+| **BR-17** | Analytics | Dealer Listing Performance Metrics *(Could-Have)* | A Seller/Dealer opens the metrics view → per-listing view count and booking-conversion count are shown with definitions consistent with underlying API data. | Aggregated data only — **no viewer PII**; delivered only after all v1.1 Must-Haves pass their gates. |
 
 ---
 
@@ -228,9 +269,32 @@ stateDiagram-v2
   - **Acceptance Criteria:**
     - **Given** an Admin updates a Province's license plate fee or deactivates a Make on `SCR-09`, **When** saved, **Then** `SCR-02` (`OnRoadCalculator`), `SCR-01` filters, and `SCR-07` dropdowns reflect the change immediately while historical listings remain intact.
 
+### Module 6: v1.1 Decision, Trust & Retention (`EP-03`, `EP-05`)
+
+- **`FR-13`: Side-by-Side Vehicle Comparison** _(Linked: `FT-08`, `US-15`, `BR-13`, `BR-06`, `NFR-07`)_
+  - **Description:** Guest/Buyer selects 2–3 `Available`/`Reserved` listings and views aligned spec/price rows plus on-road cost using a single shared province. *(Design screen ID to be assigned by the Design Skill delta.)*
+  - **Acceptance Criteria:**
+    - **Given** 2–3 public listings are selected, **When** comparison opens, **Then** aligned rows and a shared-province cost estimate are displayed; a `Sold` listing is badged with booking disabled.
+- **`FR-14`: Stale/Fraud Report Submission** _(Linked: `FT-15`, `US-16`, `BR-14`, `BR-09`)_
+  - **Description:** Registered Buyer submits a reason-categorized report on a public listing, with duplicate-open guard.
+  - **Acceptance Criteria:**
+    - **Given** the buyer has an `Open` report on the same listing, **When** submitting another, **Then** the system rejects the duplicate and shows the existing status.
+- **`FR-15`: Admin Report Triage & Audit Trail** _(Linked: `FT-15`, `US-17`, `BR-15`, `BR-05`, `BR-10`)_
+  - **Description:** Admin reviews `Open` reports and resolves via `Dismiss` / `Requeue for moderation` / `Reject listing`, with actor, timestamp, action, and reason persisted; 24h SLA measured.
+  - **Acceptance Criteria:**
+    - **Given** an Admin selects `Reject listing` without a reason, **When** resolving, **Then** the action is blocked; a valid resolution persists the audit entry and surfaces the reason to the Seller.
+- **`FR-16`: In-App Price-Drop Alerts** _(Linked: `FT-09`, `US-18`, `BR-16`, `BR-04`, `BR-11`, `NFR-08`)_
+  - **Description:** After Admin approval of a price decrease, create an in-app alert for wishlisting buyers; badge and deep link on the Wishlist/Dashboard.
+  - **Acceptance Criteria:**
+    - **Given** an approved price decrease returns a wishlisted listing to `Available`, **When** approval completes, **Then** one unread alert per buyer is created with old/new price; duplicate unread alerts are suppressed.
+- **`FR-17`: Dealer Listing Analytics** _(Linked: `FT-16`, `US-19`, `BR-17`, `BL-18` — Could-Have)_
+  - **Description:** Per-listing view count and booking-conversion count for the owning Seller/Dealer, aggregated without viewer PII.
+  - **Acceptance Criteria:**
+    - **Given** a Seller opens the metrics view, **When** it renders, **Then** only their own aggregated counts are visible.
+
 ---
 
-## 7. Non-Functional Requirements (`NFR-01`–`NFR-06`)
+## 7. Non-Functional Requirements (`NFR-01`–`NFR-10`)
 
 | NFR ID | Quality Attribute | Requirement Specification | Target Metric / Verification |
 | :--- | :--- | :--- | :--- |
@@ -240,3 +304,20 @@ stateDiagram-v2
 | **NFR-04** | Transactional Data Integrity | Vehicle `Sold` transition and cancellation of all `Pending` and `Confirmed` appointments (`BR-08`) MUST execute within an atomic transaction. | `0` orphaned `Pending` or `Confirmed` appointments on `Sold` vehicles |
 | **NFR-05** | Media Validation & Storage Hygiene | Server-side MIME type (`JPG/PNG/WEBP`), file size (`<= 5 MB`), and count (`3–15`) enforcement before persisting listing submission (`BR-02`). | `100%` rejection of malformed/oversized image uploads |
 | **NFR-06** | Localization Accuracy | Consistent Vietnam market conventions across all screens: VND currency formatting (`BR-12`), `vi-VN` ODO separators, and Vietnamese administrative provinces. | `100%` compliance with `design-tokens.md` numeric & VND formatting rules |
+| **NFR-07** | Comparison Performance | Side-by-side comparison of 2–3 vehicles (`FR-13`) must respond without full page reload under standard catalog load. | API/query response **`< 500ms`** |
+| **NFR-08** | Alert Latency | Price-drop alerts (`FR-16`) are generated promptly after Admin approval of a price decrease. | Alert created **≤60s** after approval; `0` missed approvals |
+| **NFR-09** | Accessibility & Responsive Sweep | All v1.0 screens plus the v1.1 delta must pass a full responsive/accessibility sweep, not just spot-checks. | PASS at `375×812` and `1440×900`: `0` horizontal overflow, labelled controls/images, documented WCAG findings |
+| **NFR-10** | Build & Deployment Footprint | Production Docker images must remain within a documented size budget and build reproducibly in CI. | Image-size budget recorded in `docs/devops/`; Docker deploy drill green |
+
+> **NFR-03 extension (v1.1):** authentication rate-limit behaviour (`429`) must be asserted in e2e tests; the QA setups that raise `AUTH_RATE_LIMIT` do not count as evidence.
+
+---
+
+## 8. BA Sign-off & Architect Handoff (2026-12-14)
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| Business Analyst | Senior BA Skill | BRD v1.1 generated, self-checked, and recommended | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — `docs/planning/` locked** | 2026-12-14 |
+
+> All v1.1 Business Rules (`BR-13`–`BR-17`), Functional Requirements (`FR-13`–`FR-17`), and NFRs (`NFR-07`–`NFR-10`) are derived strictly from the locked v1.1 product scope. This BRD is the authoritative specification input for the **System Architect Skill**; the Design Skill must add the missing v1.1 screen delta (`BR-13`–`BR-16`) before implementation.
