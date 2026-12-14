@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -181,6 +182,8 @@ export class AdminService {
           id: true,
           status: true,
           sellerId: true,
+          askingPrice: true,
+          previousAskingPrice: true,
           publishedAt: true,
           seller: { select: { role: true } },
         },
@@ -222,8 +225,35 @@ export class AdminService {
           approvedBy: adminId,
           publishedAt: listing.publishedAt ?? now,
           rejectionReason: null,
+          // `BR-16`: the saved pre-edit price is no longer pending once approved.
+          previousAskingPrice: null,
         },
       });
+
+      // `BR-16`/`ADR-17`: in-transaction alert generation with an idempotency key.
+      if (
+        listing.previousAskingPrice !== null &&
+        listing.previousAskingPrice > listing.askingPrice
+      ) {
+        const watchers = await tx.wishlist.findMany({
+          where: { listingId },
+          select: { buyerId: true },
+        });
+        if (watchers.length > 0) {
+          const approvalEventId = randomUUID();
+          await tx.priceDropAlert.createMany({
+            data: watchers.map((watcher) => ({
+              buyerId: watcher.buyerId,
+              listingId,
+              oldPrice: listing.previousAskingPrice!,
+              newPrice: listing.askingPrice,
+              approvalEventId,
+              status: 'UNREAD' as const,
+            })),
+            skipDuplicates: true,
+          });
+        }
+      }
 
       return {
         id: updated.id,

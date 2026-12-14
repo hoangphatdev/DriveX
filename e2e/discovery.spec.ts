@@ -28,12 +28,20 @@ test('buyer can save a car to wishlist and manage it in buyer dashboard', async 
   await expect(firstCard).toBeVisible();
   const title = (await firstCard.locator('h3 a').textContent())?.trim() ?? '';
 
-  await firstCard.getByRole('button', { name: /Lưu xe|Bỏ lưu xe/ }).click();
+  const saveButton = firstCard.getByRole('button', { name: /Lưu xe|Bỏ lưu xe/ });
+  const saveLabel = (await saveButton.textContent())?.trim() ?? '';
+  if (!saveLabel.startsWith('Bỏ lưu')) {
+    await saveButton.click();
+  }
 
   await page.goto('/buyer');
   await expect(page.getByRole('heading', { name: 'Xe đã lưu' })).toBeVisible();
   if (title) {
-    await expect(page.getByText(title)).toBeVisible();
-    await page.getByRole('button', { name: `Bỏ lưu ${title}` }).click();
+    const savedCard = page
+      .locator('article')
+      .filter({ has: page.getByRole('link', { name: title, exact: true }) })
+      .last();
+    await expect(savedCard).toBeVisible();
+    await savedCard.getByRole('button', { name: `Bỏ lưu ${title}` }).click();
   }
 });

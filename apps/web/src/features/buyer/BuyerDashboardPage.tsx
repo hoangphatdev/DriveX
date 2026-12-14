@@ -1,11 +1,16 @@
-import type { AppointmentDto, WishlistItemDto } from '@drivex/shared';
-import { Calendar, Heart, Trash2, XCircle } from 'lucide-react';
+import type {
+  AppointmentDto,
+  PriceDropAlertDto,
+  PriceDropAlertListDto,
+  WishlistItemDto,
+} from '@drivex/shared';
+import { Bell, Calendar, Heart, Trash2, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '../../components/layout/AppHeader';
 import { StatusBadge } from '../../components/ui/StatusBadge';
-import { apiDelete, apiGetPaginated, apiPost, ApiError } from '../../lib/api-client';
-import { formatOdo, formatVndCompact } from '../../lib/formatters';
+import { apiDelete, apiGet, apiGetPaginated, apiPost, ApiError } from '../../lib/api-client';
+import { formatOdo, formatVndCompact, formatVndExact } from '../../lib/formatters';
 import { useAuth } from '../auth/auth-context';
 
 const LISTING_STATUS_LABELS: Record<WishlistItemDto['status'], string> = {
@@ -53,6 +58,7 @@ export function BuyerDashboardPage(): ReactElement {
   const [tab, setTab] = useState<'wishlist' | 'appointments'>('wishlist');
   const [items, setItems] = useState<WishlistItemDto[]>([]);
   const [appointments, setAppointments] = useState<AppointmentDto[]>([]);
+  const [alerts, setAlerts] = useState<PriceDropAlertDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -65,12 +71,14 @@ export function BuyerDashboardPage(): ReactElement {
     setLoading(true);
     setError(null);
     try {
-      const [wishlistRes, apptRes] = await Promise.all([
+      const [wishlistRes, apptRes, alertRes] = await Promise.all([
         apiGetPaginated<WishlistItemDto>('/wishlist?page=1&limit=50'),
         apiGetPaginated<AppointmentDto>('/appointments?page=1&limit=50'),
+        apiGet<PriceDropAlertListDto>('/notifications/price-drops'),
       ]);
       setItems(wishlistRes.data);
       setAppointments(apptRes.data);
+      setAlerts(alertRes.items);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : 'Không thể tải dữ liệu người mua.',
@@ -91,6 +99,20 @@ export function BuyerDashboardPage(): ReactElement {
     try {
       await apiDelete(`/wishlist/${listingId}`);
       setItems((prev) => prev.filter((item) => item.id !== listingId));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleMarkAlertRead(alertId: string): Promise<void> {
+    setBusyId(alertId);
+    try {
+      await apiPost(`/notifications/price-drops/${alertId}/read`);
+      setAlerts((prev) =>
+        prev.map((alert) =>
+          alert.id === alertId ? { ...alert, status: 'READ', readAt: new Date().toISOString() } : alert,
+        ),
+      );
     } finally {
       setBusyId(null);
     }
@@ -192,7 +214,65 @@ export function BuyerDashboardPage(): ReactElement {
             </button>
           </div>
         ) : tab === 'wishlist' ? (
-          items.length === 0 ? (
+          <>
+            <section
+              aria-label="Thông báo giảm giá"
+              className="mt-6 rounded-2xl border border-line bg-surface p-5"
+            >
+              <div className="flex items-center gap-2">
+                <Bell className="size-4 text-primary-600" aria-hidden="true" />
+                <h2 className="text-base font-bold text-ink">Thông báo giảm giá</h2>
+                {alerts.some((alert) => alert.status === 'UNREAD') && (
+                  <span className="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-600">
+                    Mới
+                  </span>
+                )}
+              </div>
+              {alerts.length === 0 ? (
+                <p className="mt-2 text-xs text-ink-secondary">
+                  Chưa có xe yêu thích nào giảm giá.
+                </p>
+              ) : (
+                <ul className="mt-3 divide-y divide-line">
+                  {alerts.map((alert) => (
+                    <li
+                      key={alert.id}
+                      className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="min-w-0">
+                        <Link
+                          to={`/listings/${alert.listingId}`}
+                          className="truncate text-sm font-semibold text-ink hover:text-primary-600"
+                        >
+                          {alert.title}
+                        </Link>
+                        <p className="tabular mt-1 text-xs text-ink-secondary">
+                          <span className="text-ink-muted line-through">
+                            {formatVndExact(alert.oldPrice)}
+                          </span>{' '}
+                          → <span className="font-bold text-emerald-600">{formatVndExact(alert.newPrice)}</span>
+                          {alert.status === 'READ' && (
+                            <span className="ml-2 text-ink-muted">Đã đọc</span>
+                          )}
+                        </p>
+                      </div>
+                      {alert.status === 'UNREAD' && (
+                        <button
+                          type="button"
+                          disabled={busyId === alert.id}
+                          onClick={() => void handleMarkAlertRead(alert.id)}
+                          className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-subtle disabled:opacity-50"
+                        >
+                          Đã đọc
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {items.length === 0 ? (
             <div className="mt-6 rounded-2xl border border-line bg-surface p-10 text-center">
               <Heart className="mx-auto size-10 text-ink-muted" aria-hidden="true" />
               <h2 className="mt-3 text-lg font-bold text-ink">Bạn chưa lưu xe nào</h2>
@@ -251,7 +331,8 @@ export function BuyerDashboardPage(): ReactElement {
                 </article>
               ))}
             </div>
-          )
+            )}
+          </>
         ) : appointments.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-line bg-surface p-10 text-center">
             <Calendar className="mx-auto size-10 text-ink-muted" aria-hidden="true" />

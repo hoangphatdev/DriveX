@@ -403,6 +403,13 @@ export class ListingsService {
         data.approvedAt = null;
         data.publishedAt = null;
         data.rejectionReason = null;
+        // `CH-07`/`BR-16`: preserve the last approved price so Admin approval can detect a drop.
+        if (
+          dto.askingPrice !== undefined &&
+          BigInt(dto.askingPrice) !== current.askingPrice
+        ) {
+          data.previousAskingPrice = current.askingPrice;
+        }
       }
 
       if (images !== undefined) {

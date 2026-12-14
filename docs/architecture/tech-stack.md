@@ -166,6 +166,11 @@
 - **Decision:** Inside the existing `PENDING_APPROVAL → AVAILABLE` Prisma interactive transaction, insert `price_drop_alerts` for wishlisting buyers using `approval_event_id` as idempotency key and `ON CONFLICT DO NOTHING` dedupe.
 - **Consequences:** Alert visible well within `NFR-08 ≤60s`; no background worker, Redis, or email/push dependency; rollback of approval also rolls back alerts.
 
+### `ADR-18`: Preserve Previous Asking Price for Price-Drop Detection (`CH-07`)
+- **Context:** The v1.0 schema overwrites `asking_price` on a critical edit, so the pre-edit price is lost before Admin approval; `BR-16` requires an `old_price → new_price` alert and the blueprint defines no price-history table.
+- **Decision:** Add nullable `car_listings.previous_asking_price BIGINT` via an additive migration. `PATCH /listings/:id` stores the old price when the change resets `AVAILABLE`/`RESERVED` to `PENDING_APPROVAL`; `POST /admin/listings/:id/approve` creates wishlist alerts when `previous_asking_price > asking_price` and clears the column in the same transaction.
+- **Consequences:** First and subsequent price drops are detected without a new event table or broker; no v1.0 enum/endpoint/contract changes; the column is internal and never exposed in response DTOs.
+
 ---
 
 ## 4. Environment Configuration
