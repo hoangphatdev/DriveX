@@ -94,3 +94,17 @@ Root scripts available: `dev`, `build`, `typecheck`, `lint`, `test`, `test:e2e`,
 
 **DevOps:** Senior DevOps Engineer — `2026-12-12`  
 **User Approval:** Implicit continuation requested (`làm công việc tiếp theo`, 2026-12-12); production deployment still requires explicit approval per release.
+
+---
+
+## 8. Container Image Budget (`NFR-10`, v1.1 hardening)
+
+| Service | Budget | Rationale |
+| :--- | :--- | :--- |
+| `api` (NestJS + Prisma) | ≤ **600 MiB** | Node 20 base + prod deps + generated Prisma client |
+| `web` (nginx static SPA) | ≤ **150 MiB** | nginx alpine + built static assets |
+
+- Enforced in `.github/workflows/ci.yml` → `docker-deploy-drill` after `docker compose ... up --build`, using `docker compose images -q` + `docker image inspect --format '{{.Size}}'`.
+- The local audit host has no Docker daemon, so the check is **CI-enforced**; a green hosted Docker drill is the release evidence (run #9 baseline was green before the budget step).
+- Web initial JS bundle budget: ≤ **500 kB** per chunk — achieved in v1.1 V4 by `manualChunks` in `apps/web/vite.config.ts` (largest chunk 312.26 kB, gzip 99.44 kB).
+- `INF-03` is considered closed once a hosted run passes the budget step; until then this section is the documented contract, not local proof.

@@ -90,3 +90,64 @@ Playwright **15/15 PASS** (cold start); performance PASS (local, p95 `10 ms`).
   (waiver `W-001` for `DEF-006`, the remaining Medium responsive/a11y sweep).
 - Acceptance report (ready for sign-off): `docs/quality/acceptance-report.md`.
 - Canonical Docker clean-clone and CI automation remain DevOps follow-ups.
+
+---
+---
+
+# Part II — v1.1 Test & Acceptance Plan (EXECUTED 2026-12-14)
+
+- **Version:** `v1.1`
+- **Status:** `EXECUTED — all local gates green`
+- **Environment:** Node `20.20.2`, pnpm `9.15.9`, embedded PostgreSQL 16 (`pnpm db:local`), Chromium Playwright
+- **Upstream:** `BR-13`–`BR-17`, `FR-13`–`FR-17`, `NFR-07`–`NFR-10`, endpoints `#57`–`#65`
+
+## A. v1.1 Business Rule Acceptance Matrix
+
+| Rule | Scenario | Type | Expected | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `BR-13` | 1 / 4 ids; SOLD id; shared-province cost | API e2e + unit | `400 INVALID_COMPARISON_SIZE`, `404 LISTING_NOT_PUBLIC`, aligned VND rows | PASS |
+| `BR-14` | Duplicate OPEN report, missing category | API e2e + unit | `409`, `400`, DB partial unique | PASS |
+| `BR-15` | Requeue / Reject / Dismiss, replay | API e2e + unit | listing transition + audit fields; `409` on replay | PASS |
+| `BR-16` | Price edit → approve → alert; dedupe; Sold wishlist | API e2e | alert only on approved decrease, old/new price, ≤60s | PASS (41 ms) |
+| `BR-17` | Dealer metrics (stretch) | Deferred | not shipped | Deferred (allowed) |
+
+## B. NFR Verification Matrix
+
+| NFR | Verification | Result |
+| :--- | :--- | :--- |
+| `NFR-07` comparison `< 500ms` | e2e timing assertion + console | PASS — 21 ms |
+| `NFR-08` alert `≤60s` | approve → buyer list timing | PASS — 41 ms |
+| `NFR-09` responsive/WCAG sweep | `e2e/hardening.spec.ts` names/alt/overflow at `375×812` | PASS (manual AA audit deferred) |
+| `NFR-10` build/deploy footprint | Vite chunk sizes + CI image budget | PASS local build (max 312.26 kB); CI image step awaited |
+
+## C. Endpoint RBAC Matrix (v1.1 additive)
+
+| Endpoint | Guest | Buyer | Seller/Dealer | Admin |
+| :--- | :---: | :---: | :---: | :---: |
+| `GET /comparisons` | 200 | 200 | 200 | 200 |
+| `POST /listings/:id/reports` | 401 | 201 | 403 | 403 |
+| `GET /reports`, `GET /reports/:id`, `POST /reports/:id/resolve` | 401 | 403 | 403 | 200 |
+| `GET /notifications/price-drops`, `/unread-count`, `POST .../read` | 401 | 200 | 403 | 403 |
+| Auth login over limit | 429 | — | — | — |
+
+## D. E2E & Browser Journeys
+
+| ID | Scenario | Status |
+| :--- | :--- | :--- |
+| `E2E-V1` | Guest compares 2 vehicles with shared-province cost | PASS |
+| `E2E-V2` | Buyer submits report; Admin triages via queue/drawer | PASS |
+| `E2E-V3` | Seller edits price → Admin approves → Buyer sees alert and marks read | PASS |
+| `E2E-V4` | Seller reserve/unreserve via UI; Admin requeue + approve via UI | PASS (twice) |
+| `E2E-A11Y` | Accessible names / alt / no overflow across 7 screen states | PASS |
+
+## E. Final Gate Results
+
+| Gate | Result |
+| :--- | :--- |
+| `pnpm typecheck` / `lint` / `build` | PASS |
+| `pnpm test` | PASS — API 23, web 5 |
+| `pnpm --filter @drivex/api test:e2e` | PASS — 47 tests / 9 suites |
+| `pnpm test:e2e` | PASS — 29 tests / 2 consecutive runs |
+
+**Executed by:** Senior Full-Stack Engineer / Tech Lead (Dev Skill) — `2026-12-14`.
+**Release evidence:** `docs/implementation/modules/{v1-1-foundation,comparison,reports,notifications,hardening}.md`.

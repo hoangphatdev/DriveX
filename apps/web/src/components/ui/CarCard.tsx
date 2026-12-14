@@ -39,7 +39,11 @@ export function CarCard({
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md">
       <div className="relative aspect-[16/10] overflow-hidden bg-subtle">
-        <Link to={`/listings/${listing.id}`} className="block size-full">
+        <Link
+          to={`/listings/${listing.id}`}
+          className="block size-full"
+          aria-label={`Xem chi tiết ${listing.title}`}
+        >
           {listing.primaryImageUrl ? (
             <img
               src={listing.primaryImageUrl}
