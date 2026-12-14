@@ -112,4 +112,4 @@ Demo accounts unchanged from v1.0; v1.1 flows: `/compare`, report button on vehi
 | Role | Name | Decision | Date |
 | :--- | :--- | :--- | :--- |
 | Developer / Tech Lead | Senior Dev Skill | v1.1 implementation complete, gates green | 2026-12-14 |
-| Product Owner / Approver | Repository owner (user) | `[pending release sign-off]` | `[ ]` |
+| Product Owner / Approver | Repository owner (user) | **Approved — DriveX v1.1 release signed off** | 2026-12-14 |
