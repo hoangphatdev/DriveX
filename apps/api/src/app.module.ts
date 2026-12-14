@@ -18,6 +18,7 @@ import { ComparisonModule } from './modules/comparison/comparison.module';
 import { HealthModule } from './modules/health/health.module';
 import { ListingsModule } from './modules/listings/listings.module';
 import { MediaModule } from './modules/media/media.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { SellersModule } from './modules/sellers/sellers.module';
 import { UsersModule } from './modules/users/users.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
@@ -58,6 +59,7 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
     ListingsModule,
     WishlistModule,
     BookingsModule,
+    ReportsModule,
     AdminModule,
   ],
   providers: [

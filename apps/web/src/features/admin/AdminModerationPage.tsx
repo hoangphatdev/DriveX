@@ -201,6 +201,12 @@ export function AdminModerationPage(): ReactElement {
               {item.label}
             </button>
           ))}
+          <Link
+            to="/admin/reports"
+            className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100"
+          >
+            Báo cáo
+          </Link>
         </div>
 
         {authLoading || loading ? (
