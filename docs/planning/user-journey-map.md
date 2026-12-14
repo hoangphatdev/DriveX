@@ -44,3 +44,46 @@
 | **User Actions** | Logs into `SCR-08` Moderation Queue, checks pending badge count, and filters queue by `Pending Approval`. | Opens Inspection Drawer (`SCR-08`) to verify all 3–15 photos, Make/Model/Year/ODO/Price consistency, and legal/inspection text. | Clicks **Approve** (publishing to `Available`) or **Reject** (entering specific actionable feedback in `MODAL-02`). | Navigates to `SCR-09`, adds/activates/deactivates `Makes`, `Models`, `Body Types`, and updates regional `Provinces` & Vietnam fee parameters. |
 | **Touchpoints** | `COMP-01` Navbar Badge, `SCR-08` Queue Table (`COMP-10`) | `SCR-08` Inspection Slide-Over Drawer | `SCR-08` Actions, `MODAL-02` Reason Modal | `SCR-09` Master Data & Vietnam Fee Console (`COMP-10`) |
 | **System Opportunities (`BR`)** | Default filter to `Pending Approval`; enforce `403 Forbidden` against non-Admins (`BR-09`, `NFR-03`). | Single-drawer view of all specs, photos, and seller type (`FR-11`). | Enforce mandatory rejection reason (`BR-05`) and Individual Seller 3-car quota check (`BR-03`). | Enforce soft-deactivation (`Active`/`Inactive`, no hard-delete) (`BR-10`); immediately propagate fee updates to `SCR-02` (`BR-06`). |
+
+---
+
+## 4. v1.1 Journey Delta — Car Buyer (Decision, Retention & Trust)
+
+- **Actor:** Registered Buyer (same persona, now in repeat-visit mode).
+- **Scenario:** Compare shortlisted cars, return after a price drop, and flag a stale/fraud listing — goals G1, G3, G2 (`BR-13`, `BR-16`, `BR-14`).
+
+| Stage | 5. Shortlist & Compare | 6. Price-Drop Re-Engagement | 7. Trust Reporting |
+| :--- | :--- | :--- | :--- |
+| **User Actions** | Selects 2–3 `Available`/`Reserved` cars from Wishlist/search and opens the comparison view with one shared province. | Sees a badge on a wishlisted car whose price was approved lower; opens the alert and returns to the listing. | Submits a report with a mandatory category and optional note when a listing looks already sold or misrepresented. |
+| **Touchpoints** | Comparison view (`BR-13`, `FR-13`) — screen ID to be assigned by Design Skill | In-app notification + Wishlist badge (`BR-16`, `FR-16`) | Report form on public listing (`BR-14`, `FR-14`) |
+| **Thoughts & Feelings** | _"Finally I can line up ODO, year and real on-road cost in one place instead of three tabs."_ | _"The car I liked just dropped in price — I can act today."_ | _"I can flag a bait listing without calling anyone."_ |
+| **Pain Points / Risks** | A compared car sells mid-review; >3 selections; inconsistent province assumptions. | Alert fatigue from duplicate changes; alert on a `Sold` listing. | Duplicate reports; free-text-only reports that cannot be triaged. |
+| **System Opportunities** | `BR-13`: 2–3 public listings, shared-province `BR-06` estimate, `Sold` badge + disabled booking; `NFR-07 < 500ms`. | `BR-16`: post-approval generation, dedupe, deep link; `NFR-08 ≤60s`; `BR-11` Sold label retained. | `BR-14`: mandatory category, one open report per buyer+listing; `BR-15` Admin SLA ≤24h. |
+
+---
+
+## 5. v1.1 Journey Delta — Seller / Dealership
+
+- **Actor:** Individual Seller and Verified Dealer, managing an already-live listing.
+
+| Stage | 5. Report Outcome & Price Change | 6. Performance Review *(stretch)* |
+| :--- | :--- | :--- |
+| **User Actions** | Reads the Admin outcome reason on a reported listing; edits Asking Price, which re-enters `Pending Approval`; after approval the car returns to `Available`. | Reviews per-listing view and booking-conversion counts. |
+| **Touchpoints** | Listing row/banner (`BR-15`), edit form (`BR-04`), alert trigger (`BR-16`) | Metrics view (`BR-17`, `FR-17`) |
+| **Thoughts & Feelings** | _"I know exactly why it was flagged, and my price correction is back online quickly."_ | _"I can focus on the cars that actually generate visits."_ |
+| **Pain Points / Risks** | Confusion if a price edit stayed live without review; no visibility into report outcome. | Viewer PII leakage; metrics delivered before Must-Haves pass. |
+| **System Opportunities** | `BR-04` critical-field re-moderation (Price included); `BR-15` reason surfaced; `BR-16` alert only after approval. | `BR-17` aggregated counts only; `BL-18` stretch gate. |
+
+---
+
+## 6. v1.1 Journey Delta — Platform Admin (Report Triage)
+
+- **Actor:** Platform Administrator / Moderator.
+
+| Stage | 5. Report Queue Triage | 6. Resolution & Audit |
+| :--- | :--- | :--- |
+| **User Actions** | Opens the report queue alongside the moderation queue; reviews reason category, note, and target listing within the 24h SLA. | Chooses `Dismiss`, `Requeue for moderation`, or `Reject listing` (mandatory reason); the outcome is recorded. |
+| **Touchpoints** | Report queue (`BR-14`, `BR-15`) | Resolution action + audit trail (`BR-05`, `BR-10`) |
+| **Thoughts & Feelings** | _"Reports are structured, so I can decide fast instead of chasing context."_ | _"Every decision is traceable, and the Seller sees the reason."_ |
+| **Pain Points / Risks** | Duplicate reports flooding the queue; reports on non-public listings. | Blank reasons; hard-deleting a listing to 'solve' a report. |
+| **System Opportunities** | `BR-14` duplicate guard & public-only scope; `BR-15` SLA clock and audit entry; `BR-10` no hard-delete. | `BR-05` mandatory reason path reused; `NFR-03` admin-only `403`. |
