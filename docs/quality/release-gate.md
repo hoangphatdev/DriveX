@@ -116,3 +116,71 @@
 - **Release:** `DriveX v1.0.0`; workspace packages at `1.0.0`; tag `v1.0.0` created on this release-close commit.
 - **Evidence:** all mandatory gates in §3 PASS; hosted CI run #9 green on all 4 jobs (`docs/devops/ci-pipeline.md` §7).
 - **Residuals (non-blocking, tracked for v1.1 hardening):** auth `429` e2e assertion, browser-driven seller/admin mutation journeys on generated data, Docker image-size tuning, full WCAG audit.
+
+---
+---
+
+# Part II — Release Gate: DriveX v2.0.0 (QA Baseline Audit, 2026-12-15)
+
+## 1. Document Control
+
+- **Release Candidate:** `DriveX v2.0.0` (tag `v2.0.0` @ `0cebb65`; QA additions in this commit)
+- **QA Mode:** `BASELINE_AUDIT` (Phase 1–2) → execution + gate (Phase 3–4)
+- **Gate Date:** `2026-12-15`
+- **Prepared By:** Senior QA Engineer & Test Lead
+- **Status:** `PASS — recommended, pending user sign-off`
+- **Environment:** Node `20.20.2`, pnpm `9.15.9`, embedded PostgreSQL 16 (`pnpm db:local`; Docker daemon unavailable locally — deviation recorded, CI canonical path unchanged). Fresh DB (`migrate reset`) per job.
+
+## 2. Mandatory Quality Gates
+
+| Gate | Command | Result | Evidence |
+| :--- | :--- | :--- | :--- |
+| Type safety | `pnpm typecheck` | PASS | shared + api + web, 0 errors |
+| Lint | `pnpm lint` | PASS | 0 errors |
+| Build | `pnpm build` | PASS | 1659 modules; max chunk 312.26 kB |
+| Unit/component | `pnpm test` | PASS | API 9 suites / 30 tests; web 3 files / 5 tests |
+| API integration/E2E | `pnpm --filter @drivex/api test:e2e` (fresh DB) | PASS | **14 suites / 61 tests** incl. QA-added `qa-v2-gaps` (3) + `qa-ws` (2) |
+| Browser E2E | `pnpm test:e2e` (fresh DB) | PASS | **32/32** incl. escrow deposit→status, two-context chat, admin console |
+| RBAC/ownership | m1–m4 + w1/w2/w3 + QA suites | PASS | guest 401, wrong-role/owner 403 across v2.0 endpoints |
+| Escrow concurrency | QA parallel holds (DEF-011) | PASS | 4 parallel holds → exactly 1 `HELD`; replay/release guards `409` |
+| Webhook exactly-once | `w1` signed duplicate event | PASS | second delivery duplicate no-op |
+| Chat reliability | Playwright two-context | PASS | buyer→dealer→buyer live over WS |
+| Performance | v1.0 10k `EXPLAIN` record (search unchanged) + v2.0 samples | PASS (recorded) | comparison 21–38 ms samples; alert 34–45 ms (single-sample, stated limit) |
+| Responsive/a11y | hardening sweep incl. `/chat`, `/admin/kyc-escrow` | PASS (automated) | names/alt/no-overflow @375px; manual WCAG AA deferred (residual) |
+| Scope audit | endpoint/table inventory diff | PASS | 83 endpoints contracted; no native/New Car/EMI/full-payment surface |
+
+> Local DB state note: legacy suites are seed-state-sensitive; evidence above is from fresh-DB runs (as in CI). Re-running against a mutated local DB can fail unrelated legacy suites — recorded in `hardening-v2.md`.
+
+## 3. Business-Rule Gate (v2.0)
+
+| Rule | Result | Evidence |
+| :--- | :--- | :--- |
+| `BR-18` deposit hold | PASS | clamp unit tests; idempotent e2e; parallel-hold race (QA) |
+| `BR-19` escrow/ledger | PASS | release guard, refund reason, replay 409, webhook duplicate |
+| `BR-20` inspection | PASS | book-after-HELD, PASS result, double-result 409 (QA) |
+| `BR-21` chat | PASS | participant 403 (API+WS), Playwright exchange, closed-thread unit |
+| `BR-22` KYC gate | PASS | pending dealer 403; QA submit→reject(reason)→resubmit→approve |
+| `BR-17` funnel ext. | PASS (limitation) | owner-only metrics; guest view increments; raw counting = `DEF-015` Low |
+
+## 4. Defect & Waiver Summary
+
+| Severity | Open | Verified/Fixed | Accepted limitation |
+| :--- | ---: | ---: | ---: |
+| Blocker / Critical / High | 0 | `DEF-011`, `DEF-012` verified | — |
+| Medium | 0 | `DEF-013`, `DEF-014` verified | — |
+| Low | 0 blocking | — | `DEF-015` raw view counting |
+
+No waiver required for PASS (Low limitation documented).
+
+## 5. Verdict
+
+**QA Verdict: `PASS` (recommended)** — all mandatory gates pass on the recorded commit/environment; no open Blocker/Critical/High; residuals are Low/manual-audit only.
+**Residual risks:** (1) manual WCAG 2.2 AA audit outstanding; (2) Docker canonical path verified in hosted CI, not locally (daemon unavailable); (3) performance samples for comparison/alert are single-request timings, with the 10k search record carried from v1.0 unchanged-search evidence; (4) chat rate-limit path covered by code/unit-adjacent checks, not load-tested.
+**Required follow-ups:** hosted CI green on this commit; decide `DEF-015` dedupe in v2.1 backlog.
+
+## 6. Sign-off
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| QA / Test Lead | Senior QA Engineer & Test Lead | Recommend PASS | 2026-12-15 |
+| Product Owner / Release Approver | `[pending user]` | `[Accept / Reject]` | `[ ]` |

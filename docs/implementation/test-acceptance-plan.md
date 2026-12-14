@@ -193,3 +193,19 @@ Playwright **15/15 PASS** (cold start); performance PASS (local, p95 `10 ms`).
 
 **Executed by:** Senior Full-Stack Engineer / Tech Lead (Dev Skill) — `2026-12-15`.
 **Release evidence:** `docs/implementation/modules/{v2-foundation,escrow,chat,hardening-v2}.md`.
+
+---
+---
+
+# Part IV — QA Baseline Audit v2.0 (Executed 2026-12-15)
+
+Independent re-execution on `v2.0.0 @ 0cebb65` (+ QA tests in the sign-off commit; no production-code changes by QA):
+
+| Gate | Result |
+| :--- | :--- |
+| `pnpm typecheck` / `lint` / `build` | PASS |
+| `pnpm test` | PASS — API 30 tests, web 5 tests |
+| `pnpm --filter @drivex/api test:e2e` (fresh DB) | PASS — 61 tests / 14 suites (incl. QA-added race/KYC/inspection/WS cases) |
+| `pnpm test:e2e` (fresh DB) | PASS — 32 tests |
+
+Verdict and defects: `docs/quality/release-gate.md` Part II, `docs/quality/acceptance-report.md` Part II, `docs/quality/defect-log.md` §6 (`DEF-011`–`DEF-014` verified; `DEF-015` Low accepted limitation).

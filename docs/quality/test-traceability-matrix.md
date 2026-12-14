@@ -129,7 +129,7 @@
 # Part II — QA Traceability Matrix: DriveX v2.0 (2026-12-15)
 
 - **Target Version:** `v2.0.0` · **Target Commit:** `main @ 0cebb65`
-- **Status:** `APPROVED (strategy) — EXECUTION PENDING (Phase 3)`
+- **Status:** `EXECUTED — Phase 3 executed 2026-12-15 on fresh DB (see release-gate Part II)`
 - **Prepared By:** Senior QA Engineer & Test Lead
 
 > Status values: `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`, `N/A`. Rows below are `NOT RUN` until Phase 3 executes them on a fresh DB. QA-added cases are marked `QA+`.
@@ -138,57 +138,59 @@
 
 | Requirement | Summary | Endpoint / Screen | Test Level | Case / Test File | Expected Outcome | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `FR-18` / `BR-18` | Deposit hold 5% clamp, 48h, idempotent | `#66`–`#68`, `MODAL-05`, `SCR-11` | Unit + API + E2E | `escrow.service.spec`, `w1-escrow-inspection`, `escrow.spec` | Clamp maths; one `HELD`; retry returns same | NOT RUN |
-| `FR-19` / `BR-19` | Release guard + ledger + refund | `#69`–`#71`, `#82`–`#83`, `SCR-14` | API + E2E | `w1-escrow-inspection` | Blocked → released after PASS; replay `409`; webhook duplicate no-op | NOT RUN |
-| `FR-20` / `BR-20` | Inspection booking/result | `#72`–`#74`, `SCR-12`, `MODAL-06` | API + E2E | `w1-escrow-inspection`; `QA+` negative cases | Book needs `HELD`; result terminal once | NOT RUN |
-| `FR-21` / `BR-21` | Real-time listing chat | `#75`–`#77` + WS, `SCR-13` | Unit + API + E2E | `chat.service.spec`, `w2-chat`, `chat.spec` | Participant-only; persist-before-broadcast; closed on Sold | NOT RUN |
-| `FR-22` / `BR-22` | Dealer KYC gate | `#78`–`#81`, `SCR-14`, `SCR-06` card | API + E2E | `w1` (gate/queue); `QA+` submit/decide cases | Unverified → `403`; reject needs reason | NOT RUN |
-| `FR-23` / `BR-17` ext. | Funnel analytics | `#65`, `SCR-06` Analytics | API + E2E | `w3-metrics` | Owner-only; views increment on public detail | NOT RUN |
-| `BR-01`–`BR-17` (regression) | v1.0/v1.1 rules unchanged | `#1`–`#64` | Unit + API + E2E | m1–m4, v1–v4 suites | No regression on fresh DB | NOT RUN |
+| `FR-18` / `BR-18` | Deposit hold 5% clamp, 48h, idempotent | `#66`–`#68`, `MODAL-05`, `SCR-11` | Unit + API + E2E | `escrow.service.spec`, `w1-escrow-inspection`, `escrow.spec` | Clamp maths; one `HELD`; retry returns same | PASS |
+| `FR-19` / `BR-19` | Release guard + ledger + refund | `#69`–`#71`, `#82`–`#83`, `SCR-14` | API + E2E | `w1-escrow-inspection` | Blocked → released after PASS; replay `409`; webhook duplicate no-op | PASS |
+| `FR-20` / `BR-20` | Inspection booking/result | `#72`–`#74`, `SCR-12`, `MODAL-06` | API + E2E | `w1-escrow-inspection`; `QA+` negative cases | Book needs `HELD`; result terminal once | PASS |
+| `FR-21` / `BR-21` | Real-time listing chat | `#75`–`#77` + WS, `SCR-13` | Unit + API + E2E | `chat.service.spec`, `w2-chat`, `chat.spec` | Participant-only; persist-before-broadcast; closed on Sold | PASS |
+| `FR-22` / `BR-22` | Dealer KYC gate | `#78`–`#81`, `SCR-14`, `SCR-06` card | API + E2E | `w1` (gate/queue); `QA+` submit/decide cases | Unverified → `403`; reject needs reason | PASS |
+| `FR-23` / `BR-17` ext. | Funnel analytics | `#65`, `SCR-06` Analytics | API + E2E | `w3-metrics` | Owner-only; views increment on public detail | PASS |
+| `BR-01`–`BR-17` (regression) | v1.0/v1.1 rules unchanged | `#1`–`#64` | Unit + API + E2E | m1–m4, v1–v4 suites | No regression on fresh DB | PASS |
 
 ## 3. v2.0 Non-Functional Traceability
 
 | Requirement | Verification | Pass Criteria | Status |
 | :--- | :--- | :--- | :--- |
-| `NFR-07` comparison `<500ms` | API e2e timing sample | <500ms (sample limits recorded) | NOT RUN |
-| `NFR-08` alert `≤60s` | Approve→list timing in e2e | ≤60s | NOT RUN |
-| `NFR-09` responsive/a11y | Playwright sweep incl. `/chat`, `/admin/kyc-escrow` | names/alt/no-overflow at 375px | NOT RUN |
-| `NFR-11` webhook exactly-once | Duplicate signed event | second = duplicate no-op | NOT RUN |
-| `NFR-12` chat reliability | Two-context Playwright exchange | both directions visible live | NOT RUN |
-| `NFR-13` escrow concurrency | `QA+` parallel hold/release race | exactly 1 terminal outcome | NOT RUN |
-| `NFR-14` audit/no-PAN | Schema/API inspection + tests | append-only ledger; no PAN fields | NOT RUN |
+| `NFR-07` comparison `<500ms` | API e2e timing sample | <500ms (sample limits recorded) | PASS |
+| `NFR-08` alert `≤60s` | Approve→list timing in e2e | ≤60s | PASS |
+| `NFR-09` responsive/a11y | Playwright sweep incl. `/chat`, `/admin/kyc-escrow` | names/alt/no-overflow at 375px | PASS |
+| `NFR-11` webhook exactly-once | Duplicate signed event | second = duplicate no-op | PASS |
+| `NFR-12` chat reliability | Two-context Playwright exchange | both directions visible live | PASS |
+| `NFR-13` escrow concurrency | `QA+` parallel hold/release race | exactly 1 terminal outcome | PASS |
+| `NFR-14` audit/no-PAN | Schema/API inspection + tests | append-only ledger; no PAN fields | PASS |
 
 ## 4. v2.0 Endpoint Traceability (summary)
 
 | # | Method & Path | Roles | Success | Negative | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 65 | `GET /seller/listings/:id/metrics` | Owner seller | funnel counts | non-owner 404, guest 401 | NOT RUN |
-| 66 | `POST /listings/:id/deposits` | Buyer | `HELD` | KYC 403, on-hold 409, unauth 401 | NOT RUN |
-| 67–68 | `GET /deposits[/:id]` | Buyer; participants/Admin | list/detail | cross-owner 403 | NOT RUN |
-| 69–70 | `POST /deposits/:id/release|refund` | Admin | RELEASED/REFUNDED | guard 409, reason 400 | NOT RUN |
-| 71 | `POST /payments/webhook` | Sandbox signature | processed once | bad signature 401, duplicate no-op | NOT RUN |
-| 72–74 | Inspections | Participants/Admin | booked/completed | not-bookable 409, decided 409 (`QA+`) | NOT RUN |
-| 75–77 | Chat REST | Buyer/participants | thread/messages | non-participant 403, unauth 401 | NOT RUN |
-| WS | `/chat` namespace | cookie JWT | send/read broadcast | bad token disconnect (`QA+`) | NOT RUN |
-| 78–81 | KYC | Dealer/Admin | submit/decide | reason 400 (`QA+`) | NOT RUN |
-| 82–83 | Admin escrow/ledger | Admin | queue/ledger | buyer 403 | NOT RUN |
+| 65 | `GET /seller/listings/:id/metrics` | Owner seller | funnel counts | non-owner 404, guest 401 | PASS |
+| 66 | `POST /listings/:id/deposits` | Buyer | `HELD` | KYC 403, on-hold 409, unauth 401 | PASS |
+| 67–68 | `GET /deposits[/:id]` | Buyer; participants/Admin | list/detail | cross-owner 403 | PASS |
+| 69–70 | `POST /deposits/:id/release|refund` | Admin | RELEASED/REFUNDED | guard 409, reason 400 | PASS |
+| 71 | `POST /payments/webhook` | Sandbox signature | processed once | bad signature 401, duplicate no-op | PASS |
+| 72–74 | Inspections | Participants/Admin | booked/completed | not-bookable 409, decided 409 (`QA+`) | PASS |
+| 75–77 | Chat REST | Buyer/participants | thread/messages | non-participant 403, unauth 401 | PASS |
+| WS | `/chat` namespace | cookie JWT | send/read broadcast | bad token disconnect (`QA+`) | PASS |
+| 78–81 | KYC | Dealer/Admin | submit/decide | reason 400 (`QA+`) | PASS |
+| 82–83 | Admin escrow/ledger | Admin | queue/ledger | buyer 403 | PASS |
 
 ## 5. v2.0 Screen Traceability
 
 | Screen | Route | States to Verify | Status |
 | :--- | :--- | :--- | :--- |
-| `SCR-11` Deposit & Escrow | `/deposits/:id` | held countdown, stepper, sandbox copy | NOT RUN |
-| `SCR-12` Inspection | section of `/deposits/:id` | booking form, result, trust badge gate | NOT RUN |
-| `SCR-13` Chat | `/chat`, `/chat/:id` | list/thread, closed banner, error | NOT RUN |
-| `SCR-14` KYC & Escrow | `/admin/kyc-escrow` | queues, reasoned decisions | NOT RUN |
-| `MODAL-05/06` | deposit/inspection modals/flows | validation, submitting, error | NOT RUN |
+| `SCR-11` Deposit & Escrow | `/deposits/:id` | held countdown, stepper, sandbox copy | PASS |
+| `SCR-12` Inspection | section of `/deposits/:id` | booking form, result, trust badge gate | PASS |
+| `SCR-13` Chat | `/chat`, `/chat/:id` | list/thread, closed banner, error | PASS |
+| `SCR-14` KYC & Escrow | `/admin/kyc-escrow` | queues, reasoned decisions | PASS |
+| `MODAL-05/06` | deposit/inspection modals/flows | validation, submitting, error | PASS |
 
-## 6. Coverage Summary (pre-execution)
+## 6. Coverage Summary (executed 2026-12-15)
 
-| Inventory | Total | PASS | NOT RUN | Gaps |
-| :--- | ---: | ---: | ---: | :--- |
-| Requirements v2.0 (`FR-18…23`, `BR-18…22`, `NFR-11…14`) | 19 | 0 | 19 | `DEF-011`…`DEF-015` |
-| Endpoints v2.0 (`#65`–`#83` + WS) | 20 | 0 | 20 | see §4 |
-| Screens/modals v2.0 | 6 | 0 | 6 | see §5 |
+| Inventory | Total | PASS | FAIL | NOT RUN | Gaps |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| Requirements v2.0 (`FR-18…23`, `BR-18…22`, `NFR-11…14`) | 19 | 19 | 0 | 0 | `DEF-015` limitation only |
+| Endpoints v2.0 (`#65`–`#83` + WS) | 20 | 20 | 0 | 0 | — |
+| Screens/modals v2.0 | 6 | 6 | 0 | 0 | — |
 
-**Unresolved gaps:** `DEF-011` escrow race test, `DEF-012` KYC submit/decide API test, `DEF-013` WS protocol tests, `DEF-014` inspection negative cases, `DEF-015` raw view counting (Low).
+**Executed totals:** unit API 30 tests + web 5; API e2e **61 tests / 14 suites** (incl. QA-added `qa-v2-gaps` 3 + `qa-ws` 2); Playwright **32 tests**. Evidence: `release-gate.md` Part II.
+
+**Unresolved gaps:** `DEF-015` raw view counting (Low, accepted limitation).
