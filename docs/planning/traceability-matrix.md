@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM): DriveX
 
-> **Status:** `LOCKED — BA Signed-Off v1.1 (2026-12-14)` | **Purpose:** Guarantees 100% end-to-end alignment across **PO (`docs/product/`)**, **UI/UX Design & Prototype (`docs/design/`, `apps/prototype/`)**, and **BA / BRD (`docs/planning/`)** as the Single Source of Truth for **System Architecture**. v1.0 rows remain accepted; v1.1 rows are product-locked under `DEC-06`.
+> **Status:** `LOCKED — BA Signed-Off v2.0 (2026-12-14)` | **Purpose:** Guarantees 100% end-to-end alignment across **PO (`docs/product/`)**, **UI/UX Design & Prototype (`docs/design/`, `apps/prototype/`)**, and **BA / BRD (`docs/planning/`)** as the Single Source of Truth for **System Architecture**. v1.0/v1.1 rows remain accepted; v2.0 rows are product-locked under `DEC-14`.
 
 ---
 
@@ -22,11 +22,16 @@
 | **RTM-12** | Goal 1 & 2: Standardized Catalog & Fees | `FT-14`: Vehicle Master Data & VN Fee Mgmt | `BL-02` | `BR-06`, `BR-10` | `FR-12` / `US-14` | `SCR-09` (`AdminMasterDataScreen.jsx`), `COMP-10` | `In-Scope (v1.0)` |
 | **RTM-13** | v1.1 G1: Decision Efficiency | `FT-08`: Side-by-Side Vehicle Comparison | `BL-12` | `BR-01`, `BR-06`, `BR-13` | `FR-13` / `US-15` | Design Skill delta pending (`SCR-TBD`) | `In-Scope (v1.1 — Must)` |
 | **RTM-14** | v1.1 G3: Retention | `FT-09`: In-App Price-Drop Alerts | `BL-14` | `BR-04`, `BR-11`, `BR-16` | `FR-16` / `US-18` | Design Skill delta pending (`SCR-05` badge + notification) | `In-Scope (v1.1 — Must)` |
-| **RTM-15** | Deferred (`DEC-07`) | `FT-12`: In-App Real-Time Messaging | `BL-15` | `BR-09` | `FT-12` / `US-TBD` | Deferred | `Out-of-Scope (v1.1) → v2.0` |
+| **RTM-15** | v2.0 G4: Engagement | `FT-12`: In-App Real-Time Messaging | `BL-23` (supersedes `BL-15`) | `BR-21` | `FR-21` / `US-23` | Design Skill delta pending | `In-Scope (v2.0 — Must)` |
 | **RTM-16** | v1.1 G2: Trust & Freshness | `FT-15`: Listing Fraud / Stale Reporting & Admin Triage | `BL-13` | `BR-05`, `BR-10`, `BR-14`, `BR-15` | `FR-14`, `FR-15` / `US-16`, `US-17` | Design Skill delta pending (`SCR-08` report tab) | `In-Scope (v1.1 — Must)` |
-| **RTM-17** | Excluded (`DEC-03`, `DEC-04`) | Online Escrow, Native Apps, New Cars, 3rd-Party Inspection | `BL-16`, `BL-17` | — | Excluded (`v2.0`) | Excluded | `Out-of-Scope (v1.0/v1.1)` |
+| **RTM-17** | Deferred (`DEC-15`) | Native Apps, New Cars, EMI | `BL-25` | — | Excluded (`v2.1`) | Excluded | `Out-of-Scope (v2.0) → v2.1` |
 | **RTM-18** | v1.1 G4: Quality Hardening | `BL-19` (no `FT-ID` by design) | `BL-19` | `BR-01`–`BR-12` (regression guard) | QA hardening items: auth `429`, browser-driven seller/admin journeys, Docker size, full WCAG | `SCR-01`–`SCR-09` + v1.1 delta (`NFR-09`, `NFR-10`) | `In-Scope (v1.1 — Must)` |
-| **RTM-19** | v1.1 Stretch: Dealer Insight | `FT-16`: Listing View & Lead Conversion Analytics | `BL-18` | `BR-17` | `FR-17` / `US-19` | Design Skill delta pending | `Could-Have (v1.1 — stretch)` |
+| **RTM-19** | v1.1 Stretch: Dealer Insight | `FT-16`: Listing View & Lead Conversion Analytics | `BL-18` | `BR-17` | `FR-17` / `US-19` | Design Skill delta pending | `Promoted → v2.0 (RTM-24)` |
+| **RTM-20** | v2.0 G1: Transaction Safety | `FT-17`: Refundable Reservation Deposit & Escrow | `BL-20` (supersedes `BL-16`) | `BR-18`, `BR-19`, `BR-22` | `FR-18`, `FR-19` / `US-20`, `US-21` | Design Skill delta pending | `In-Scope (v2.0 — Must)` |
+| **RTM-21** | v2.0 G3: Vehicle Trust | `FT-18`: Third-Party Inspection Booking & Result | `BL-21` | `BR-20` | `FR-20` / `US-22` | Design Skill delta pending | `In-Scope (v2.0 — Must)` |
+| **RTM-22** | v2.0 G2: Financial Integrity | `FT-19`: Dealer KYC & Escrow/Dispute Console | `BL-22` | `BR-19`, `BR-22` | `FR-19`, `FR-22` / `US-21`, `US-24` | Design Skill delta pending | `In-Scope (v2.0 — Must)` |
+| **RTM-23** | v2.0 G4: Engagement | `FT-12`: Real-Time Listing Messaging | `BL-23` | `BR-21` | `FR-21` / `US-23` | Design Skill delta pending | `In-Scope (v2.0 — Must)` |
+| **RTM-24** | v2.0 G4: Dealer Insight | `FT-16`: View → Booking → Deposit Funnel | `BL-24` (extends `BL-18`) | `BR-17` | `FR-23` / `US-19` (extended) | Design Skill delta pending | `In-Scope (v2.0 — Should)` |
 
 ---
 
@@ -49,7 +54,7 @@
 
 ---
 
-## 3. Non-Functional Requirements Traceability (`NFR-01`–`NFR-10`)
+## 3. Non-Functional Requirements Traceability (`NFR-01`–`NFR-14`)
 
 | NFR ID | Attribute | Applicable Screens / Modules | Verification Method |
 | :--- | :--- | :--- | :--- |
@@ -63,6 +68,10 @@
 | **`NFR-08`** | Alert Latency (`≤60s`) | `FR-16`, `BR-16` | Timestamp diff: Admin approval → alert creation |
 | **`NFR-09`** | Responsive/WCAG Full Sweep | `SCR-01`–`SCR-09` + v1.1 delta | Playwright `375×812` + `1440×900` sweep; labels/overflow/WCAG findings |
 | **`NFR-10`** | Build & Deploy Footprint | Docker images, `docker-compose.prod.yml` | Image-size budget record + Docker deploy drill |
+| **`NFR-11`** | Payment Webhook Integrity | `FR-18`, `FR-19`, escrow routes | Duplicate webhook replay → no second ledger entry; reconciliation 100% |
+| **`NFR-12`** | Chat Performance & Reliability | `FR-21`, WebSocket gateway | p95 <1s VN; reconnect loss test = 0 |
+| **`NFR-13`** | Escrow Concurrency | `FR-19`, `BR-19` | Parallel release+refund → exactly 1 terminal outcome |
+| **`NFR-14`** | Audit & Data Protection | Ledger, KYC, chat moderation | Append-only checks; no PAN/CVV stored; sandbox-only guard |
 
 ---
 
@@ -78,3 +87,18 @@
 | :--- | :--- | :--- | :--- |
 | Business Analyst | Senior BA Skill | Self-check passed; recommend lock | 2026-12-14 |
 | Product Owner / Approver | Repository owner (user) | **Approved — `docs/planning/` locked as Architect input** | 2026-12-14 |
+
+---
+
+## 5. v2.0 Self-Check & BA Sign-off (2026-12-14)
+
+* [x] **100% Traceability:** G1→`FT-17`/`BR-18`+`BR-19`/`FR-18`+`FR-19`/`US-20`+`US-21`, G2→`FT-19`/`BR-19`+`BR-22`/`FR-19`+`FR-22`/`US-21`+`US-24`, G3→`FT-18`/`BR-20`/`FR-20`/`US-22`, G4→`FT-12`+`FT-16`/`BR-21`+`BR-17`/`FR-21`+`FR-23`/`US-23`+`US-19`.
+* [x] **Prototype coverage:** every existing `SCR-01`–`SCR-09` / `MODAL-01`–`MODAL-03` remains accounted for in `brd.md`; v2.0 screens are explicitly a Design Skill follow-up (deposit, inspection, chat, KYC/escrow consoles).
+* [x] **Zero Scope Creep:** no v2.1 item (`FT-20`, `FT-21`, native apps), payment-of-full-price, real card storage, CSV import, reminders or `Rescheduled` appears in v2.0 functional requirements.
+* [x] **Rule Continuity:** `BR-01`–`BR-17` unchanged; `BR-18`–`BR-22` additive; listing/appointment/report/alert machines unchanged, four new additive machines only.
+* [ ] **Design delta:** screens for `BR-18`–`BR-22` not yet created — next skill, non-blocking for BA lock.
+
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| Business Analyst | Senior BA Skill | v2.0 self-check passed; recommend lock | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — v2.0 `docs/planning/` locked as Architect input** | 2026-12-14 |
