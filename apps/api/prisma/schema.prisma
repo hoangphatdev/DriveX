@@ -68,6 +68,29 @@ enum CancelledBy {
   SYSTEM
 }
 
+// v1.1 additive enums — docs/architecture/database-schema.md §12.
+enum ReportReasonCategory {
+  STALE_SOLD
+  WRONG_SPECS
+  SUSPECTED_FRAUD
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+}
+
+enum ReportResolutionAction {
+  DISMISS
+  REQUEUE
+  REJECT
+}
+
+enum PriceAlertStatus {
+  UNREAD
+  READ
+}
+
 model Province {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   code      String   @unique @db.VarChar(10)
@@ -159,6 +182,9 @@ model User {
   buyerAppointments    TestDriveAppointment[] @relation("AppointmentBuyer")
   sellerAppointments   TestDriveAppointment[] @relation("AppointmentSeller")
   updatedFeeSchedules  RegionalFeeSchedule[]
+  submittedReports     ListingReport[]        @relation("ReportReporter")
+  resolvedReports      ListingReport[]        @relation("ReportResolver")
+  priceDropAlerts      PriceDropAlert[]
 
   @@index([role, isActive])
   @@map("users")
@@ -251,9 +277,11 @@ model CarListing {
   province Province @relation(fields: [provinceId], references: [id], onDelete: Restrict)
   approver User?    @relation("ListingApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
 
-  images       CarImage[]
-  wishlists    Wishlist[]
-  appointments TestDriveAppointment[]
+  images          CarImage[]
+  wishlists       Wishlist[]
+  appointments    TestDriveAppointment[]
+  reports         ListingReport[]
+  priceDropAlerts PriceDropAlert[]
 
   @@index([sellerId, status, updatedAt(sort: Desc)])
   @@index([status, submittedAt])
@@ -339,4 +367,48 @@ model TestDriveAppointment {
   @@index([buyerId, scheduledDate(sort: Desc)])
   @@index([listingId, status])
   @@map("test_drive_appointments")
+}
+
+/// `BR-14`/`BR-15`: buyer report with mandatory category and auditable resolution.
+/// Partial unique guard (one OPEN per buyer+listing) lives in the raw SQL migration.
+model ListingReport {
+  id               String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId       String                  @map("reporter_id") @db.Uuid
+  listingId        String                  @map("listing_id") @db.Uuid
+  reasonCategory   ReportReasonCategory    @map("reason_category")
+  note             String?
+  status           ReportStatus            @default(OPEN)
+  resolutionAction ReportResolutionAction? @map("resolution_action")
+  resolutionReason String?                 @map("resolution_reason")
+  resolvedBy       String?                 @map("resolved_by") @db.Uuid
+  resolvedAt       DateTime?               @map("resolved_at") @db.Timestamptz
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz
+
+  reporter User        @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  resolver User?       @relation("ReportResolver", fields: [resolvedBy], references: [id], onDelete: Restrict)
+  listing  CarListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([listingId, status])
+  @@map("listing_reports")
+}
+
+/// `BR-16`: in-app price-drop alert. Partial unique dedupe lives in raw SQL migration.
+model PriceDropAlert {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  buyerId        String          @map("buyer_id") @db.Uuid
+  listingId      String          @map("listing_id") @db.Uuid
+  oldPrice       BigInt          @map("old_price")
+  newPrice       BigInt          @map("new_price")
+  approvalEventId String         @map("approval_event_id") @db.Uuid
+  status         PriceAlertStatus @default(UNREAD)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  readAt         DateTime?       @map("read_at") @db.Timestamptz
+
+  buyer   User       @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  listing CarListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+
+  @@index([buyerId, status, createdAt(sort: Desc)])
+  @@index([listingId, status])
+  @@map("price_drop_alerts")
 }

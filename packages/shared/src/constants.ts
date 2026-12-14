@@ -43,3 +43,29 @@ export const ON_ROAD_COST_DISCLAIMER =
 export const NON_CRITICAL_LISTING_FIELDS = ['description', 'exteriorColor'] as const;
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** `BR-13`: comparison accepts 2–3 public listings only. */
+export const COMPARISON_RULES = {
+  MIN_VEHICLES: 2,
+  MAX_VEHICLES: 3,
+} as const;
+
+/** `BR-14`/KPI G2: target report triage SLA. */
+export const REPORT_SLA_HOURS = 24;
+
+/** `BR-16`: one unread alert per approved price change; IDs are idempotency keys. */
+export const PRICE_DROP_ALERT_RULES = {
+  DEDUPE_SCOPE: 'UNREAD',
+  MAX_LATENCY_MS: 60_000,
+} as const;
+
+/** v1.1 error codes appended to `docs/architecture/api-spec.md` §10.2. */
+export const V1_1_ERROR_CODES = [
+  'INVALID_COMPARISON_SIZE',
+  'LISTING_NOT_PUBLIC',
+  'DUPLICATE_OPEN_REPORT',
+  'REPORT_ALREADY_RESOLVED',
+  'REASON_REQUIRED',
+  'ALERT_NOT_OWNED',
+] as const;
+export type V11ErrorCode = (typeof V1_1_ERROR_CODES)[number];

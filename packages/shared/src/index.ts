@@ -7,4 +7,7 @@ export * from './contracts/media';
 export * from './contracts/listings';
 export * from './contracts/bookings';
 export * from './contracts/admin';
+export * from './contracts/reports';
+export * from './contracts/notifications';
+export * from './contracts/comparison';
 export * from './validation/phone';
