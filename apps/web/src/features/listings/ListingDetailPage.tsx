@@ -484,6 +484,28 @@ export function ListingDetailPage(): ReactElement {
                         </button>
                       )}
 
+                    {user?.role === 'BUYER' && listing.seller.id !== user.id && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void (async () => {
+                            try {
+                              const thread = await apiPost<{ id: string }>('/chat/threads', {
+                                listingId: listing.id,
+                              });
+                              navigate(`/chat/${thread.id}`);
+                            } catch {
+                              setDepositError('Không thể mở hội thoại. Vui lòng thử lại.');
+                            }
+                          })();
+                        }}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink-secondary transition hover:bg-subtle"
+                      >
+                        <ShieldCheck className="size-4" aria-hidden="true" />
+                        Nhắn tin với người bán
+                      </button>
+                    )}
+
                     {user?.role === 'BUYER' && (
                       <button
                         type="button"
