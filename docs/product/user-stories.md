@@ -340,3 +340,101 @@
 * **Business Rules & Edge Cases:**
   * No viewer PII is exposed; metrics are aggregated per listing only.
   * This story is `Could-Have` and is delivered only after all v1.1 `Must-Have` items pass their gates.
+
+---
+
+## v2.0 User Stories (Locked 2026-12-14)
+
+## EP-06: Transactions
+
+### US-20: Place a Refundable Reservation Deposit (Linked to: `FT-17`, `BL-20`)
+* **User Story:**
+  **As a** Registered Buyer,
+  **I want to** place a small refundable deposit to reserve a vehicle,
+  **so that** the seller holds it for me while an inspection is arranged.
+* **Acceptance Criteria (AC):**
+  * **Given** a listing in `Available`/`Reserved` and a KYC-verified dealer,
+    **When** the buyer submits a sandbox deposit within the configured cap,
+    **Then** the deposit enters `HELD`, the listing shows a reserved state, and no card data is stored.
+  * **Given** the buyer already has an active deposit on the same listing,
+    **When** submitting another deposit,
+    **Then** the system returns the existing held deposit without charging again (idempotent).
+* **Business Rules & Edge Cases:**
+  * One active (`HELD`) deposit per buyer+listing (`BR-18`); deposit amount must be > 0 and ≤ the configured cap.
+  * Only `AVAILABLE`/`RESERVED` listings accept deposits (`BR-01`); unverified dealers are blocked (`BR-22`).
+
+---
+
+### US-21: Release or Refund Escrowed Deposit (Linked to: `FT-17`, `FT-19`, `BL-20`, `BL-22`)
+* **User Story:**
+  **As a** Platform Admin,
+  **I want to** release or refund a held deposit with a recorded reason,
+  **so that** every money movement is auditable and disputes can be resolved.
+* **Acceptance Criteria (AC):**
+  * **Given** a deposit in `HELD` and the related inspection `COMPLETED`,
+    **When** the admin releases it,
+    **Then** the deposit becomes `RELEASED` with actor, timestamp and ledger entry.
+  * **Given** a deposit in `HELD` without a completed inspection,
+    **When** the admin requests release,
+    **Then** the system blocks the action; a refund instead requires a non-blank reason and becomes `REFUNDED`.
+* **Business Rules & Edge Cases:**
+  * Double release/refund returns `409` (`BR-19`); disputes unresolved >7 days breach G2.
+  * Every transition writes an immutable ledger entry for reconciliation.
+
+---
+
+### US-22: Book a Third-Party Inspection (Linked to: `FT-18`, `BL-21`)
+* **User Story:**
+  **As a** Buyer or Seller after a deposit is held,
+  **I want to** book an independent vehicle inspection,
+  **so that** accident, flood and ODO claims can be verified before money moves.
+* **Acceptance Criteria (AC):**
+  * **Given** a deposit in `HELD`,
+    **When** a future inspection slot is booked,
+    **Then** the request enters `SCHEDULED` and is routed to an external inspector.
+  * **Given** the inspector uploads a structured result,
+    **When** it is submitted,
+    **Then** the inspection becomes `COMPLETED`, a trust badge appears on the listing, and escrow release becomes allowed.
+* **Business Rules & Edge Cases:**
+  * Inspection requires a held deposit (`BR-20`); ≥80% of deposit-paid listings complete within 48h (G3).
+  * A failed/critical result supports a refund path; inspectors hold no buyer/seller permissions.
+
+---
+
+## EP-07: Communication
+
+### US-23: Message a Buyer/Seller in Real Time (Linked to: `FT-12`, `BL-23`)
+* **User Story:**
+  **As a** Buyer or Seller/Dealer on a listing,
+  **I want to** chat in real time within that listing's thread,
+  **so that** viewing and deposit coordination does not depend on external phone/Zalo threads.
+* **Acceptance Criteria (AC):**
+  * **Given** a buyer and the owning seller/dealer open the same listing thread,
+    **When** either sends a message,
+    **Then** the other party receives it in real time and median first reply is < 5 minutes (G4).
+  * **Given** a third party attempts to join the thread,
+    **When** connecting,
+    **Then** access is denied; admins may read/moderate for abuse with an audit note.
+* **Business Rules & Edge Cases:**
+  * Threads are listing-scoped; message length and abuse limits apply (`BR-21`).
+  * No viewer PII is exposed through chat-derived dealer metrics.
+
+---
+
+## EP-05: Admin Moderation (v2.0)
+
+### US-24: Verify Dealer KYC Before Deposits (Linked to: `FT-19`, `BL-22`)
+* **User Story:**
+  **As a** Platform Admin,
+  **I want to** approve or reject a dealer's KYC documents with a reason,
+  **so that** only verified dealerships can receive escrow deposits.
+* **Acceptance Criteria (AC):**
+  * **Given** a dealer submits KYC documents,
+    **When** the admin approves them,
+    **Then** the dealer becomes verified and may receive deposits.
+  * **Given** a dealer is not yet verified,
+    **When** a buyer attempts a deposit,
+    **Then** the system blocks the deposit and shows a clear verification message.
+* **Business Rules & Edge Cases:**
+  * KYC rejection requires a non-blank reason (`BR-05` pattern) and is auditable (`BR-22`).
+  * Individual sellers follow the pre-existing listing rules; deposit receiving is dealer-gated in v2.0.

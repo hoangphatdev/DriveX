@@ -3,7 +3,7 @@
 ## 1. Prioritization Scoring Rules
 * **MoSCoW:** `Must-Have` (Critical for the target release), `Should-Have` (Important, next in line), `Could-Have` (Nice-to-have / stretch), `Won't-Have` (Excluded from the current release).
 * **Business Value & Effort:** Rated on a `High / Medium / Low` scale.
-* **Release status:** v1.0 (`BL-01`–`BL-11`) accepted under tag `v1.0.0`; v1.1 scope locked under `DEC-06`. Item IDs are stable across releases.
+* **Release status:** v1.0 accepted (`v1.0.0`); v1.1 accepted (`v1.1.0`, `BL-12`–`BL-15`/`BL-19` delivered); v2.0 scope locked under `DEC-14`. Item IDs are stable across releases; `BL-15`/`BL-16` are re-targeted below and `BL-17` is superseded by `BL-25`.
 
 ## 2. Prioritized Product Backlog
 
@@ -20,16 +20,23 @@
 | **BL-09** | `FT-10` / `US-11` | Test-drive booking (`Sold` lock & duplicate guard) | **Must-Have** | High | Medium | 9 | v1.0 (Accepted) |
 | **BL-10** | `FT-11` / `US-12` | Seller appointment dashboard & auto-cancel on `Sold` | **Must-Have** | High | Medium | 10 | v1.0 (Accepted) |
 | **BL-11** | `FT-07` / `US-10` | Saved vehicles (Wishlist) | **Must-Have** | Medium | Low | 11 | v1.0 (Accepted) |
-| **BL-12** | `FT-08` / `US-15` | Side-by-side comparison of 2–3 public vehicles | **Must-Have** | High | Medium | 12 | v1.1 |
-| **BL-13** | `FT-15` / `US-16, US-17` | Buyer stale/fraud reporting & Admin triage with audit trail | **Must-Have** | High | Medium | 13 | v1.1 |
-| **BL-14** | `FT-09` / `US-18` | In-app price-drop alerts for wishlisted vehicles | **Must-Have** | Medium | Low | 14 | v1.1 |
-| **BL-19** | `—` (release quality) | QA hardening: auth `429` assertion, browser-driven seller/admin journeys, Docker image-size tuning, full WCAG sweep | **Must-Have** | Medium | Medium | 15 | v1.1 |
-| **BL-18** | `FT-16` / `US-19` | Dealer listing-view & lead-conversion metrics (no viewer PII) | **Could-Have** | Medium | Medium | 16 | v1.1 (stretch) |
-| **BL-15** | `FT-12` | In-app real-time messaging (Buyer–Seller chat) | **Won't-Have (v1.1)** | Medium | High | — | v2.0 (`DEC-07`) |
-| **BL-16** | `—` | Online deposit & escrow payment gateway integration | **Won't-Have** | High | High | — | v2.0 / Out-of-Scope |
-| **BL-17** | `—` | Native iOS/Android apps, New Car inventory & 3rd-party inspection | **Won't-Have** | High | High | — | v2.0 / Out-of-Scope |
+| **BL-12** | `FT-08` / `US-15` | Side-by-side comparison of 2–3 public vehicles | **Must-Have** | High | Medium | 12 | v1.1 (Accepted) |
+| **BL-13** | `FT-15` / `US-16, US-17` | Buyer stale/fraud reporting & Admin triage with audit trail | **Must-Have** | High | Medium | 13 | v1.1 (Accepted) |
+| **BL-14** | `FT-09` / `US-18` | In-app price-drop alerts for wishlisted vehicles | **Must-Have** | Medium | Low | 14 | v1.1 (Accepted) |
+| **BL-19** | `—` (release quality) | QA hardening: auth `429` assertion, browser-driven seller/admin journeys, Docker image-size tuning, full WCAG sweep | **Must-Have** | Medium | Medium | 15 | v1.1 (Accepted) |
+| **BL-18** | `FT-16` / `US-19` | Dealer listing-view & lead-conversion metrics (no viewer PII) | **Should-Have** | Medium | Medium | 16 | v2.0 (promoted; supersedes v1.1 stretch) |
+| **BL-15** | `FT-12` / `US-23` | _(superseded — see `BL-23`)_ | — | — | — | — | v2.0 |
+| **BL-16** | `FT-17` / `US-20, US-21` | _(superseded — see `BL-20`)_ | — | — | — | — | v2.0 |
+| **BL-17** | `—` | _(superseded — see `BL-25`)_ | — | — | — | — | v2.1 |
+| **BL-20** | `FT-17` / `US-20, US-21` | Deposit hold/release/refund ledger & escrow state machine | **Must-Have** | High | High | 17 | v2.0 |
+| **BL-21** | `FT-18` / `US-22` | Third-party inspection booking & structured result | **Must-Have** | High | Medium | 18 | v2.0 |
+| **BL-22** | `FT-19` / `US-21, US-24` | Dealer KYC, escrow release/refund & dispute console | **Must-Have** | High | High | 20 | v2.0 |
+| **BL-23** | `FT-12` / `US-23` | Real-time WebSocket messaging (listing-scoped) | **Must-Have** | Medium | High | 21 | v2.0 |
+| **BL-24** | `FT-16` / `US-19` (extends) | Dealer view → booking → deposit funnel analytics | **Should-Have** | Medium | Medium | 22 | v2.0 |
+| **BL-25** | `—` | Native iOS/Android apps, New Car inventory (`FT-20`), EMI calculator (`FT-21`) | **Won't-Have (v2.0)** | High | High | — | v2.1 (`DEC-15`) |
 
-## 3. v1.1 Release Boundary
-* **Must ship:** `BL-12`, `BL-13`, `BL-14`, `BL-19` — each with complete acceptance criteria and QA evidence.
-* **Ship only if all Must-Haves pass:** `BL-18` (stretch).
-* **Must NOT ship in v1.1:** `BL-15`, `BL-16`, `BL-17` — explicitly deferred; downstream Agents are forbidden from reintroducing them without a new PO decision.
+## 3. Release Boundaries
+* **v1.1 (historical, accepted):** shipped `BL-12`, `BL-13`, `BL-14`, `BL-19`; `BL-18` was stretch and is now promoted to v2.0.
+* **v2.0 Must ship:** `BL-20`, `BL-21`, `BL-22`, `BL-23` — each with complete acceptance criteria and QA evidence. (`BL-15`/`BL-16`/`BL-17` are superseded tracking rows retained for traceability.)
+* **v2.0 Should ship if Must-Haves pass:** `BL-24` (extends `BL-18`).
+* **Must NOT ship in v2.0:** `BL-25` (`FT-20`, `FT-21`, native apps) — deferred to v2.1; downstream Agents are forbidden from reintroducing them without a new PO decision.
