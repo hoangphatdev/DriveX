@@ -128,4 +128,50 @@ flowchart LR
 ```
 
 > **Prototype scope note:** these flows are specification-only in this release. `apps/prototype/` remains the accepted v1.0 walkthrough and is intentionally unchanged.
+
+## 8. v2.0 Flow 1 — Deposit Hold → Inspection → Escrow Release (`FT-17`, `FT-18`, `BR-18`–`BR-20`)
+
+```mermaid
+flowchart LR
+    D1["Buyer on SCR-02 (verified dealer listing)"] --> D2["MODAL-05: confirm sandbox deposit (5%, clamp 1M–20M)"]
+    D2 --> D3{"Hold created idempotently?"}
+    D3 -- "No (already HELD / unverified)" --> D4["Return existing hold / block with KYC message"]
+    D3 -- "Yes" --> D5["Deposit HELD; listing reserved-hold; 48h clock starts"]
+    D5 --> D6["MODAL-06 / SCR-12: book inspection slot"]
+    D6 --> D7["Inspector uploads structured result (external actor)"]
+    D7 --> D8{"Result?"}
+    D8 -- "COMPLETED (PASS)" --> D9["Trust badge on SCR-02; SCR-14 release unlocked"]
+    D8 -- "FAILED (critical)" --> D10["Refund path opened (admin, reason required)"]
+    D9 --> D11["Offline handover -> Admin releases escrow -> RELEASED + ledger"]
+    D5 -- "48h expires" --> D12["Auto REFUNDED (system reason)"]
 ```
+
+## 9. v2.0 Flow 2 — Real-Time Listing Chat (`FT-12`, `BR-21`)
+
+```mermaid
+flowchart LR
+    M1["Buyer opens chat from SCR-02"] --> M2{"Thread exists for buyer+seller+listing?"}
+    M2 -- "No" --> M3["Create thread (participants only)"]
+    M2 -- "Yes" --> M4["Open existing thread"]
+    M3 --> M5["SCR-13: send/receive via WebSocket (<=1000 chars)"]
+    M4 --> M5
+    M5 --> M6{"Listing Sold?"}
+    M6 -- "Yes" --> M7["Thread CLOSED (read-only history)"]
+    M6 -- "No" --> M8["Abuse/rate-limit? -> inline error + admin moderation read"]
+```
+
+## 10. v2.0 Flow 3 — Dealer KYC & Admin Escrow Console (`FT-19`, `BR-19`, `BR-22`)
+
+```mermaid
+flowchart LR
+    K1["Dealer submits KYC docs (SCR-06)"] --> K2["Admin SCR-14: review"]
+    K2 --> K3{"Decision"}
+    K3 -- "Approve" --> K4["VERIFIED badge; deposits unlocked"]
+    K3 -- "Reject (reason required)" --> K5["REJECTED + reason; resubmit allowed"]
+    K2 --> K6["Escrow queue: RELEASE only if inspection COMPLETED"]
+    K6 --> K7{"Action"}
+    K7 -- "Release" --> K8["RELEASED + ledger entry"]
+    K7 -- "Refund (reason)" --> K9["REFUNDED + ledger entry; dispute clock <=7d"]
+```
+
+> **Prototype scope note (v2.0):** specification-only. `apps/prototype/` remains the accepted v1.0 walkthrough and is intentionally unchanged.

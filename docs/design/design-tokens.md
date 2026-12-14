@@ -101,3 +101,26 @@
 | `--comparison-sold-overlay` | `#F1F5F9` / `#475569` | `Sold` column treatment with disabled booking (`BR-13`) |
 
 **Unchanged rules reaffirmed:** Inter family; `tabular-nums` mandatory for VND/ODO/year/cost; compact VND on cards vs exact VND on detail/estimator; 4px spacing grid; `8px` controls / `12px` panels / `9999px` pills; 1440px & 375px responsive targets (`NFR-09`).
+
+---
+
+## 6. v2.0 Additive Tokens (Specification Only)
+
+> All tokens above remain unchanged. These tokens serve deposit/escrow, inspection, KYC and chat flows (`BR-18`–`BR-22`). No prototype update in this release.
+
+| Token Name | Value | Usage / Domain Mapping |
+| :--- | :--- | :--- |
+| `--status-deposit-held` | bg `#FEF3C7` · text `#92400E` · border `#FDE68A` | Deposit `HELD` + 48h countdown (`BR-18`) |
+| `--status-deposit-released` | bg `#DCFCE7` · text `#166534` · border `#BBF7D0` | Escrow `RELEASED` (`BR-19`) |
+| `--status-deposit-refunded` | bg `#F1F5F9` · text `#475569` · border `#CBD5E1` | Escrow `REFUNDED` (`BR-19`) |
+| `--status-inspection-scheduled` | bg `#DBEAFE` · text `#1E40AF` · border `#BFDBFE` | Inspection `SCHEDULED` (`BR-20`) |
+| `--status-inspection-completed` | bg `#DCFCE7` · text `#166534` · border `#BBF7D0` | Inspection `COMPLETED` + trust badge (`BR-20`) |
+| `--status-inspection-failed` | bg `#FEE2E2` · text `#991B1B` · border `#FECACA` | Inspection `FAILED` (`BR-20`) |
+| `--status-kyc-pending` | bg `#FEF3C7` · text `#92400E` · border `#FDE68A` | Dealer KYC `PENDING` (`BR-22`) |
+| `--status-kyc-verified` | bg `#DCFCE7` · text `#166534` · border `#BBF7D0` | Dealer KYC `VERIFIED` |
+| `--status-kyc-rejected` | bg `#FEE2E2` · text `#991B1B` · border `#FECACA` | Dealer KYC `REJECTED` |
+| `--chat-bubble-own` | bg `#1E3A8A` · text `#FFFFFF` | Outgoing real-time message (`BR-21`) |
+| `--chat-bubble-other` | bg `#F1F5F9` · text `#0F172A` | Incoming real-time message |
+| `--color-hold-countdown` | `#B45309` | 48h hold countdown; intensifies under 6h (`BR-18`) |
+
+**Unchanged rules reaffirmed for v2.0:** Inter family; `tabular-nums` for all VND/ODO/timestamps; compact VND on cards vs exact VND on detail/deposit/ledger; 4px spacing; `8px`/`12px`/`9999px` radii; 1440px & 375px targets (`NFR-09`); `NFR-12` chat latency and `NFR-14` no-PAN display rules apply to every payment surface.

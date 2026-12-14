@@ -1,6 +1,6 @@
 # Screen Specifications: DriveX
 
-> **Traceability Rule:** `SCR-01`–`SCR-09` and `MODAL-01`–`MODAL-03` map to the accepted v1.0 features (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`). v1.1 adds `SCR-10` (`FT-08`) and `MODAL-04` (`FT-15`) and extends `SCR-02`, `SCR-05`, `SCR-06`, `SCR-08`. Still excluded: `FT-12` (v2.0), `FT-16` (stretch — no screen), online escrow, native apps. This is specification-only: `apps/prototype/` is intentionally unchanged.
+> **Traceability Rule:** `SCR-01`–`SCR-09` and `MODAL-01`–`MODAL-03` map to the accepted v1.0 features (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`). v1.1 adds `SCR-10` (`FT-08`) and `MODAL-04` (`FT-15`) and extends `SCR-02`, `SCR-05`, `SCR-06`, `SCR-08`. v2.0 adds `SCR-11`–`SCR-14`, `MODAL-05`, `MODAL-06` (deposit/escrow, inspection, chat, KYC) and extends `SCR-02`, `SCR-05`, `SCR-06`, `SCR-08`. Still excluded from v2.0 screens: native apps, New Car (`FT-20`), EMI (`FT-21`). This is specification-only: `apps/prototype/` is intentionally unchanged.
 
 ---
 
@@ -142,3 +142,54 @@
 | Product Owner / Approver | Repository owner (user) | **Approved — v1.1 design specification locked** | 2026-12-14 |
 
 > `docs/design/` is the visual/structural reference for downstream Architect and Developer skills. Per user decision, **no prototype code was created or modified** in this release; `apps/prototype/` remains the accepted v1.0 walkthrough.
+
+---
+
+## v2.0 Screen Delta (Specification Only — Prototype Not Modified)
+
+### `SCR-11`: Deposit & Escrow Status *(new — `FT-17`, `US-20`, `US-21`, `BR-18`, `BR-19`, `FR-18`, `FR-19`)*
+* **Target Actors:** Registered Buyer, Verified Dealer (own listing), Platform Admin
+* **Layout Structure:**
+  * **Header:** Listing summary (photo, title, asking price exact VND) + `COMP-16` deposit amount (5% clamped 1M–20M) and 48h hold countdown (`--color-hold-countdown`).
+  * **Main:** `COMP-17` escrow stepper (`HELD → RELEASED | REFUNDED`), inspection gate indicator, reason display on refund, read-only ledger timeline.
+* **UI States & Business Rules:** sandbox-only copy ("thanh toán thử nghiệm — không thu tiền thật"); release control hidden/disabled until inspection `COMPLETED`; duplicate retry returns existing hold; expired hold shows auto-refund reason.
+
+### `SCR-12`: Inspection Booking & Result *(new — `FT-18`, `US-22`, `BR-20`, `FR-20`)*
+* **Target Actors:** Buyer / Seller (after `HELD`), Admin (view/override), External Inspector (off-platform)
+* **Layout Structure:** future slot picker (`MODAL-06`), booking summary, result panel (`COMP-18`: overall PASS/FAIL, accident/flood/ODO/technical findings, photos), trust badge preview.
+* **UI States & Business Rules:** booking blocked without `HELD`; past slot invalid; `COMPLETED` shows trust badge on `SCR-02`; `FAILED` critical opens refund path and never shows the badge; 48h SLA indicator from hold start.
+
+### `SCR-13`: Listing Chat Thread *(new — `FT-12`, `US-23`, `BR-21`, `FR-21`)*
+* **Target Actors:** Registered Buyer (participant), owning Seller/Dealer, Platform Admin (moderation)
+* **Layout Structure:** `COMP-19` — header (listing + counterparty), message list (`--chat-bubble-own/other`), composer (≤1000 chars, counter, send), closed-history banner.
+* **UI States & Business Rules:** participants only; third-party denied; rate-limit/over-length inline errors; read-only when listing `Sold`; admin moderation flag/read-only view with audit note.
+
+### `SCR-14`: Admin KYC & Escrow Console *(new — `FT-19`, `US-21`, `US-24`, `BR-19`, `BR-22`, `FR-19`, `FR-22`)*
+* **Target Actors:** Platform Admin
+* **Layout Structure:** tabs *KYC Review* / *Escrow & Disputes*; `COMP-21` queue rows + ledger drawer; `COMP-20` document list and approve/reject (reason required via `MODAL-02` pattern).
+* **UI States & Business Rules:** release disabled until inspection `COMPLETED`; refund requires reason; dispute age indicator (≤7d target); ledger read-only.
+
+### `MODAL-05`: Deposit Confirm (Sandbox) *(new — `FT-17`, `BR-18`)*
+* **Trigger:** *Đặt cọc giữ xe* action on `SCR-02` (authenticated Buyer, verified dealer).
+* **Elements:** `COMP-16` — amount breakdown (asking price, 5%, clamped deposit), 48h hold terms, sandbox disclaimer, Confirm/Cancel.
+* **States:** unverified dealer → blocked with KYC message; existing `HELD` → shows current hold instead of a second form.
+
+### `MODAL-06`: Inspection Booking *(new — `FT-18`, `BR-20`)*
+* **Trigger:** *Đặt kiểm định* action on `SCR-11` after `HELD`.
+* **Elements:** future date/time slot picker, location/contact confirmation, Submit/Cancel using the `MODAL-01` layout patterns.
+* **States:** past slot invalid; double-booking the same deposit blocked.
+
+### Extensions to existing screens (v2.0)
+* **`SCR-02`:** add *Đặt cọc giữ xe* CTA → `MODAL-05`, inspection trust badge, KYC badge, and *Nhắn tin* entry → `SCR-13`; estimator/booking rules unchanged (`BR-06`, `BR-07`).
+* **`SCR-05`:** add a **Deposits** tab linking to `SCR-11`/`SCR-12` (status pill + countdown) alongside Wishlist/Appointments.
+* **`SCR-06`:** add tabs **Deposits/Inspection** and **Analytics** (`COMP-22` funnel), plus `COMP-20` KYC card; seller status actions unchanged (`BR-08`).
+* **`SCR-08`:** add navigation to `SCR-14` (KYC & Escrow); moderation queue/drawer unchanged (`BR-04`, `BR-15`).
+* **`SCR-03`:** show `COMP-20` verified badge next to dealer identity when KYC is `VERIFIED`.
+
+### v2.0 Design Sign-off & Handoff (2026-12-14)
+| Role | Name | Decision | Date |
+| :--- | :--- | :--- | :--- |
+| UI/UX Designer | Senior Design Skill | v2.0 delta specified; self-check passed | 2026-12-14 |
+| Product Owner / Approver | Repository owner (user) | **Approved — v2.0 design specification locked** | 2026-12-14 |
+
+> `docs/design/` is the visual/structural reference for downstream Architect and Developer skills. Per user decision, **no prototype code was created or modified** in this release; `apps/prototype/` remains the accepted v1.0 walkthrough. Launch command for the existing prototype: `cd apps/prototype && npm run dev`.
