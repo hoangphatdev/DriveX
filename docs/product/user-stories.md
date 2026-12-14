@@ -240,3 +240,103 @@
     **Then** the updated data is immediately reflected in the Seller listing form, Buyer search filters, and On-Road Cost Estimator.
 * **Business Rules & Edge Cases:**
   * Master Data records referenced by existing listings MUST NOT be hard-deleted; Admins may only deactivate (`Inactive`) them so historical listings remain intact while preventing new selection.
+
+---
+
+## v1.1 User Stories (Locked 2026-12-14)
+
+## EP-03: Search, Discovery & On-Road Cost Estimation (v1.1)
+
+### US-15: Compare 2–3 Vehicles Side by Side (Linked to: `FT-08`, `BL-12`)
+* **User Story:**  
+  **As a** Guest or Registered Buyer,  
+  **I want to** select 2–3 shortlisted vehicles and compare them in one view,  
+  **so that** I can make a confident decision without switching between tabs.
+* **Acceptance Criteria (AC):**
+  * **Given** 2 or 3 listings in `Available` or `Reserved` status are selected from search results or the Wishlist,  
+    **When** the buyer opens the comparison view,  
+    **Then** the system displays aligned rows for Asking Price, Manufacturing Year, ODO, Transmission, Fuel Type, Body Type, Province, Legal/Inspection Status, and On-Road Cost Estimate computed with **one shared selected province**.
+  * **Given** fewer than 2 or more than 3 vehicles are selected,  
+    **When** the buyer tries to open or extend the comparison,  
+    **Then** the system blocks the action and explains the `2–3 vehicles` rule.
+  * **Given** a compared vehicle transitions to `Sold` while the view is open,  
+    **When** the view refreshes,  
+    **Then** that vehicle is labelled `Sold` and its booking action is disabled.
+* **Business Rules & Edge Cases:**
+  * `Draft`, `Pending Approval`, `Rejected`, and `Sold` listings MUST NOT be selectable for a new comparison (`BR-01`).
+  * On-road estimates use the same Admin fee parameters and disclaimer as the detail-page estimator (`BR-06`, `BR-12`).
+
+---
+
+### US-18: Receive an In-App Price-Drop Alert (Linked to: `FT-09`, `BL-14`)
+* **User Story:**  
+  **As a** Registered Buyer,  
+  **I want to** be alerted in-app when a vehicle in my Wishlist becomes cheaper,  
+  **so that** I can revisit a shortlist that now fits my budget.
+* **Acceptance Criteria (AC):**
+  * **Given** a wishlisted listing has a Seller price decrease that an Admin approves and the listing returns to `Available`,  
+    **When** approval completes,  
+    **Then** the system creates an in-app notification for every buyer who saved that listing, showing old price, new price, and a link to the listing.
+  * **Given** the buyer opens the Wishlist or dashboard,  
+    **When** an unread price-drop alert exists,  
+    **Then** a badge is shown next to the affected vehicle and the notification can be marked as read.
+* **Business Rules & Edge Cases:**
+  * Alerts are **in-app only**; no email or third-party push is sent in v1.1 (`DEC-08`).
+  * No alert is created for a listing in `Sold` or any non-public state; a vehicle that becomes `Sold` keeps its existing `Sold` label in the Wishlist (`BR-11`).
+  * A price edit must pass Admin re-moderation before an alert can fire (`BR-04`); draft edits never trigger alerts.
+  * Repeated unread alerts for the same approved price change are suppressed.
+
+---
+
+## EP-05: Admin Moderation & Master Data (v1.1)
+
+### US-16: Report a Stale or Fraudulent Listing (Linked to: `FT-15`, `BL-13`)
+* **User Story:**  
+  **As a** Registered Buyer,  
+  **I want to** report a listing that is stale, misrepresented, or suspicious,  
+  **so that** other buyers are protected and the marketplace stays trustworthy.
+* **Acceptance Criteria (AC):**
+  * **Given** an authenticated buyer views a public listing,  
+    **When** the buyer submits a report with a mandatory reason category (`Stale / Sold elsewhere`, `Wrong specs or photos`, `Suspected fraud`) and an optional note,  
+    **Then** the system creates the report in `Open` status and confirms receipt to the buyer.
+  * **Given** the buyer has an existing `Open` report for the same listing,  
+    **When** the buyer submits another report for that listing,  
+    **Then** the system rejects the duplicate and shows the existing report status.
+* **Business Rules & Edge Cases:**
+  * A free-text note alone MUST NOT satisfy the reason requirement (`BR-05`).
+  * Only public (`Available` / `Reserved`) listings can be reported; Guests are prompted to log in first (`BR-09`).
+
+---
+
+### US-17: Triage Reported Listings as Admin (Linked to: `FT-15`, `BL-13`)
+* **User Story:**  
+  **As a** Platform Admin,  
+  **I want to** review buyer reports in a dedicated queue and resolve them with a recorded decision,  
+  **so that** at least 80% of reports are handled within 24 hours and every outcome is auditable.
+* **Acceptance Criteria (AC):**
+  * **Given** an `Open` report with its listing and reason,  
+    **When** the Admin selects `Dismiss`, `Requeue for moderation` (listing → `Pending Approval`), or `Reject listing` (listing → `Rejected`),  
+    **Then** the report transitions to `Resolved` and persists the actor, timestamp, action, and mandatory reason for `Reject`.
+  * **Given** a report is `Resolved` or a listing was `Rejected`,  
+    **When** the Seller views that listing,  
+    **Then** the recorded outcome reason is visible to the Seller.
+* **Business Rules & Edge Cases:**
+  * No hard DELETE of listings, reports, or referenced Master Data (`BR-10`).
+  * A `Reject listing` action uses the existing moderation rejection path and reason rules (`BR-05`).
+
+---
+
+## EP-04: Lead Generation & Test-Drive (v1.1 — Stretch)
+
+### US-19: View Listing Performance Metrics (Linked to: `FT-16`, `BL-18`)
+* **User Story:**  
+  **As a** Seller / Dealer,  
+  **I want to** see view counts and booking-conversion per listing,  
+  **so that** I can prioritize follow-up on vehicles that attract serious buyers.
+* **Acceptance Criteria (AC):**
+  * **Given** an authenticated Seller opens the dashboard metrics tab,  
+    **When** the view loads,  
+    **Then** each of their listings shows view count and booking-conversion count with definitions consistent with the underlying API data.
+* **Business Rules & Edge Cases:**
+  * No viewer PII is exposed; metrics are aggregated per listing only.
+  * This story is `Could-Have` and is delivered only after all v1.1 `Must-Have` items pass their gates.

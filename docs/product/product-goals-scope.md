@@ -1,32 +1,40 @@
 # Product Goals & Scope: DriveX
 
 ## 1. Product & Business Goals (SMART Goals)
+
+### v1.0 Baseline (Accepted — retained as the locked foundation)
 * **Goal 1 (Discovery & Booking Efficiency):** Buyers can search, filter used vehicles, review estimated Vietnam on-road costs, and submit a test-drive or viewing appointment request in **under 3 minutes**.
 * **Goal 2 (Supply Quality & Moderation Integrity):** **100% of newly submitted and critically edited vehicle listings** undergo mandatory Admin moderation (`Pending Approval`) before becoming publicly visible (`Available`).
 * **Goal 3 (Real-Time Inventory Accuracy):** Vehicle availability states (`Available`, `Reserved`, `Sold`) are updated in real time, guaranteeing **0% new test-drive bookings** on `Sold` vehicles and automatically cancelling pending appointments when a car is marked `Sold`.
-* **Goal 4 (MVP Delivery Completeness):** Deliver an end-to-end, full-stack Responsive Web Application for the Vietnam used-car market within the academic/project timeline by strictly locking scope to Option B (Lead Generation & Appointment Booking).
+* **Goal 4 (MVP Delivery Completeness):** Delivered an end-to-end full-stack Responsive Web Application for the Vietnam used-car market within the project schedule by strictly locking scope to Option B (Lead Generation & Appointment Booking). **Status: ACCEPTED — tag `v1.0.0`, QA verdict `PASS`.**
 
-## 2. Locked MVP Scope (In-Scope — v1.0)
-*Only the modules and features listed below are permitted for UI/UX design and development in v1.0:*
-1. **Account, Authentication & Public Profile (`EP-01`):** User registration, login, role-based access control (*Guest, Registered Buyer, Individual Seller / Dealership, Platform Admin*), personal profile updates, and public Seller/Dealership storefront pages displaying active inventory (`FT-01`, `FT-02`).
-2. **Car Inventory & Lifecycle Management (`EP-02`):** Standardized used-car listing creation and editing (Make, Model, Manufacturing Year, Mileage/ODO, Transmission, Fuel Type, Body Type, Asking Price in VND, Province, Legal/Inspection status, and 3–15 real photos) with strict lifecycle transitions: *Draft $\rightarrow$ Pending Approval $\rightarrow$ Available $\rightarrow$ Reserved $\rightarrow$ Sold* (`FT-03`, `FT-04`).
-3. **Search, Filtering, Cost Estimation & Wishlist (`EP-03`):** Keyword search and multi-criteria filtering (Make, Model, Price Range, Year, ODO, Transmission, Fuel Type, Body Type, Province) with sorting; comprehensive vehicle detail page with a Vietnam On-Road Cost Estimator (transfer registration tax, regional license plate fee, road maintenance fee, mandatory civil liability insurance, inspection fee); and Registered Buyer Wishlist (`FT-05`, `FT-06`, `FT-07`).
-4. **Lead Generation & Test-Drive Booking (`EP-04`):** Registered Buyers submit viewing/test-drive appointment requests for `Available` or `Reserved` cars; Sellers/Dealers confirm, decline (with reason), or mark appointments completed in a centralized dashboard, with automatic cancellation of `Pending` appointments when a vehicle transitions to `Sold` (`FT-10`, `FT-11`).
-5. **Admin Moderation & Master Data Management (`EP-05`):** Admin moderation queue to approve or reject (with mandatory reason) pending listings, plus centralized management of Vehicle Makes, Models, Body Types, Provinces, and Vietnam On-Road Fee schedules (`FT-13`, `FT-14`).
+### v1.1 Goals (Current Release)
+* **Goal 1 (Decision Efficiency — G1):** A buyer can compare 2–3 shortlisted vehicles on standardized specs and a shared-province on-road cost estimate in **under 2 minutes**.
+* **Goal 2 (Trust & Freshness — G2):** **≥80%** of buyer-submitted stale/fraud reports are triaged by an Admin within **24 hours**, with **100%** of resolutions persisted as an audit trail (actor, timestamp, action, reason).
+* **Goal 3 (Retention — G3):** **≥30%** of wishlist vehicles with an approved price drop generate an in-app alert that is opened by the buyer within **7 days**.
+* **Goal 4 (Quality Hardening — G4):** **0** new critical defects against business rules `BR-01`–`BR-12`; auth `429` behavior asserted in e2e; seller/admin mutation journeys browser-driven; full responsive/WCAG sweep passed at `375×812` and `1440×900`.
 
-## 3. Strictly Out-of-Scope Exclusions (v1.0)
+## 2. Locked Scope (In-Scope — v1.1)
+*Only the modules and features listed below are permitted for design, architecture delta, and implementation in v1.1. All v1.0 scope remains in force as the baseline.*
+
+1. **Side-by-Side Vehicle Comparison (`EP-03` — `FT-08`, `BL-12`):** Guest/Registered Buyer selects 2–3 public listings (`Available`/`Reserved`) and compares price, year, ODO, transmission, fuel, body type, province, legal status, and on-road cost using one shared province (`US-15`).
+2. **Stale / Fraud Reporting & Admin Triage (`EP-05` — `FT-15`, `BL-13`):** Buyer submits a report with mandatory reason category and optional note (`US-16`); Admin resolves via `Dismiss`, `Requeue for moderation`, or `Reject listing` with mandatory reason and audit trail (`US-17`).
+3. **In-App Price-Drop Alerts (`EP-03` — `FT-09`, `BL-14`):** Alert is generated only after an Admin approves a price decrease for a wishlisted listing and it returns to `Available`; badge and deep link appear in wishlist/dashboard (`US-18`). In-app only.
+4. **Quality Hardening (`BL-19`):** auth `429` e2e assertion; browser-driven seller/admin mutation journeys on generated data; Docker image-size tuning; full responsive/WCAG audit at `375×812` and `1440×900`.
+5. **Stretch / Could-Have (`EP-04` — `FT-16`, `BL-18`):** Listing view and lead-conversion metrics for Dealers, without exposing viewer PII (`US-19`). Delivered only if Must-Have items are complete.
+
+## 3. Strictly Out-of-Scope Exclusions (v1.1)
 *Downstream Agents are STRICTLY FORBIDDEN from designing screens or writing code for the following items:*
-* **Online Deposit / Escrow Payment Gateway:** Excluded to avoid payment gateway integration overhead, financial compliance, and refund dispute handling in v1.0. Transactions and deposits occur offline after test drives.
-* **Native iOS / Android Mobile Applications:** Excluded to focus engineering capacity on a single Responsive Web Application supporting both Desktop and Mobile Web browsers.
-* **Third-Party Physical Vehicle Inspection Service:** Excluded from v1.0; vehicle condition relies on seller-declared inspection/legal fields and Admin review of listing documentation/photos.
-* **New Car Sales, Live Bidding Auctions & AI Automated Valuation:** Excluded from v1.0 (Master Data schema remains extensible for New Cars in future releases).
-* **Post-MVP Enhancements Deferred to v1.1 (`Should-Have` / `Could-Have`):** Side-by-side vehicle comparison (`FT-08`), Automated price-drop alerts (`FT-09`), In-app real-time chat (`FT-12`), and Listing abuse/stale reporting (`FT-15`) are explicitly excluded from v1.0.
+* **In-App Real-Time Messaging (`FT-12`):** Deferred to **v2.0** (`DEC-07`); WebSocket/presence infrastructure and chat moderation exceed the v1.1 effort budget.
+* **Email / Push Notification Integrations:** v1.1 alerts are **in-app only** (`DEC-08`); no third-party email or push provider.
+* **Online Deposit / Escrow Payment Gateway:** Still excluded (`DEC-03`); transactions finalize offline after test drives.
+* **Native iOS / Android Mobile Applications:** Still excluded (`DEC-04`); responsive web only.
+* **New Car Sales, Live Bidding Auctions & AI Automated Valuation:** Excluded; Master Data remains extensible for New Cars in future releases.
+* **Third-Party Physical Vehicle Inspection Service:** Excluded; condition relies on seller-declared fields and Admin review.
 
 ## 4. Project Constraints
 * **Platform:** Responsive Web Application (Desktop & Mobile Web only).
-* **Target Market & Localization:** Vietnam market — currency in VND, administrative division by Vietnamese Provinces/Cities, and Vietnam-specific used-car on-road registration fee formulas.
-* **Timeline & Resources:** Scoped to complete UI/UX design, system architecture, and full-stack implementation cleanly within the project schedule.
-* **Business Constraints:**
-  * Every published listing requires **3 to 15 photos** and mandatory standardized technical/legal fields with positive price ($> 0$) and non-negative ODO ($\ge 0$).
-  * `Draft`, `Pending Approval`, `Rejected`, and `Sold` listings are strictly excluded from default public search results.
-  * `100%` of listings must pass Admin approval before entering `Available` status.
+* **API Compatibility:** v1 changes are **additive only**; no breaking change to existing v1 contracts (`api-spec.md`) or persisted lifecycle states.
+* **Business Rule Continuity:** `BR-01`–`BR-12` remain binding. Price edits still trigger `Pending Approval` re-moderation (`BR-04`); reports require a mandatory reason (`BR-05`); no hard-delete of listings or master data (`BR-10`).
+* **Target Market & Localization:** Vietnam market — VND currency, Vietnamese Provinces/Cities, Vietnam-specific used-car on-road fee formulas.
+* **Timeline & Resources:** Scope locked to Option A (`DEC-06`); delivery in vertical slices with QA gates after each slice.
