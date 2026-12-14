@@ -137,3 +137,20 @@ export class UpdateFeeScheduleDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   effectiveFrom?: string;
 }
+
+/** `POST /admin/kyc/:sellerId/decision` — `BR-22`. */
+export class KycDecisionDto {
+  @IsIn(['VERIFIED', 'REJECTED'])
+  decision!: 'VERIFIED' | 'REJECTED';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}
+
+export class AdminKycQueryDto extends PaginationQueryDto {
+  @IsOptional()
+  @IsIn(['NOT_SUBMITTED', 'PENDING', 'VERIFIED', 'REJECTED'])
+  status: 'NOT_SUBMITTED' | 'PENDING' | 'VERIFIED' | 'REJECTED' = 'PENDING';
+}

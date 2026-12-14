@@ -17,6 +17,7 @@ import {
   type AdminModelDto,
   type AdminProvinceDto,
   type AdminSummaryDto,
+  type KycStatusDto,
   type ListingDetailDto,
 } from '@drivex/shared';
 import { PaginatedResult, paginate } from '../../common/http/paginated';
@@ -34,6 +35,7 @@ import type {
   UpdateFeeScheduleDto,
   UpdateMasterItemDto,
   UpdateProvinceDto,
+  KycDecisionDto,
 } from './admin.dto';
 
 function handleUniqueConflict(error: unknown): never {
@@ -52,6 +54,67 @@ export class AdminService {
     private readonly prisma: PrismaService,
     @Inject(STORAGE_SERVICE) private readonly storage: StorageService,
   ) {}
+
+  /** `GET /admin/kyc` — #80 (`BR-22`). */
+  async listKyc(
+    status: KycStatusDto['kycStatus'],
+    page: number,
+    limit: number,
+  ): Promise<PaginatedResult<KycStatusDto>> {
+    const [rows, total] = await Promise.all([
+      this.prisma.sellerProfile.findMany({
+        where: { kycStatus: status },
+        orderBy: { kycSubmittedAt: { sort: 'asc', nulls: 'last' } },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.sellerProfile.count({ where: { kycStatus: status } }),
+    ]);
+    return paginate(
+      rows.map((row) => ({
+        sellerId: row.userId,
+        kycStatus: row.kycStatus,
+        submittedAt: row.kycSubmittedAt?.toISOString() ?? null,
+        decidedBy: row.kycDecidedBy,
+        decidedAt: row.kycDecidedAt?.toISOString() ?? null,
+        decisionReason: row.kycDecisionReason,
+      })),
+      total,
+      page,
+      limit,
+    );
+  }
+
+  /** `POST /admin/kyc/:sellerId/decision` — #81 (`BR-22`); reason required on REJECTED. */
+  async decideKyc(
+    adminId: string,
+    sellerId: string,
+    dto: KycDecisionDto,
+  ): Promise<KycStatusDto> {
+    const reason = dto.reason?.trim() ?? '';
+    if (dto.decision === 'REJECTED' && !reason) {
+      throw new BadRequestException({ code: 'REASON_REQUIRED', message: 'A non-empty rejection reason is required.' });
+    }
+    const profile = await this.prisma.sellerProfile.findUnique({ where: { userId: sellerId } });
+    if (!profile) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Seller profile was not found.' });
+    const updated = await this.prisma.sellerProfile.update({
+      where: { userId: sellerId },
+      data: {
+        kycStatus: dto.decision,
+        kycDecidedBy: adminId,
+        kycDecidedAt: new Date(),
+        kycDecisionReason: dto.decision === 'REJECTED' ? reason : null,
+      },
+    });
+    return {
+      sellerId: updated.userId,
+      kycStatus: updated.kycStatus,
+      submittedAt: updated.kycSubmittedAt?.toISOString() ?? null,
+      decidedBy: updated.kycDecidedBy,
+      decidedAt: updated.kycDecidedAt?.toISOString() ?? null,
+      decisionReason: updated.kycDecisionReason,
+    };
+  }
 
   async getSummary(): Promise<AdminSummaryDto> {
     const grouped = await this.prisma.carListing.groupBy({

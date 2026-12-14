@@ -1,6 +1,6 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { ListingCardDto, StorefrontDto } from '@drivex/shared';
+import type { KycStatusDto, ListingCardDto, StorefrontDto } from '@drivex/shared';
 import { PaginatedResult, paginate } from '../../common/http/paginated';
 import {
   LISTING_CARD_INCLUDE,
@@ -71,6 +71,52 @@ export class SellersService {
       page,
       limit,
     );
+  }
+
+  /** `BR-22`: own KYC state. */
+  async getOwnKyc(userId: string): Promise<KycStatusDto> {
+    const profile = await this.prisma.sellerProfile.findUnique({ where: { userId } });
+    if (!profile) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Seller profile was not found.' });
+    return this.toKycDto(profile);
+  }
+
+  /** `BR-22`: (re)submit from NOT_SUBMITTED/REJECTED; PENDING is returned as-is. */
+  async submitKyc(userId: string): Promise<KycStatusDto> {
+    const profile = await this.prisma.sellerProfile.findUnique({ where: { userId } });
+    if (!profile) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Seller profile was not found.' });
+    if (profile.kycStatus === 'VERIFIED') {
+      throw new ConflictException({ code: 'INVALID_KYC_STATE', message: 'Dealer is already verified.' });
+    }
+    if (profile.kycStatus === 'PENDING') return this.toKycDto(profile);
+    const updated = await this.prisma.sellerProfile.update({
+      where: { userId },
+      data: {
+        kycStatus: 'PENDING',
+        kycSubmittedAt: new Date(),
+        kycDecidedBy: null,
+        kycDecidedAt: null,
+        kycDecisionReason: null,
+      },
+    });
+    return this.toKycDto(updated);
+  }
+
+  private toKycDto(profile: {
+    userId: string;
+    kycStatus: KycStatusDto['kycStatus'];
+    kycSubmittedAt: Date | null;
+    kycDecidedBy: string | null;
+    kycDecidedAt: Date | null;
+    kycDecisionReason: string | null;
+  }): KycStatusDto {
+    return {
+      sellerId: profile.userId,
+      kycStatus: profile.kycStatus,
+      submittedAt: profile.kycSubmittedAt?.toISOString() ?? null,
+      decidedBy: profile.kycDecidedBy,
+      decidedAt: profile.kycDecidedAt?.toISOString() ?? null,
+      decisionReason: profile.kycDecisionReason,
+    };
   }
 
   private async assertActiveSeller(sellerId: string) {

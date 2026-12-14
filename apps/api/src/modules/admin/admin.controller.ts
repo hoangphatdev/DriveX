@@ -18,6 +18,7 @@ import type {
   AdminModelDto,
   AdminProvinceDto,
   AdminSummaryDto,
+  KycStatusDto,
   ListingDetailDto,
 } from '@drivex/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -26,8 +27,10 @@ import { PaginatedResult } from '../../common/http/paginated';
 import type { AuthenticatedUser } from '../../common/types/request';
 import { ListingsService } from '../listings/listings.service';
 import {
+  AdminKycQueryDto,
   AdminListingsQueryDto,
   AdminModelsQueryDto,
+  KycDecisionDto,
   CreateMasterItemDto,
   CreateModelDto,
   CreateProvinceDto,
@@ -45,6 +48,23 @@ export class AdminController {
     private readonly admin: AdminService,
     private readonly listings: ListingsService,
   ) {}
+
+  /** `GET /admin/kyc` — #80. */
+  @Get('kyc')
+  listKyc(@Query() query: AdminKycQueryDto): Promise<PaginatedResult<KycStatusDto>> {
+    return this.admin.listKyc(query.status, query.page, query.limit);
+  }
+
+  /** `POST /admin/kyc/:sellerId/decision` — #81. */
+  @Post('kyc/:sellerId/decision')
+  @HttpCode(HttpStatus.OK)
+  decideKyc(
+    @Param('sellerId', new ParseUUIDPipe()) sellerId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: KycDecisionDto,
+  ): Promise<KycStatusDto> {
+    return this.admin.decideKyc(user.sub, sellerId, dto);
+  }
 
   @Get('summary')
   summary(): Promise<AdminSummaryDto> {
