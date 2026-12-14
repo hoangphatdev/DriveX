@@ -148,3 +148,75 @@ Full details: `docs/quality/defect-log.md` §3.1 and `docs/quality/performance-r
 | Still open | `DEF-003` seller-leads UI, `DEF-004` admin UI gaps, `DEF-006` full responsive/a11y sweep, `DEF-007/008` doc reconciliation | Require Dev/PO disposition before a release verdict |
 
 Phase 4 (regression + release gate) has **not** been executed; no release verdict is issued by Phase 3.
+
+---
+---
+
+# Part II — Test Strategy: DriveX v2.0 Baseline Audit (2026-12-15)
+
+## 1. Document Control
+
+- **QA Mode:** `BASELINE_AUDIT`
+- **Target Version:** `v2.0.0`
+- **Target Commit:** `main @ 0cebb65` (tag `v2.0.0`)
+- **Status:** `APPROVED — Phase 1 audit approved by user 2026-12-15; Phase 3 execution pending strategy approval`
+- **Prepared By:** Senior QA Engineer & Test Lead
+- **Upstream Contracts:**
+  - `docs/planning/brd.md` (`FR-01`–`FR-23`, `BR-01`–`BR-22`, `NFR-01`–`NFR-14`)
+  - `docs/planning/traceability-matrix.md` (v2.0 RTM-20…24)
+  - `docs/architecture/api-spec.md` §12 (`#65`–`#83` + WS `/chat`), `docs/architecture/database-schema.md` §13
+  - `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`, `MODAL-01`–`MODAL-06`)
+- **QA Traceability:** `docs/quality/test-traceability-matrix.md` Part II
+
+## 2. Scope & Risk Assessment
+
+### 2.1. In Scope
+
+| Area | Requirements | Risk | Why |
+| :--- | :--- | :--- | :--- |
+| Deposit/escrow money safety | `FR-18/19`, `BR-18/19`, `NFR-11/13/14` | P0 | Double-charge/release or lost ledger corrupts real-money semantics (sandbox) |
+| KYC gate | `FR-22`, `BR-22` | P0 | Unverified dealer receiving deposits is a fraud path |
+| Inspection guard | `FR-20`, `BR-20` | P1 | Release before verification defeats escrow purpose |
+| Real-time chat | `FR-21`, `BR-21`, `NFR-12` | P1 | Cross-user message leakage; loss on reconnect |
+| Funnel analytics | `FR-23`, `BR-17` ext. | P2 | Wrong counts mislead dealers; PII must never appear |
+| Regression v1.0/v1.1 | `BR-01`–`BR-17` | P0–P2 | Shared schema/services touched (listings detail now records views) |
+
+### 2.2. Explicit Exclusions
+
+- Real payment provider, native apps, New Car, EMI (`DEC-15/16`) — sandbox adapter only; no real-money evidence required.
+- Manual WCAG 2.2 AA audit — automated name/alt/overflow sweep only; residual tracked.
+- Load testing beyond the documented 10k search record (v1.0 evidence + v2.0 spot timing).
+
+### 2.3. Top Risks
+
+| ID | Risk | Likelihood | Impact | Mitigation / Test Focus |
+| :--- | :--- | :---: | :---: | :--- |
+| `QR-20` | Parallel hold/release double-applies (`NFR-13`) | M | H | Add parallel race API tests in Phase 3 (`DEF-011` gap) |
+| `QR-21` | Deposit to unverified dealer via race/KYC flip | L | H | KYC submit/decide API tests + gate re-check in hold tx (`DEF-012`) |
+| `QR-22` | WS handshake accepts invalid/expired token or non-participant | L | H | Add gateway protocol tests with socket.io-client (`DEF-013`) |
+| `QR-23` | Webhook replay double-applies | L | H | Existing exactly-once e2e re-run + signature-negative case |
+| `QR-24` | View inflation distorts funnel ratios | H | L | Record as Low defect/limitation (`DEF-015`); ratios documented raw |
+
+## 3. Test Levels & Execution Order
+
+1. Static/build (`typecheck`, `lint`, `build`) on `0cebb65`.
+2. Unit/component (`pnpm test`) incl. new QA tests.
+3. API integration on **fresh DB** (`migrate reset` locally; `db:deploy` in CI): full suites + QA-added race/KYC/WS-protocol cases.
+4. Browser E2E (`pnpm test:e2e`) on fresh DB.
+5. Performance spot-check: reuse v1.0 10k `EXPLAIN` record for unchanged search; record v2.0 latencies (comparison/alert samples) with method limits stated.
+6. Release gate + acceptance report (Part III updates to `release-gate.md` / `acceptance-report.md`).
+
+## 4. Environments & Test Data
+
+- Node `20.20.2` (local install), pnpm `9.15.9`; PostgreSQL 16 via `pnpm db:local` fallback (Docker daemon unavailable locally — deviation recorded; CI uses canonical Docker).
+- Fresh DB per job: `prisma migrate reset --force` locally / `migrate deploy` + seed in CI. **Never judge suites on a mutated local DB** (legacy suites assume seed state).
+- QA-added tests must use unique listings/users or clean up created deposits/inspections/threads in dependency order.
+
+## 5. Entry & Exit Criteria
+
+- **Entry:** this strategy approved; target commit frozen at `0cebb65`; DB resettable.
+- **Exit:** all mandatory gates executed; no open Blocker/Critical; High gaps either covered by QA-added tests or waived in writing; verdict recorded in Part III of `release-gate.md`.
+
+## 6. Defect Management
+
+Severity rules per QA Skill §3.5. Evidence gaps G-01…G-05 from the Phase 1 audit are pre-registered as `DEF-011`…`DEF-015` in `defect-log.md` and closed only by executed regression tests, not by developer statements.
