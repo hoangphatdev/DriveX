@@ -419,7 +419,7 @@ Module delivery documents:
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `V0` | Additive foundation | Prisma migration for 4 enums + `listing_reports` + `price_drop_alerts` + 4 indexes; shared enums/constants/DTOs; seed fixtures | `BR-14`–`BR-16`, `BR-10` | Migration applies via `prisma migrate deploy/dev`; no `db push`; constraints/indexes verified in DB; seed idempotent; typecheck green | `DONE — 2026-12-14` (evidence: `modules/v1-1-foundation.md`) |
 | `V1` | Comparison | `GET /comparisons` (`#57`), `SCR-10`/`COMP-11`, read-only, shared province | `FT-08`, `BR-13`, `BR-06`, `NFR-07` | 2–3 selection guard; non-public listing → `404 LISTING_NOT_PUBLIC` (Sold excluded per API contract); aligned VND rows; p95 `< 500ms` evidence (38 ms) | `DONE — 2026-12-14` (evidence: `modules/comparison.md`) |
-| `V2` | Reporting & triage | `#58`–`#61`, `MODAL-04`/`COMP-13`, `SCR-08` Reports tab/`COMP-14`, `COMP-15` banner | `FT-15`, `BR-14`, `BR-15`, `BR-05`, `BR-10` | Duplicate-open guard (DB + API); reason required for `REJECT`; listing transitions in one transaction; audit trail asserted; RBAC matrix green | `[ ]` |
+| `V2` | Reporting & triage | `#58`–`#61`, `MODAL-04`/`COMP-13`, `SCR-08` Reports tab/`COMP-14`, `COMP-15` banner | `FT-15`, `BR-14`, `BR-15`, `BR-05`, `BR-10` | Duplicate-open guard (DB + API); reason required for `REJECT`; listing transitions in one transaction; audit trail asserted; RBAC matrix green | `DONE — 2026-12-14` (evidence: `modules/reports.md`) |
 | `V3` | Price-drop alerts | `#62`–`#64`, `COMP-12` badge in `SCR-05`/nav | `FT-09`, `BR-16`, `BR-04`, `BR-11`, `NFR-08` | Alerts created inside approval transaction; dedupe; no alert on `Sold`; ≤60s latency evidence | `[ ]` |
 | `V4` | Hardening & stretch | `BL-19` residuals; optional `#65`/`FT-16` metrics only after Must-Haves pass | `NFR-09`, `NFR-10`, `BR-17` | Full gates green; WCAG sweep; Docker image-size budget; release evidence + sign-off | `[ ]` |
 
@@ -475,7 +475,9 @@ pnpm test:e2e
 
 - [x] Developer confirms v1.1 plan, prerequisites, and wave order.
 - [x] User approved `V0 — Additive foundation` ("duyệt v0", 2026-12-14).
-- [ ] User reviews V0 evidence and authorizes `V1 — Comparison`.
+- [x] User reviewed V0 evidence and authorized `V1 — Comparison` ("duyệt v0 và bắt đầu v1", 2026-12-14).
+- [x] User reviewed V1 evidence and authorized `V2 — Reporting & triage` ("duyệt v1, bắt đầu v2", 2026-12-14).
+- [ ] User reviews V2 evidence and authorizes `V3 — Price-drop alerts`.
 
 **Phase 1 v1.1 sign-off:** User — `2026-12-14` (V0 authorization).
 **V0 completion:** Developer — `2026-12-14` (module evidence + quality gates green).

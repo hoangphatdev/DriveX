@@ -1,9 +1,11 @@
 import {
   APPOINTMENT_SLOTS,
+  REPORT_REASON_CATEGORIES,
   type AppointmentSlot,
   type CatalogBootstrapDto,
   type ListingDetailDto,
   type OnRoadCostDto,
+  type ReportReasonCategory,
 } from '@drivex/shared';
 import {
   AlertTriangle,
@@ -11,6 +13,7 @@ import {
   Calendar,
   CarFront,
   CheckCircle2,
+  Flag,
   Fuel,
   Gauge,
   Heart,
@@ -82,6 +85,13 @@ export function ListingDetailPage(): ReactElement {
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportReason, setReportReason] = useState<ReportReasonCategory>('STALE_SOLD');
+  const [reportNote, setReportNote] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [reportSuccess, setReportSuccess] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!id) return;
@@ -171,6 +181,28 @@ export function ListingDetailPage(): ReactElement {
       );
     } finally {
       setBookingSubmitting(false);
+    }
+  }
+
+  async function handleReportSubmit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (!listing) return;
+    setReportSubmitting(true);
+    setReportError(null);
+    try {
+      await apiPost(`/listings/${listing.id}/reports`, {
+        reasonCategory: reportReason,
+        note: reportNote || undefined,
+      });
+      setReportSuccess(true);
+    } catch (err) {
+      setReportError(
+        err instanceof ApiError && err.code === 'DUPLICATE_OPEN_REPORT'
+          ? 'Bạn đã gửi báo cáo cho xe này. Vui lòng chờ xử lý.'
+          : 'Không thể gửi báo cáo. Vui lòng thử lại.',
+      );
+    } finally {
+      setReportSubmitting(false);
     }
   }
 
@@ -402,6 +434,21 @@ export function ListingDetailPage(): ReactElement {
                           aria-hidden="true"
                         />
                         {listing.isWishlisted ? 'Đã lưu vào danh sách' : 'Lưu xe yêu thích'}
+                      </button>
+                    )}
+
+                    {user?.role === 'BUYER' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReportError(null);
+                          setReportSuccess(false);
+                          setReportModalOpen(true);
+                        }}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink-secondary transition hover:bg-subtle"
+                      >
+                        <Flag className="size-4" aria-hidden="true" />
+                        Báo cáo tin đăng
                       </button>
                     )}
                   </div>
@@ -668,6 +715,100 @@ export function ListingDetailPage(): ReactElement {
                     className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                   >
                     {bookingSubmitting ? 'Đang gửi...' : 'Xác nhận đặt lịch'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {reportModalOpen && listing && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Báo cáo tin đăng"
+            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-ink">Báo cáo tin đăng</h2>
+              <button
+                type="button"
+                aria-label="Đóng"
+                onClick={() => setReportModalOpen(false)}
+                className="rounded-lg px-2 py-1 text-ink-muted hover:bg-subtle"
+              >
+                ×
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-ink-secondary">{listing.title}</p>
+
+            {reportSuccess ? (
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+                Đã gửi báo cáo. Chúng tôi sẽ xem xét trong vòng 24 giờ.
+                <button
+                  type="button"
+                  onClick={() => setReportModalOpen(false)}
+                  className="mt-3 block rounded-lg bg-primary-600 px-3 py-2 text-xs font-semibold text-white"
+                >
+                  Đóng
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={(e) => void handleReportSubmit(e)} className="mt-4 space-y-3">
+                <fieldset>
+                  <legend className="text-xs font-semibold text-ink-secondary">
+                    Lý do báo cáo *
+                  </legend>
+                  <div className="mt-2 space-y-2">
+                    {REPORT_REASON_CATEGORIES.map((category) => (
+                      <label key={category} className="flex items-center gap-2 text-sm text-ink">
+                        <input
+                          type="radio"
+                          name="reportReason"
+                          value={category}
+                          checked={reportReason === category}
+                          onChange={() => setReportReason(category)}
+                          className="accent-primary-600"
+                        />
+                        {category === 'STALE_SOLD'
+                          ? 'Xe đã bán / tin cũ'
+                          : category === 'WRONG_SPECS'
+                            ? 'Thông số hoặc ảnh không đúng'
+                            : 'Nghi ngờ gian lận'}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="block text-xs font-semibold text-ink-secondary">
+                  Ghi chú (tuỳ chọn)
+                  <textarea
+                    rows={2}
+                    value={reportNote}
+                    onChange={(e) => setReportNote(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink"
+                  />
+                </label>
+                {reportError && (
+                  <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                    {reportError}
+                  </p>
+                )}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setReportModalOpen(false)}
+                    className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={reportSubmitting}
+                    className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {reportSubmitting ? 'Đang gửi...' : 'Gửi báo cáo'}
                   </button>
                 </div>
               </form>

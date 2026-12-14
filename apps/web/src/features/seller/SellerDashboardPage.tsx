@@ -454,7 +454,8 @@ export function SellerDashboardPage(): ReactElement {
                       <div className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
                         <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                         <span>
-                          <strong>Lý do từ chối:</strong> {listing.rejectionReason}
+                          <strong>Lý do từ chối / kết quả xử lý báo cáo:</strong>{' '}
+                          {listing.rejectionReason}
                         </span>
                       </div>
                     )}

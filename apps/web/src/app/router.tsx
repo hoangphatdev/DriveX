@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { AdminMasterDataPage } from '../features/admin/AdminMasterDataPage';
 import { AdminModerationPage } from '../features/admin/AdminModerationPage';
+import { AdminReportsPage } from '../features/admin/AdminReportsPage';
 import { AuthPage } from '../features/auth/AuthPage';
 import { ProfilePage } from '../features/auth/ProfilePage';
 import { BuyerDashboardPage } from '../features/buyer/BuyerDashboardPage';
@@ -37,6 +38,10 @@ export const router = createBrowserRouter([
   {
     path: '/admin',
     element: <AdminModerationPage />,
+  },
+  {
+    path: '/admin/reports',
+    element: <AdminReportsPage />,
   },
   {
     path: '/admin/master-data',
