@@ -42,6 +42,9 @@ export function AppHeader(): ReactElement {
           <Link to="/" className="px-3 py-2 transition hover:text-primary-600">
             Mua xe
           </Link>
+          <Link to="/compare" className="px-3 py-2 transition hover:text-primary-600">
+            So sánh xe
+          </Link>
           <Link to="/seller" className="px-3 py-2 transition hover:text-primary-600">
             Bán xe
           </Link>

@@ -14,6 +14,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { ComparisonModule } from './modules/comparison/comparison.module';
 import { HealthModule } from './modules/health/health.module';
 import { ListingsModule } from './modules/listings/listings.module';
 import { MediaModule } from './modules/media/media.module';
@@ -49,6 +50,7 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
     StorageModule,
     HealthModule,
     CatalogModule,
+    ComparisonModule,
     AuthModule,
     UsersModule,
     SellersModule,

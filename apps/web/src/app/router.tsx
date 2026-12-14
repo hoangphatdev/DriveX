@@ -4,6 +4,7 @@ import { AdminModerationPage } from '../features/admin/AdminModerationPage';
 import { AuthPage } from '../features/auth/AuthPage';
 import { ProfilePage } from '../features/auth/ProfilePage';
 import { BuyerDashboardPage } from '../features/buyer/BuyerDashboardPage';
+import { ComparisonPage } from '../features/comparison/ComparisonPage';
 import { FoundationPage } from '../features/foundation/FoundationPage';
 import { NotFoundPage } from '../features/foundation/NotFoundPage';
 import { ListingDetailPage } from '../features/listings/ListingDetailPage';
@@ -16,6 +17,10 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <MarketplacePage />,
+  },
+  {
+    path: '/compare',
+    element: <ComparisonPage />,
   },
   {
     path: '/foundation',
