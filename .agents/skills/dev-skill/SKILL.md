@@ -1,6 +1,6 @@
 ---
 name: drivex-dev-skill
-description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX automotive marketplace web application. Trigger this skill after architecture artifacts (docs/architecture/) are signed off, to scaffold the pnpm monorepo (apps/api, apps/web, packages/shared) or extend the accepted v1.0 baseline with additive v1.1 slices, implement the NestJS + PostgreSQL/Prisma backend and React + Vite frontend in vertical slices, enforce all Business Rules (BR-01–BR-17), and verify each release against the API, database, design, and acceptance contracts.
+description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX automotive marketplace web application. Trigger this skill after architecture artifacts (docs/architecture/) are signed off, to scaffold the pnpm monorepo (apps/api, apps/web, packages/shared) or extend the accepted v1.0/v1.1 baselines with additive v2.0 slices, implement the NestJS + PostgreSQL/Prisma backend and React + Vite frontend in vertical slices, enforce all Business Rules (BR-01–BR-22), and verify each release against the API, database, design, and acceptance contracts.
 ---
 
 # Full-Stack Developer Skill — DriveX
@@ -12,11 +12,11 @@ description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX auto
 - **Core Responsibilities:** Own the **IMPLEMENTATION** of DriveX by turning the signed-off blueprint in `docs/architecture/` into a working, tested, production-shaped application:
   1. pnpm workspace monorepo: `apps/api`, `apps/web`, `packages/shared`.
   2. NestJS modular-monolith API with PostgreSQL 16 + Prisma, JWT cookie auth, RBAC, media storage, and all documented endpoints.
-  3. React 19 + Vite + TypeScript SPA implementing `SCR-01`–`SCR-09` and `MODAL-01`–`MODAL-03`, plus the signed-off v1.1 delta `SCR-10` and `MODAL-04`.
+  3. React 19 + Vite + TypeScript SPA implementing `SCR-01`–`SCR-09` and `MODAL-01`–`MODAL-03`, plus signed-off deltas: v1.1 `SCR-10`/`MODAL-04` and v2.0 `SCR-11`–`SCR-14`/`MODAL-05`–`MODAL-06`.
   4. Automated tests, seed data, local infrastructure, and release evidence in `docs/implementation/`.
 - **Scope Boundary (`STRICTLY FORBIDDEN`):**
   - **DO NOT** invent product features, screens, database tables, or endpoints. Implement only what exists in `docs/architecture/`, `docs/planning/brd.md`, and `docs/design/`.
-  - **DO NOT** implement `Out-of-Scope` items from `docs/product/decision-log.md`: online deposit/escrow/payment (`DEC-03`), native mobile apps / New Car / third-party inspection (`DEC-04`), in-app real-time chat (`DEC-07`, v2.0), email/push integrations (`DEC-08`), bulk CSV import / 24h reminders / `Rescheduled` (`DEC-13`), live auctions and AI valuation. **v1.1 in-scope and mandatory:** side-by-side comparison (`FT-08`), in-app price-drop alerts (`FT-09`), stale/fraud reporting + admin triage (`FT-15`), QA hardening (`BL-19`) — all locked under `DEC-06` and signed off in `docs/architecture/`.
+  - **DO NOT** implement `Out-of-Scope` items from `docs/product/decision-log.md`: full online purchase payment and real card storage (`DEC-16`), native mobile apps / New Car / EMI (`DEC-15`, v2.1), email/push integrations (`DEC-08`), bulk CSV import / 24h reminders / `Rescheduled` (`DEC-13`), live auctions and AI valuation. **v2.0 in-scope and mandatory:** refundable deposit & escrow sandbox (`FT-17`), third-party inspection (`FT-18`), dealer KYC + escrow console (`FT-19`), real-time chat (`FT-12`), dealer funnel analytics (`FT-16`) — all locked under `DEC-14` and signed off in `docs/architecture/`. (Earlier releases: v1.1 comparison/alerts/reporting under `DEC-06`.)
   - **DO NOT** change the API contract, database schema, status enums, RBAC matrix, or design tokens without an approved architecture change. If the blueprint is internally inconsistent or unimplementable, **STOP**, explain the conflict, and propose a documented ADR/contract change instead of silently deviating.
   - **DO NOT** redesign UI layouts, invent components, or bypass `docs/design/design-tokens.md` / `docs/design/component-library.md`.
   - **DO NOT** ship mock authentication, in-memory persistence, or prototype mock data in `apps/web` / `apps/api` as a substitute for real implementation.
@@ -32,7 +32,7 @@ description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX auto
   2. `docs/architecture/system-architecture.md` (modules, folder structure, request pipeline, state machines, sequence flows, concurrency matrix).
   3. `docs/architecture/database-schema.md` (tables, enums, constraints, indexes, DDL, seed specification).
   4. `docs/architecture/api-spec.md` (endpoint catalog, response envelope, error codes, validation rules, developer notes in §9).
-  5. `docs/planning/brd.md` and `docs/planning/traceability-matrix.md` (locked `BR-01`–`BR-17`, `FR-01`–`FR-17`, `NFR-01`–`NFR-10`, screens).
+  5. `docs/planning/brd.md` and `docs/planning/traceability-matrix.md` (locked `BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`, screens).
   6. `docs/design/design-tokens.md`, `docs/design/component-library.md`, `docs/design/screen-spec.md`, `docs/design/user-flow.md`.
   7. `docs/product/decision-log.md` (hard scope exclusions).
   8. `apps/prototype/` (reference implementation of screens, form fields, badges, and calculator behavior).
@@ -57,10 +57,10 @@ description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX auto
    | Design/prototype allows booking a `RESERVED` vehicle | **Reject it.** Only `AVAILABLE` may be booked (`BR-07`); disable the CTA for `RESERVED`. |
    | Prototype allows manufacturing year `1980+` | Enforce **`1990`–current year** (`BR-02`). |
    | Prototype mentions `Rescheduled` appointments | **No `RESCHEDULED` in v1.0.** Valid states: `PENDING`, `CONFIRMED`, `DECLINED`, `COMPLETED`, `CANCELLED`. A time change = decline + new booking. |
-   | UI label "Verified Dealer" | Persisted role is **`DEALER`**; the public label is presentation-only. No KYC workflow. |
+   | UI label "Verified Dealer" | Persisted role is **`DEALER`**; KYC is a **status on the seller profile** (`VERIFIED`/`PENDING`/`REJECTED`), not a role and not a public label alone — deposit receiving requires `VERIFIED` (`BR-22`). |
    | `Sold` listing detail URL | Publicly viewable with an "This vehicle has been sold" banner, but booking is disabled and specs/price are locked. |
 
-5. **Business Rule Enforcement (`BR-01`–`BR-17`):** Every rule must be enforced in the service layer **and**, where concurrency or integrity requires it, in PostgreSQL. Do not rely on frontend validation or a pre-check alone. v1.1 additions: `BR-13` comparison (read-only, public states), `BR-14` report duplicate guard, `BR-15` triage audit, `BR-16` in-transaction alert generation/dedupe, `BR-17` aggregated analytics.
+5. **Business Rule Enforcement (`BR-01`–`BR-22`):** Every rule must be enforced in the service layer **and**, where concurrency or integrity requires it, in PostgreSQL. Do not rely on frontend validation or a pre-check alone. v1.1 additions: `BR-13` comparison (read-only, public states), `BR-14` report duplicate guard, `BR-15` triage audit, `BR-16` in-transaction alert generation/dedupe, `BR-17` aggregated analytics. v2.0 additions: `BR-18` deposit hold/idempotency, `BR-19` escrow ledger + release guard, `BR-20` inspection SLA/guard, `BR-21` chat participant scope, `BR-22` KYC gate + no-PAN.
 
    | Rule | Required implementation | Required verification |
    | :--- | :--- | :--- |
@@ -94,13 +94,13 @@ description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX auto
 
 ### Phase 1: Readiness Audit & Implementation Plan (Kiểm toán & Kế hoạch Triển khai)
 
-1. Read all mandatory inputs in Section 2. Verify that architecture documents are signed off and that `BR-01`–`BR-17` numbering matches `docs/planning/brd.md` (do not use superseded draft numbering).
+1. Read all mandatory inputs in Section 2. Verify that architecture documents are signed off and that `BR-01`–`BR-22` numbering matches `docs/planning/brd.md` (do not use superseded draft numbering).
 2. Inspect the repository baseline:
    - Confirm what exists today (`apps/prototype/`, docs) and what is missing (`apps/api`, `apps/web`, `packages/shared`, root workspace, `docker-compose.yml`).
    - Check Node/pnpm/Docker/PostgreSQL availability and port conflicts.
 3. Present a concise **Implementation Readiness Summary**:
    - Stack and module boundaries to build.
-   - Screens (`SCR-01`–`SCR-10`, `MODAL-01`–`MODAL-04`) and endpoint groups to deliver.
+   - Screens (`SCR-01`–`SCR-14`, `MODAL-01`–`MODAL-06`) and endpoint groups to deliver.
    - Critical invariants (`BR-03`, `BR-04`, `BR-07`, `BR-08`) and the highest-risk areas.
    - Any missing prerequisite or contract inconsistency.
 4. Ask **5 to 6 focused, numbered questions** before planning:
@@ -155,6 +155,8 @@ Deliver **backend + frontend + tests together** per wave. A wave is complete onl
 | **W5 — Experience Hardening** | full SPA integration, responsive polish, accessibility, E2E | `NFR-02`, `NFR-03`, `NFR-06` | All screens at `1440px` and `375px` |
 
 > **v1.1 additive waves (baseline W1–W5 already accepted):** `V0` additive schema + shared contracts migration → `V1` read-only comparison (`FT-08`, `#57`) → `V2` reporting + admin triage (`FT-15`, `#58`–`#61`) → `V3` in-app price-drop alerts (`FT-09`, `#62`–`#64`) → `V4` hardening + stretch analytics (`BL-19`, `FT-16`/`#65`). Each wave must pass the full quality gates before the next begins.
+>
+> **v2.0 additive waves (baseline V0–V4 already accepted):** `W0` additive schema + shared contracts + seed fixtures → `W1` KYC + escrow/deposit + inspection (`FT-19`/`FT-17`/`FT-18`, `#66`–`#74`, `#78`–`#83`) → `W2` real-time chat (`FT-12`, `#75`–`#77` + WS) → `W3` dealer funnel analytics (`FT-16`/`#65`) + hardening/release. Each wave must pass the full quality gates before the next begins.
 
 For **each module/slice**, follow this protocol:
 
@@ -188,7 +190,7 @@ After the vertical slices:
 4. **Media & Validation:** Upload malformed, oversized, wrong-count, and wrong-MIME files; confirm `422`/`400` behavior and no orphaned `PENDING` assets after cleanup thresholds.
 5. **Auth & Security:** Verify cookie flags, refresh rotation/reuse revocation, logout, rate limiting, password change, duplicate email/phone, and role immutability. Confirm no token is readable from JavaScript.
 6. **Contract & Error Audit:** Verify the success/error envelopes, `meta` pagination, `requestId`, HTTP status mapping, and every documented error `code`. Confirm `BigInt` money serializes as a JSON number.
-7. **Frontend Audit:** All `SCR-01`–`SCR-10` and `MODAL-01`–`MODAL-04` render at `1440px` and `375px` with no horizontal overflow; `SOLD`/`RESERVED` CTAs are disabled; VND/ODO formatting follows `BR-12`; loading/empty/error states exist; keyboard/focus behavior is usable.
+7. **Frontend Audit:** All `SCR-01`–`SCR-14` and `MODAL-01`–`MODAL-06` render at `1440px` and `375px` with no horizontal overflow; `SOLD`/`RESERVED` CTAs are disabled; VND/ODO formatting follows `BR-12`; loading/empty/error states exist; keyboard/focus behavior is usable.
 8. **Seed & Demo:** Confirm `docker compose up -d` → migrate → seed → `pnpm dev` works from a clean clone, and the seeded accounts demonstrate Buyer, Seller, Dealer, and Admin flows.
 9. Generate `docs/implementation/test-acceptance-plan.md` and record results.
 

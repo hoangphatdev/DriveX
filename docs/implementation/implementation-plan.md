@@ -487,3 +487,91 @@ pnpm test:e2e
 
 **Phase 1 v1.1 sign-off:** User — `2026-12-14` (V0 authorization).
 **V0 completion:** Developer — `2026-12-14` (module evidence + quality gates green).
+
+---
+---
+
+# Part III — v2.0 Additive Implementation Plan (DRAFT)
+
+## 18. Document Control (v2.0)
+
+- **Plan Version:** `v2.0` — extends accepted baselines v1.0 (`v1.0.0`) and v1.1 (`v1.1.0`)
+- **Status:** `DRAFT — awaiting user approval of Phase 1 plan`
+- **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
+- **Prepared On:** `2026-12-14`
+- **Approved By:** `[pending user]`
+- **Upstream References:**
+  - `docs/architecture/tech-stack.md` (`LOCKED — Architect Signed-Off 2026-12-14`, `ADR-19`–`ADR-22`)
+  - `docs/architecture/system-architecture.md` §17–§19, `docs/architecture/database-schema.md` §13, `docs/architecture/api-spec.md` §12–§13
+  - `docs/planning/brd.md` (`BR-18`–`BR-22`, `FR-18`–`FR-23`, `NFR-11`–`NFR-14`)
+  - `docs/design/screen-spec.md` (`SCR-11`–`SCR-14`, `MODAL-05`–`MODAL-06`, `COMP-16`–`COMP-22`)
+  - `docs/product/decision-log.md` (`DEC-14`–`DEC-22`)
+
+## 19. Objective & Success Criteria (v2.0)
+
+- Extend the accepted v1.1 application with **additive only** capabilities: dealer KYC gate, refundable deposit + escrow (sandbox), third-party inspection, real-time listing chat, and dealer funnel analytics (`#65`).
+- **Success criteria:**
+  - [ ] Endpoints `#66`–`#83` + WS `/chat` implemented with exact method/path/status/envelope/error codes; `#1`–`#65` unchanged.
+  - [ ] `BR-18`–`BR-22` enforced in service layer + PostgreSQL; tests recorded.
+  - [ ] `NFR-11` exactly-once webhook, `NFR-12` chat p95 <1s/no-loss, `NFR-13` single terminal outcome, `NFR-14` append-only/no-PAN evidenced.
+  - [ ] Clean clone: install → DB up → migrate → seed → dev → v1.x + v2.0 journeys work.
+  - [ ] Zero out-of-scope surface (native, New Car, EMI, full purchase payment, real card storage, email/push).
+  - [ ] Module docs `escrow.md`, `inspections.md`, `chat.md`, `kyc-funnel-hardening.md` + final report signed off.
+
+## 20. Baseline Audit & Prerequisites (v2.0)
+
+| Area | Finding | Action |
+| :--- | :--- | :--- |
+| Architecture / BA / Design / Product | All signed off `2026-12-14` (`BR-01`–`BR-22`, `SCR-01`–`SCR-14`) | Source of truth |
+| Repository | v1.1 monorepo complete (65 contracted endpoints, 14 tables); `apps/prototype` read-only | **No re-scaffold**; additive only |
+| Dev Skill scope text | Stale: forbade deposit/chat/inspection, said "No KYC" | **Resolved `CH-08`**: updated `.agents/skills/dev-skill/SKILL.md` to v2.0-aware |
+| Node.js | Host `v26.15.0`; contract `>=20 <21` | Reuse local Node `20.20.2` (`CH-04`); PATH prefix per command |
+| pnpm / Docker / ports | pnpm `9.15.9` ✅; Docker CLI present, daemon may be down; ports free ✅ | `pnpm db:local` embedded PG16 fallback (`CH-06`) is acceptable locally |
+| WebSocket deps | none installed yet | Add `@nestjs/websockets` + `socket.io` (+ client `socket.io-client`) in W2 |
+
+## 21. v2.0 Waves & Exit Criteria
+
+| ID | Wave | Scope | Requirements | Exit Criteria | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `W0` | Additive foundation | Prisma migration: 6 enums, 5 tables, KYC columns, partial uniques/CHECKs; shared enums/constants/contracts; env (`PAYMENT_*`, `DEPOSIT_*`); seed fixtures (VERIFIED dealer, PENDING KYC, HELD deposit, SCHEDULED inspection, sample thread) | `BR-18`–`BR-22` enablers | Migration applies; constraints verified in DB; seed idempotent; typecheck/lint green | `[ ]` |
+| `W1` | KYC + escrow + inspection | Buy/deposit `#66`–`#71`, admin escrow `#82`–`#83`, inspection `#72`–`#74`, KYC `#78`–`#81`; `SCR-11`, `SCR-12`, `SCR-14`, `MODAL-05`/`06` | `FR-18`–`FR-20`, `FR-22`, `BR-18`–`BR-20`, `BR-22` | Hold idempotency, release guard, webhook exactly-once, KYC gate, RBAC — all tested; concurrency losers `409` | `[ ]` |
+| `W2` | Real-time chat | `#75`–`#77` REST + WS `/chat`, `SCR-13`, header badge | `FR-21`, `BR-21`, `NFR-12` | Participant-only access; persist-before-broadcast; reconnect refetch has no loss; thread closes on `Sold` | `[ ]` |
+| `W3` | Funnel + hardening/release | `#65` metrics (view→booking→deposit), a11y/overflow sweep of new screens, full gates, report + sign-off | `FR-23`, `BR-17` ext., `NFR-11`–`NFR-14` | All gates green twice; no regression on v1.x suites | `[ ]` |
+
+### 21.1 Dependency chain
+
+`W0 → W1 → W2 → W3`. W1 needs W0 schema + KYC gate before deposits; W2 is independent of W1 money flow but shares participant rules with listings; W3 needs deposit events from W1 for the funnel.
+
+## 22. Environment & Commands (v2.0)
+
+```bash
+export PATH=/tmp/opencode/node-v20.20.2-linux-x64/bin:$PATH
+pnpm install
+pnpm db:local          # embedded PG16 fallback (or docker compose up -d)
+pnpm db:deploy && pnpm db:seed
+pnpm dev               # API :3000 (+WS /chat), Web :5173
+pnpm typecheck && pnpm lint && pnpm build && pnpm test
+pnpm --filter @drivex/api test:e2e
+pnpm test:e2e
+```
+
+## 23. Risk Register (v2.0)
+
+| ID | Risk | Likelihood | Impact | Mitigation |
+| :--- | :--- | :---: | :---: | :--- |
+| `R-13` | Double release/refund under concurrency | Medium | High | Deposit row lock + terminal guard + partial unique (`NFR-13`) |
+| `R-14` | Webhook replay double-applies money | Medium | High | Unique `gateway_event_id` ledger insert (`ADR-20`) |
+| `R-15` | Chat message loss / auth leakage on WS | Medium | High | Cookie-JWT handshake, participant check, persist-before-broadcast, refetch-on-reconnect |
+| `R-16` | KYC gate bypass (deposit to unverified dealer) | Medium | High | Service check inside hold transaction (`BR-22`) |
+| `R-17` | Stale skill/prototype scope reintroduces v2.1 items | Low | High | `CH-08` scope update; contract-first review per wave |
+
+## 24. Change Control & Approval (v2.0)
+
+| Change ID | Description | Reason | Approved By | Date |
+| :--- | :--- | :--- | :--- | :--- |
+| `CH-08` | Dev Skill scope text updated to v2.0-aware | v1.1 text forbade now-locked deposit/chat/inspection and denied KYC | User ("đồng ý tất cả theo đề xuất") | 2026-12-14 |
+
+- [x] Developer confirms v2.0 plan, prerequisites, and wave order.
+- [ ] User approves the v2.0 plan and authorizes `W0 — Additive foundation`.
+
+**Phase 1 v2.0 sign-off:** `[pending user]` — `[date]`
