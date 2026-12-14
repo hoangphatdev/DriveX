@@ -38,3 +38,31 @@
 * **Business Rule Continuity:** `BR-01`–`BR-12` remain binding. Price edits still trigger `Pending Approval` re-moderation (`BR-04`); reports require a mandatory reason (`BR-05`); no hard-delete of listings or master data (`BR-10`).
 * **Target Market & Localization:** Vietnam market — VND currency, Vietnamese Provinces/Cities, Vietnam-specific used-car on-road fee formulas.
 * **Timeline & Resources:** Scope locked to Option A (`DEC-06`); delivery in vertical slices with QA gates after each slice.
+
+---
+
+# Part III — v2.0 Goals & Scope (Locked 2026-12-14)
+
+## 5. v2.0 SMART Goals
+* **G1 (Transaction Safety):** **≥30%** of confirmed test drives convert to a refundable deposit; **0** escrow releases before the related inspection is `COMPLETED`.
+* **G2 (Financial Integrity):** **100%** of deposit/escrow movements reconcile against a ledger; **0** unresolved disputes older than **7 days**; **no** real card data stored on DriveX systems.
+* **G3 (Vehicle Trust):** **≥80%** of deposit-paid listings have a completed third-party inspection within **48 hours**, with the result attached to the listing.
+* **G4 (Engagement):** median first seller reply in real-time chat **< 5 minutes**; dealer analytics show view → booking → deposit conversion per listing.
+
+## 6. v2.0 In-Scope
+1. **Transactions (`EP-06`):** refundable reservation deposit, escrow hold/release/refund, sandbox payment gateway integration, immutable ledger (`FT-17`, `BL-20`).
+2. **Inspection (`EP-06`):** third-party inspection booking, result upload and listing trust badge; release guard (`FT-18`, `BL-21`).
+3. **Admin Governance (`EP-05`):** dealer KYC, refund/dispute queue, escrow release authorization, chat moderation (`FT-19`, `BL-22`).
+4. **Communication (`EP-07`):** real-time Buyer–Seller messaging scoped to a listing (`FT-12`, `BL-23`).
+5. **Dealer Insight (`EP-08`):** view → booking → deposit conversion analytics (`FT-16`, `BL-24`, `Should-Have`).
+
+## 7. v2.0 Strictly Out-of-Scope
+* Native iOS/Android applications, New Car inventory, auto-loan EMI calculator (`DEC-15`, target v2.1).
+* Full online vehicle purchase payment; deposits only, final payment remains offline after inspection/handover.
+* AI valuation, live auctions, storage of real card numbers/PAN, third-party lending decisions.
+
+## 8. v2.0 Constraints
+* **Platform:** responsive web application only; WebSocket gateway is permitted for messaging.
+* **Payment:** sandbox gateway (VNPay/MoMo class) only in dev/demo; no real money and no card data persisted.
+* **Compliance:** dealer KYC required before receiving deposits; reason mandatory for every refund/dispute decision; audit trail immutable.
+* **Rule continuity:** `BR-01`–`BR-17` remain binding; v2.0 adds `BR-18`–`BR-22` additively.

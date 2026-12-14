@@ -23,3 +23,17 @@
 * **For Car Buyers (Guest & Registered Buyer):** Discover verified used cars with standardized specs and legal/inspection status, estimate total Vietnam on-road costs by province, compare 2–3 shortlisted vehicles side by side, receive in-app alerts when a wishlisted car drops in price, report stale/fraudulent listings, and book viewing/test-drive appointments in under 3 minutes.
 * **For Sellers / Dealerships (Individual Seller & Verified Dealer):** Publish listings rapidly using standardized Master Data templates, showcase active inventory on a public profile, manage test-drive appointments from one centralized dashboard, update availability status (`Available / Reserved / Sold`) in real time, and (stretch) view listing-performance metrics.
 * **For Platform Admins:** Enforce marketplace trust through mandatory pre-publication listing moderation (`100%` review gate), a report-triage queue with a 24-hour SLA and audit trail, and central maintenance of Makes, Models, Body Types, Provinces, and Vietnam on-road fee schedules.
+
+---
+
+# Part III — v2.0 Transaction & Trust Vision (Locked 2026-12-14)
+
+## 5. v2.0 Product Vision Statement
+> "For **Vietnamese used-car buyers, individual sellers and dealerships** who can find and book a car but still **fear paying a deposit to a stranger, hidden accident/flood history, and slow back-and-forth coordination**, **DriveX** is a **transaction-enabled automotive marketplace web platform** that **adds refundable reservation deposits with escrow, third-party inspection booking, real-time buyer–seller messaging and dealer conversion analytics on top of its verified listing and test-drive core**. Unlike **social-media classifieds and unmoderated marketplaces**, DriveX provides **protected payments, auditable inspection outcomes, and a single trusted workflow from discovery to handover**."
+
+## 6. v2.0 Core Value Proposition
+* **For Car Buyers:** Reserve a shortlisted car with a refundable deposit held in escrow, require a third-party inspection before release, message the seller in real time, and see verified inspection status on the listing.
+* **For Sellers / Dealerships:** Receive deposits without exposing bank/card data, manage inspection slots, reply to high-intent buyers instantly, and track view → booking → deposit conversion per listing.
+* **For Platform Admins:** Verify dealer KYC before deposits are accepted, hold/release/refund escrow with a complete audit trail, resolve disputes within 7 days, and moderate chat abuse.
+
+**v2.0 boundary:** web responsive only (`DEC-15`); native mobile, New Car inventory and EMI financing are deferred to v2.1.

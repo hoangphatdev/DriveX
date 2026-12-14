@@ -46,3 +46,25 @@
   * Outdated vehicle catalogs or regional fee rates causing inaccurate buyer estimates.
   * **v1.1:** Reports arriving outside the moderation queue with no SLA tracking or resolution history.
 * **Current Workarounds:** Reviewing unstructured listings manually via spreadsheets or chat without formal state-transition audit trails.
+
+---
+
+# Part III — v2.0 Persona Deltas
+
+## 4. Car Buyer — v2.0
+* **New Goals:** Reserve a shortlisted car with a small refundable deposit; require an independent inspection result before money is released; message the seller instantly; see inspection status on the listing.
+* **New Pain Points:** Fear of losing a deposit to a fake/stale listing; lack of accident/flood verification; slow phone/Zalo coordination; no visibility into whether a seller is legitimate.
+* **Current Workarounds:** Cash handover before viewing, informal photos from sellers, repeated phone calls to confirm availability.
+
+## 5. Individual Seller / Dealership Manager — v2.0
+* **New Goals:** Accept deposits without handling card data, schedule third-party inspection, reply to buyers in real time, and measure which listings convert to deposits.
+* **New Pain Points:** Deposits sent to personal accounts with no proof; buyers disappearing after a booking; no funnel visibility; KYC paperwork repeated manually.
+* **Current Workarounds:** Bank transfers with screenshots, manual appointment diaries, spreadsheet conversion tracking.
+
+## 6. Platform Administrator / Moderator — v2.0
+* **New Goals:** Verify dealer KYC before deposit acceptance, hold/release/refund escrow with reason and audit trail, resolve disputes within 7 days, and moderate chat abuse.
+* **New Pain Points:** No ledger to reconcile gateway settlements; disputed deposits without evidence; fraudulent dealers; abusive/off-platform scam messages.
+* **Current Workarounds:** Manual spreadsheet reconciliation and email-based dispute handling.
+
+## 7. External Inspector (non-user actor)
+* Receives booking requests, attends the vehicle, and uploads a structured result (accident/flood/ODO/fitness). The Platform Admin remains the accountable on-platform actor; the inspector has no buyer/seller permissions.
