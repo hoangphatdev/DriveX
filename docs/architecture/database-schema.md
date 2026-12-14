@@ -7,7 +7,7 @@
 - **ORM:** Prisma `6.x` (partial indexes/extensions via raw SQL migrations)
 - **Architecture Version:** v2.0 (v1.0/v1.1 Accepted + five additive tables and KYC columns)
 - **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
-- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-22`, `NFR-01`–`NFR-14`), `docs/architecture/tech-stack.md`, `docs/architecture/system-architecture.md`
+- **Upstream:** `docs/planning/prd.md` (`BR-01`–`BR-22`, `NFR-01`–`NFR-14`), `docs/architecture/tech-stack.md`, `docs/architecture/system-architecture.md`
 
 ### 1.1. Conventions
 
@@ -211,7 +211,7 @@ erDiagram
 | :--- | :--- | :--- |
 | `user_role` | `BUYER`, `INDIVIDUAL_SELLER`, `DEALER`, `ADMIN` | Guest is not persisted (`BR-09`) |
 | `seller_type` | `INDIVIDUAL`, `DEALERSHIP` | `DEALERSHIP` ⇔ `user_role = DEALER` |
-| `listing_status` | `DRAFT`, `PENDING_APPROVAL`, `REJECTED`, `AVAILABLE`, `RESERVED`, `SOLD` | Locked BRD §4.1 |
+| `listing_status` | `DRAFT`, `PENDING_APPROVAL`, `REJECTED`, `AVAILABLE`, `RESERVED`, `SOLD` | Locked PRD §4.1 |
 | `transmission` | `AT`, `MT` | |
 | `fuel_type` | `GASOLINE`, `DIESEL`, `HYBRID`, `ELECTRIC` | |
 | `media_status` | `PENDING`, `ATTACHED` | Orphan cleanup uses `PENDING` + age > 24h |

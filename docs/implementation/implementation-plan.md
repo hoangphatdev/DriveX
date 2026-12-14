@@ -14,7 +14,7 @@
   - `docs/architecture/system-architecture.md`
   - `docs/architecture/database-schema.md`
   - `docs/architecture/api-spec.md`
-  - `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`
+  - `docs/planning/prd.md`, `docs/planning/traceability-matrix.md`
   - `docs/design/design-tokens.md`, `docs/design/component-library.md`, `docs/design/screen-spec.md`, `docs/design/user-flow.md`
   - `docs/product/decision-log.md`
 
@@ -35,8 +35,8 @@ Deliver the DriveX v1.0 MVP as a production-shaped, locally runnable full-stack 
 | Area | Finding |
 | :--- | :--- |
 | Architecture inputs | All 4 files present and `LOCKED — Architect Signed-Off 2026-12-04` |
-| Business rules | `BRD` and traceability matrix present and locked (`BR-01`–`BR-12`) |
-| Design inputs | Tokens, component library, screen specs, and user flows present; some prototype/design copy conflicts with BRD/architecture |
+| Business rules | `PRD` and traceability matrix present and locked (`BR-01`–`BR-12`) |
+| Design inputs | Tokens, component library, screen specs, and user flows present; some prototype/design copy conflicts with PRD/architecture |
 | Prototype | `apps/prototype` present: React 18 + Vite 6, 9 screens, mock data (13 cars, 3 sellers), no backend |
 | Production apps | `apps/api`, `apps/web`, `packages/shared` created in M0 |
 | Workspace | Root `package.json`, `pnpm-workspace.yaml`, `docker-compose.yml`, `.env.example`, tooling config created |
@@ -89,14 +89,14 @@ Deliver the DriveX v1.0 MVP as a production-shaped, locally runnable full-stack 
 | `B-01` | Node 26 vs required Node 20 LTS | Runtime/toolchain parity | User/Dev | `Resolved — install Node 20 LTS (Q-02A); execute in M0` |
 | `B-02` | pnpm 9 missing | Cannot run mandated workspace commands | User/Dev | `Resolved — install pnpm 9 (Q-02A); execute in M0` |
 | `B-03` | Docker/PostgreSQL missing | Cannot run local DB migration/seed/tests | User/Dev | `Resolved — install Docker Compose + PostgreSQL 16 (Q-03A); execute in M0` |
-| `B-04` | Prototype/design copy conflicts with BRD | Risk of implementing wrong behavior | Dev | Resolved by locked conflict table below |
+| `B-04` | Prototype/design copy conflicts with PRD | Risk of implementing wrong behavior | Dev | Resolved by locked conflict table below |
 
 ### 3.4. Locked Contract Conflict Resolutions
 
 | Conflict | Implementation rule |
 | :--- | :--- |
-| `screen-spec`/`component-library`/`design-tokens` allow booking `Reserved` | **BRD wins:** only `AVAILABLE` is bookable; disable CTA for `RESERVED`; API returns conflict. |
-| `screen-spec`/prototype allow year `1980+` | **BRD wins:** enforce `1990`–current year. |
+| `screen-spec`/`component-library`/`design-tokens` allow booking `Reserved` | **PRD wins:** only `AVAILABLE` is bookable; disable CTA for `RESERVED`; API returns conflict. |
+| `screen-spec`/prototype allow year `1980+` | **PRD wins:** enforce `1990`–current year. |
 | Prototype/older templates mention `Rescheduled` | **Removed in v1.0:** valid appointment states are `PENDING`, `CONFIRMED`, `DECLINED`, `COMPLETED`, `CANCELLED`; a time change = decline + new booking. |
 | Prototype cancels only `Pending` on sale | **BRD/architecture win:** cancel both `PENDING` and `CONFIRMED` atomically (`BR-08`). |
 | Prototype duplicate check is date + slot | **Architecture wins:** at most one active (`PENDING`/`CONFIRMED`) appointment per buyer + listing; partial unique index. |
@@ -235,7 +235,7 @@ pnpm test:e2e
 ### 9.1. Assumptions
 
 - Architecture documents remain locked; any change requires an approved ADR/amendment.
-- The prototype is a reference only; BRD/architecture wins on conflicts.
+- The prototype is a reference only; PRD/architecture wins on conflicts.
 - Package names will be `@drivex/api`, `@drivex/web`, `@drivex/shared`.
 - Local development uses a Vite `/api` proxy so cookies remain same-site.
 - Seed data mirrors `database-schema.md` §8 and the prototype's master data, with demo accounts only when explicitly enabled.
@@ -383,7 +383,7 @@ Module delivery documents:
 - **Upstream References:**
   - `docs/architecture/tech-stack.md` (`LOCKED — Architect Signed-Off 2026-12-14`, `ADR-14`–`ADR-17`)
   - `docs/architecture/system-architecture.md` §14–§16, `docs/architecture/database-schema.md` §12, `docs/architecture/api-spec.md` §10–§11
-  - `docs/planning/brd.md` (`BR-13`–`BR-17`, `FR-13`–`FR-17`, `NFR-07`–`NFR-10`)
+  - `docs/planning/prd.md` (`BR-13`–`BR-17`, `FR-13`–`FR-17`, `NFR-07`–`NFR-10`)
   - `docs/design/screen-spec.md` (`SCR-10`, `MODAL-04`, deltas), `docs/design/component-library.md` (`COMP-11`–`COMP-15`)
   - `docs/product/decision-log.md` (`DEC-06`, `DEC-10`–`DEC-13`)
 
@@ -503,7 +503,7 @@ pnpm test:e2e
 - **Upstream References:**
   - `docs/architecture/tech-stack.md` (`LOCKED — Architect Signed-Off 2026-12-14`, `ADR-19`–`ADR-22`)
   - `docs/architecture/system-architecture.md` §17–§19, `docs/architecture/database-schema.md` §13, `docs/architecture/api-spec.md` §12–§13
-  - `docs/planning/brd.md` (`BR-18`–`BR-22`, `FR-18`–`FR-23`, `NFR-11`–`NFR-14`)
+  - `docs/planning/prd.md` (`BR-18`–`BR-22`, `FR-18`–`FR-23`, `NFR-11`–`NFR-14`)
   - `docs/design/screen-spec.md` (`SCR-11`–`SCR-14`, `MODAL-05`–`MODAL-06`, `COMP-16`–`COMP-22`)
   - `docs/product/decision-log.md` (`DEC-14`–`DEC-22`)
 

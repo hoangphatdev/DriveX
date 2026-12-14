@@ -13,7 +13,7 @@
   - `docs/architecture/system-architecture.md`
   - `docs/architecture/database-schema.md`
   - `docs/architecture/api-spec.md`
-  - `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`
+  - `docs/planning/prd.md`, `docs/planning/traceability-matrix.md`
   - `docs/design/design-tokens.md`, `docs/design/component-library.md`, `docs/design/screen-spec.md`, `docs/design/user-flow.md`
   - `docs/product/decision-log.md`
 
@@ -192,7 +192,7 @@ pnpm test
 
 - Architecture documents are signed off and treated as the source of truth.
 - Any API/schema/BR change requires an approved change note (ADR or architecture amendment) before code changes.
-- The prototype is a reference, not production code; `BRD`/architecture wins on conflicts.
+- The prototype is a reference, not production code; `PRD`/architecture wins on conflicts.
 - No new dependency may introduce an out-of-scope capability.
 
 | Change ID | Description | Reason | Approved By | Date |

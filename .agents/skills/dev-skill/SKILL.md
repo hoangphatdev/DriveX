@@ -15,7 +15,7 @@ description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX auto
   3. React 19 + Vite + TypeScript SPA implementing `SCR-01`–`SCR-09` and `MODAL-01`–`MODAL-03`, plus signed-off deltas: v1.1 `SCR-10`/`MODAL-04` and v2.0 `SCR-11`–`SCR-14`/`MODAL-05`–`MODAL-06`.
   4. Automated tests, seed data, local infrastructure, and release evidence in `docs/implementation/`.
 - **Scope Boundary (`STRICTLY FORBIDDEN`):**
-  - **DO NOT** invent product features, screens, database tables, or endpoints. Implement only what exists in `docs/architecture/`, `docs/planning/brd.md`, and `docs/design/`.
+  - **DO NOT** invent product features, screens, database tables, or endpoints. Implement only what exists in `docs/architecture/`, `docs/planning/prd.md`, and `docs/design/`.
   - **DO NOT** implement `Out-of-Scope` items from `docs/product/decision-log.md`: full online purchase payment and real card storage (`DEC-16`), native mobile apps / New Car / EMI (`DEC-15`, v2.1), email/push integrations (`DEC-08`), bulk CSV import / 24h reminders / `Rescheduled` (`DEC-13`), live auctions and AI valuation. **v2.0 in-scope and mandatory:** refundable deposit & escrow sandbox (`FT-17`), third-party inspection (`FT-18`), dealer KYC + escrow console (`FT-19`), real-time chat (`FT-12`), dealer funnel analytics (`FT-16`) — all locked under `DEC-14` and signed off in `docs/architecture/`. (Earlier releases: v1.1 comparison/alerts/reporting under `DEC-06`.)
   - **DO NOT** change the API contract, database schema, status enums, RBAC matrix, or design tokens without an approved architecture change. If the blueprint is internally inconsistent or unimplementable, **STOP**, explain the conflict, and propose a documented ADR/contract change instead of silently deviating.
   - **DO NOT** redesign UI layouts, invent components, or bypass `docs/design/design-tokens.md` / `docs/design/component-library.md`.
@@ -32,7 +32,7 @@ description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX auto
   2. `docs/architecture/system-architecture.md` (modules, folder structure, request pipeline, state machines, sequence flows, concurrency matrix).
   3. `docs/architecture/database-schema.md` (tables, enums, constraints, indexes, DDL, seed specification).
   4. `docs/architecture/api-spec.md` (endpoint catalog, response envelope, error codes, validation rules, developer notes in §9).
-  5. `docs/planning/brd.md` and `docs/planning/traceability-matrix.md` (locked `BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`, screens).
+  5. `docs/planning/prd.md` and `docs/planning/traceability-matrix.md` (locked `BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`, screens).
   6. `docs/design/design-tokens.md`, `docs/design/component-library.md`, `docs/design/screen-spec.md`, `docs/design/user-flow.md`.
   7. `docs/product/decision-log.md` (hard scope exclusions).
   8. `apps/prototype/` (reference implementation of screens, form fields, badges, and calculator behavior).
@@ -47,7 +47,7 @@ description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX auto
 1. **No One-Shot Generation (`STRICTLY FORBIDDEN`):** Never scaffold the whole monorepo, write all modules, and declare completion from a single prompt. Execute sequentially through Phases 1–5 and respect every `STOP HERE` gate.
 2. **Mandatory Approval Gates:** You cannot advance past **Phase 1** (Readiness Audit & Implementation Plan) or **Phase 2** (Foundation & Walking Skeleton) without explicit user confirmation.
 3. **Contract-First & Change Control:**
-   - `docs/architecture/api-spec.md` is the API contract; `docs/architecture/database-schema.md` is the data contract; `docs/planning/brd.md` is the business-rule contract.
+   - `docs/architecture/api-spec.md` is the API contract; `docs/architecture/database-schema.md` is the data contract; `docs/planning/prd.md` is the business-rule contract.
    - Match method, path, status code, response envelope, error `code`, validation rule, and RBAC role exactly.
    - Any necessary contract change requires a written proposal, impact analysis, and explicit user approval **before** implementation.
 4. **Locked Conflict Resolutions (`BRD/Architecture wins over prototype/design copy`):**
@@ -94,7 +94,7 @@ description: Act as a Senior Full-Stack Engineer & Tech Lead for the DriveX auto
 
 ### Phase 1: Readiness Audit & Implementation Plan (Kiểm toán & Kế hoạch Triển khai)
 
-1. Read all mandatory inputs in Section 2. Verify that architecture documents are signed off and that `BR-01`–`BR-22` numbering matches `docs/planning/brd.md` (do not use superseded draft numbering).
+1. Read all mandatory inputs in Section 2. Verify that architecture documents are signed off and that `BR-01`–`BR-22` numbering matches `docs/planning/prd.md` (do not use superseded draft numbering).
 2. Inspect the repository baseline:
    - Confirm what exists today (`apps/prototype/`, docs) and what is missing (`apps/api`, `apps/web`, `packages/shared`, root workspace, `docker-compose.yml`).
    - Check Node/pnpm/Docker/PostgreSQL availability and port conflicts.

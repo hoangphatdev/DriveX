@@ -9,7 +9,7 @@
 - **Executed On:** `[YYYY-MM-DD]`
 - **Environment:** `[Local Docker / Staging]`
 - **Upstream Contracts:**
-  - `docs/planning/brd.md` (`BR-01`–`BR-12`, `NFR-01`–`NFR-06`)
+  - `docs/planning/prd.md` (`BR-01`–`BR-12`, `NFR-01`–`NFR-06`)
   - `docs/architecture/api-spec.md` (endpoints, envelopes, error codes)
   - `docs/architecture/database-schema.md` (constraints, indexes, seed)
   - `docs/design/screen-spec.md` (`SCR-01`–`SCR-09`, `MODAL-01`–`MODAL-03`)

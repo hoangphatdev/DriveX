@@ -1,6 +1,6 @@
 # User Journey Maps: DriveX
 
-> **Scope Alignment:** Mapped strictly to locked `v1.0` MVP workflows across `SCR-01`–`SCR-09`, `MODAL-01`–`MODAL-03`, and Business Rules `BR-01`–`BR-12` in `docs/planning/brd.md`.
+> **Scope Alignment:** Mapped strictly to locked `v1.0` MVP workflows across `SCR-01`–`SCR-09`, `MODAL-01`–`MODAL-03`, and Business Rules `BR-01`–`BR-12` in `docs/planning/prd.md`.
 
 ---
 

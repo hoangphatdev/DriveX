@@ -10,7 +10,7 @@
 - **Prepared On:** `2026-12-11`
 - **Approved By:** User — `Tiếp tục phase 3` (2026-12-11)
 - **Upstream Contracts:**
-  - `docs/planning/brd.md` (`FR-01`–`FR-12`, `BR-01`–`BR-12`, `NFR-01`–`NFR-06`)
+  - `docs/planning/prd.md` (`FR-01`–`FR-12`, `BR-01`–`BR-12`, `NFR-01`–`NFR-06`)
   - `docs/planning/traceability-matrix.md`
   - `docs/architecture/api-spec.md`
   - `docs/architecture/database-schema.md`
@@ -162,7 +162,7 @@ Phase 4 (regression + release gate) has **not** been executed; no release verdic
 - **Status:** `APPROVED — Phase 1 audit approved by user 2026-12-15; Phase 3 execution pending strategy approval`
 - **Prepared By:** Senior QA Engineer & Test Lead
 - **Upstream Contracts:**
-  - `docs/planning/brd.md` (`FR-01`–`FR-23`, `BR-01`–`BR-22`, `NFR-01`–`NFR-14`)
+  - `docs/planning/prd.md` (`FR-01`–`FR-23`, `BR-01`–`BR-22`, `NFR-01`–`NFR-14`)
   - `docs/planning/traceability-matrix.md` (v2.0 RTM-20…24)
   - `docs/architecture/api-spec.md` §12 (`#65`–`#83` + WS `/chat`), `docs/architecture/database-schema.md` §13
   - `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`, `MODAL-01`–`MODAL-06`)

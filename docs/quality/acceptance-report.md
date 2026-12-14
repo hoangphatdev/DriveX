@@ -9,7 +9,7 @@
 - **Report Date:** `2026-12-11`
 - **Prepared By:** Senior QA Engineer & Test Lead
 - **Status:** `READY FOR SIGN-OFF`
-- **Upstream Contracts:** `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`, `docs/architecture/api-spec.md`, `docs/architecture/database-schema.md`, `docs/design/screen-spec.md`
+- **Upstream Contracts:** `docs/planning/prd.md`, `docs/planning/traceability-matrix.md`, `docs/architecture/api-spec.md`, `docs/architecture/database-schema.md`, `docs/design/screen-spec.md`
 - **Supporting Artifacts:** `docs/quality/baseline-audit-v1.0.md`, `docs/quality/test-strategy.md`, `docs/quality/test-traceability-matrix.md`, `docs/quality/defect-log.md`, `docs/quality/performance-report.md`, `docs/quality/release-gate.md`
 
 ---

@@ -1,8 +1,8 @@
 # Requirements Traceability Matrix (RTM): DriveX
 
-> **Purpose:** Guarantees 100% end-to-end alignment across **Week 1 (PO)**, **Week 2 (UI/UX Design & Prototype)**, and **Week 3 (BA / BRD)** before handing off to **Week 4 (System Architecture)**.
+> **Purpose:** Guarantees 100% end-to-end alignment across **Week 1 (PO)**, **Week 2 (UI/UX Design & Prototype)**, and **Week 3 (BA / PRD)** before handing off to **Week 4 (System Architecture)**.
 
-| RTM ID     | Product Goal (`docs/product`) | Feature ID (`feature-list.md`)          | Business Rules (`brd.md`) | Functional Req & Story (`brd.md`) | Design Screen / Comp (`docs/design`)    |      MVP Status       |
+| RTM ID     | Product Goal (`docs/product`) | Feature ID (`feature-list.md`)          | Business Rules (`prd.md`) | Functional Req & Story (`prd.md`) | Design Screen / Comp (`docs/design`)    |      MVP Status       |
 | :--------- | :---------------------------- | :-------------------------------------- | :------------------------ | :-------------------------------- | :-------------------------------------- | :-------------------: |
 | **RTM-01** | Goal 2: Supply Quality        | `FT-01`: User Registration & Auth       | `BR-01`                   | `FR-01` / `US-01`                 | `SCR-03`, `COMP-01`                     |   `In-Scope (v1.0)`   |
 | **RTM-02** | Goal 2: Supply Quality        | `FT-02`: Seller / Showroom Profile      | `BR-01`                   | `FR-01` / `US-02`                 | `SCR-02`, `SCR-05`                      |   `In-Scope (v1.0)`   |

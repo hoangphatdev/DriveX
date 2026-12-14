@@ -5,7 +5,7 @@
 These standards define how DriveX source code is structured, written, reviewed, and verified. They are binding for `apps/api`, `apps/web`, `packages/shared`, and all infrastructure files. When this document conflicts with `docs/architecture/`, the architecture contract wins; raise a change request instead of silently diverging.
 
 - **Stack:** Node.js 20 LTS, pnpm 9 workspace, NestJS 11, PostgreSQL 16, Prisma 6, React 19, Vite 7, TypeScript 5, Tailwind CSS 4.
-- **Source of truth:** `docs/architecture/api-spec.md`, `docs/architecture/database-schema.md`, `docs/planning/brd.md`, `docs/design/design-tokens.md`.
+- **Source of truth:** `docs/architecture/api-spec.md`, `docs/architecture/database-schema.md`, `docs/planning/prd.md`, `docs/design/design-tokens.md`.
 - **Language:** Code, identifiers, comments, commits, and engineering docs in English; UI copy follows `docs/design/`.
 
 ---

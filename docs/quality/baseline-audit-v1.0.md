@@ -12,7 +12,7 @@
 - **QA Verdict:** `NOT ISSUED` (baseline audit only; no release execution in this run)
 - **Prepared By:** Senior QA Engineer & Test Lead (`drivex-qa-skill`)
 - **Upstream Contracts:**
-  - `docs/planning/brd.md`
+  - `docs/planning/prd.md`
   - `docs/planning/traceability-matrix.md`
   - `docs/architecture/api-spec.md`
   - `docs/architecture/database-schema.md`
