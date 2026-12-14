@@ -2,7 +2,7 @@
 
 ## 1. Global Sitemap (Information Architecture)
 
-> **Traceability:** All screens (`SCR-01` through `SCR-09`) map directly to locked MVP v1.0 features (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`).
+> **Traceability:** `SCR-01`–`SCR-09` map to the accepted v1.0 features (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`). The v1.1 delta adds `SCR-10` (`FT-08`/`BR-13`) and `MODAL-04` (`FT-15`/`BR-14`) plus extensions to `SCR-02`, `SCR-05`, `SCR-06`, `SCR-08`. No screen exists for `FT-12` (v2.0) or `FT-16` (stretch).
 
 ```mermaid
 flowchart TD
@@ -83,4 +83,49 @@ flowchart LR
     AD6 --> AD7["Add / Edit Makes, Models, Body Types, Provinces & VN Fee Rates"]
     AD7 --> AD8{"Deactivate Existing Record?"}
     AD8 -- "Yes" --> AD9["Set Inactive (No Hard-Delete; Historical Listings Preserved)"]
+
+---
+
+## 5. v1.1 Flow 1 — Buyer Comparison (`FT-08`, `BR-13`, `FR-13`)
+
+```mermaid
+flowchart LR
+    C1["SCR-01 / SCR-05: select 2–3 public listings"] --> C2{"Selection 2–3 and Available/Reserved only?"}
+    C2 -- "No" --> C3["Block: min 2 / max 3, public states only"]
+    C2 -- "Yes" --> C4["SCR-10: Comparison table (COMP-11)"]
+    C4 --> C5["Choose one shared Province for all on-road estimates (BR-06)"]
+    C5 --> C6{"A compared car becomes Sold?"}
+    C6 -- "Yes" --> C7["Show Sold overlay badge + disable booking CTA"]
+    C6 -- "No" --> C8["Review specs, price deltas, shared-province cost"]
+```
+
+## 6. v1.1 Flow 2 — Stale/Fraud Report & Admin Triage (`FT-15`, `BR-14`, `BR-15`)
+
+```mermaid
+flowchart LR
+    R1["Buyer on SCR-02"] --> R2["Click 'Report this listing' -> MODAL-04 (COMP-13)"]
+    R2 --> R3{"Authenticated + mandatory category + no Open report?"}
+    R3 -- "No" --> R4["Prompt login / show validation or existing report status"]
+    R3 -- "Yes" --> R5["Report Open; 24h SLA starts"]
+    R5 --> R6["Admin SCR-08 Reports tab -> COMP-14 drawer"]
+    R6 --> R7{"Resolution"}
+    R7 -- "Dismiss" --> R8["Resolved + audit entry"]
+    R7 -- "Requeue for moderation" --> R9["Listing -> Pending Approval; Resolved + audit"]
+    R7 -- "Reject listing" --> R10["Require reason (BR-05); Listing -> Rejected; Seller sees COMP-15"]
+```
+
+## 7. v1.1 Flow 3 — Price-Drop Alert (`FT-09`, `BR-16`)
+
+```mermaid
+flowchart LR
+    P1["Seller edits Asking Price on SCR-07"] --> P2["Listing -> Pending Approval (BR-04)"]
+    P2 --> P3{"Admin approves decrease?"}
+    P3 -- "No (rejected / unchanged)" --> P4["No alert"]
+    P3 -- "Yes, returns to Available" --> P5["Create Unread alert for wishlisting buyers (COMP-12)"]
+    P5 --> P6{"Existing Unread alert for same change?"}
+    P6 -- "Yes" --> P7["Suppress duplicate"]
+    P6 -- "No" --> P8["Badge + deep link on SCR-05 / nav; buyer opens -> Read (G3 KPI)"]
+```
+
+> **Prototype scope note:** these flows are specification-only in this release. `apps/prototype/` remains the accepted v1.0 walkthrough and is intentionally unchanged.
 ```

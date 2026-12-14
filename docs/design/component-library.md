@@ -1,6 +1,6 @@
 # Component Library Specification: DriveX
 
-> **Scope Guardrail:** Every component strictly implements locked MVP v1.0 requirements (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`). Out-of-Scope items (`FT-08` Comparison, `FT-09` Price Alerts, `FT-12` Chat, `FT-15` Fraud Reports, Online Escrow) are excluded.
+> **Scope Guardrail:** Components `COMP-01`–`COMP-10` implement the accepted v1.0 baseline (`FT-01`–`FT-07`, `FT-10`, `FT-11`, `FT-13`, `FT-14`). The v1.1 delta (`COMP-11`–`COMP-15`) implements only product-locked `FT-08`, `FT-09`, `FT-15` and stretch `FT-16`. Still excluded: `FT-12` chat (v2.0), online escrow, native apps. Prototype code is intentionally **not** changed in this release — this library is the specification for downstream implementation.
 
 ---
 
@@ -92,3 +92,36 @@
 * **Purpose:** Support 100% pre-publication listing review (`FT-13`) and non-destructive Master Data administration (`FT-14`).
 * **Moderation Row (`ModerationRow`):** Thumbnail, Title, Seller Type & Name, Price (VND), ODO, Submitted timestamp, *Inspect Full Listing* button, **Approve** (`Available`), and **Reject** (opens mandatory rejection reason modal).
 * **Master Data Table:** Tabs for *Makes & Models*, *Body Types*, and *Provinces & Vietnam Fee Parameters*. Includes *Add / Edit* and *Active / Inactive* soft-toggle (never hard-deletes records referenced by existing listings).
+
+---
+
+## 4. v1.1 Component Delta (`COMP-11`–`COMP-15`)
+
+### `COMP-11`: Vehicle Comparison Table (`BR-13`, `FR-13`)
+* **Purpose:** Side-by-side decision support for 2–3 public listings on `SCR-10`.
+* **Elements:** Shared **Province/City** selector applied to every column; aligned rows for Asking Price, Year, ODO, Transmission, Fuel, Body Type, Province, Legal/Inspection Status, and On-Road Cost Estimate (`BR-06` formula).
+* **Rules:** Only `Available`/`Reserved` listings selectable; <2 or >3 blocked; `Sold` column uses `--comparison-sold-overlay` with a `Sold` badge and disabled *Book Test Drive*; prices use `tabular-nums` VND (`BR-12`).
+
+### `COMP-12`: Price-Drop Alert Badge & Toast (`BR-16`, `FR-16`)
+* **Purpose:** Retention surface on `SCR-05` / global nav (`COMP-01`).
+* **Elements:** Unread count badge using `--color-alert-unread`; toast/card showing old price → new price in `--color-price-drop`, vehicle thumbnail, and deep link to `SCR-02`.
+* **Rules:** One alert per approved price change; dedupe while unread; never shown for `Sold`/non-public listings; `Sold` wishlist items keep their `Sold` badge (`BR-11`).
+
+### `COMP-13`: Report Listing Modal / `MODAL-04` (`BR-14`, `FR-14`)
+* **Purpose:** Mandatory-category report submission from `SCR-02`.
+* **Elements:** Radio/category picker (`Stale / Sold elsewhere`, `Wrong specs or photos`, `Suspected fraud`), optional note field, Submit and Cancel.
+* **Rules:** Category required (free text alone blocked, `BR-05`); duplicate `Open` report shows the existing status instead of a second form; Guest is prompted to sign in.
+
+### `COMP-14`: Admin Report Queue Row & Resolution Drawer (`BR-15`, `FR-15`)
+* **Purpose:** Triage surface inside `SCR-08` Reports tab.
+* **Elements:** Row with vehicle, reporter, category, note, submitted timestamp and SLA indicator (24h); drawer with listing preview and actions `Dismiss`, `Requeue for moderation`, `Reject listing` (mandatory reason via `MODAL-02`), plus read-only audit fields (actor, timestamp, action, reason).
+* **Rules:** `Open`/`Resolved` use report status tokens; reason required for `Reject listing`; no delete control (`BR-10`).
+
+### `COMP-15`: Seller Report Outcome Banner (`BR-15`)
+* **Purpose:** Surfaces the Admin resolution reason to the owning Seller on `SCR-06`.
+* **Elements:** Inline banner above the affected listing row with resolution label and reason text.
+* **Rules:** Read-only; `Requeue` shows the listing back in `Pending Approval`; `Reject listing` shows `Rejected` reason (`BR-05`).
+
+### Extensions to existing components
+* `COMP-01`: add *Reports* badge for Admin and *Price alerts* badge for Buyer — count only, no new navigation role.
+* `COMP-04`: add `Open` / `Resolved` report badge variants using v1.1 tokens.

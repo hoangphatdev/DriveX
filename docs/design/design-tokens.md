@@ -84,3 +84,20 @@
 * **Mobile Web (`375px` / `< 768px`):** Single-column spacious card feed, slide-over filter drawer, stacked gallery & spec table, sticky bottom action bar on `SCR-02` for *Book Test Drive*.
 * **Tablet (`768px – 1023px`):** 2-column car grid, collapsible filter drawer.
 * **Desktop (`1440px` / `>= 1024px`, max container `1280px`):** Persistent `280px` left filter sidebar + 2–3 column spacious `CarCard` grid; 65%/35% two-column layout on `SCR-02`.
+
+---
+
+## 5. v1.1 Additive Tokens (Design Delta — Specification Only)
+
+> All v1.0 tokens above remain unchanged. These tokens serve the v1.1 comparison, reporting and retention flows (`BR-13`–`BR-16`). The prototype is intentionally **not** updated in this release; tokens are documentation-only until implementation.
+
+| Token Name | Value | Usage / Domain Mapping |
+| :--- | :--- | :--- |
+| `--status-report-open` | bg `#FEF3C7` · text `#92400E` · border `#FDE68A` | Report `Open` in Admin queue (`BR-14`) |
+| `--status-report-resolved` | bg `#DCFCE7` · text `#166534` · border `#BBF7D0` | Report `Resolved` with audit trail (`BR-15`) |
+| `--color-alert-unread` | `#1E3A8A`, indicator dot `#0284C7` | Unread in-app price-drop badge (`BR-16`) |
+| `--color-price-drop` | `#059669` | New lower price (`old → new`) in alert and comparison delta |
+| `--comparison-divider` | `#E2E8F0` | Column separators in the 2–3 vehicle comparison table |
+| `--comparison-sold-overlay` | `#F1F5F9` / `#475569` | `Sold` column treatment with disabled booking (`BR-13`) |
+
+**Unchanged rules reaffirmed:** Inter family; `tabular-nums` mandatory for VND/ODO/year/cost; compact VND on cards vs exact VND on detail/estimator; 4px spacing grid; `8px` controls / `12px` panels / `9999px` pills; 1440px & 375px responsive targets (`NFR-09`).
