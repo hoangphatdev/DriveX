@@ -313,3 +313,17 @@ QA-verified) and the remaining documentation defects were closed:
 | ID | Defect | Risk Accepted | Approver | Mitigation | Target Fix | Expiry |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | — | — | None issued | — | — | — | — |
+
+---
+
+## 6. v2.0 Baseline Audit Evidence Gaps (2026-12-15, Phase 1)
+
+Pre-registered during the v2.0 `BASELINE_AUDIT` (target `v2.0.0 @ 0cebb65`). These are **evidence gaps**, not confirmed product defects; each closes only when the regression test in Phase 3 passes.
+
+| ID | Title | Severity | Priority | Requirements | Status | Regression Test (planned) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `DEF-011` | No parallel race test for deposit hold/release (`BR-18/19`, `NFR-13`) | High | P0 | `BR-18`, `BR-19`, `NFR-13` | Open — evidence gap | QA-added API e2e: parallel holds → exactly one `HELD`; parallel release/refund → exactly one terminal |
+| `DEF-012` | No API test for KYC submit/decide happy + reject-reason paths (`#79/#81`) | High | P1 | `BR-22`, `FR-22` | Open — evidence gap | QA-added API e2e: submit → approve; reject without reason `400` |
+| `DEF-013` | No WS protocol test (bad-token handshake, non-participant send, rate limit) | Medium | P1 | `BR-21`, `NFR-12` | Open — evidence gap | QA-added gateway integration test with socket.io-client |
+| `DEF-014` | No negative inspection cases (book without `HELD`, double result) | Medium | P1 | `BR-20`, `FR-20` | Open — evidence gap | QA-added API e2e cases |
+| `DEF-015` | Funnel `views` counts raw events (no dedupe window) | Low | P2 | `BR-17`, `FR-23` | Open — accepted limitation candidate | Document in acceptance report; dedupe is a v2.1 candidate |
