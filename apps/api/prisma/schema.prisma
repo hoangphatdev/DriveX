@@ -258,6 +258,8 @@ model CarListing {
   exteriorColor     String?       @map("exterior_color") @db.VarChar(50)
   origin            String?       @db.VarChar(100)
   askingPrice       BigInt        @map("asking_price")
+  /// `CH-07`/`BR-16`: last approved price before a critical price edit, cleared on approval.
+  previousAskingPrice BigInt?     @map("previous_asking_price")
   legalStatus       String        @map("legal_status")
   status            ListingStatus @default(DRAFT)
   rejectionReason   String?       @map("rejection_reason")

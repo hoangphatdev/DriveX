@@ -826,7 +826,7 @@ model CarListing {
 
 ## 12. v1.1 Additive Schema (Two New Tables)
 
-No v1.0 table or enum is altered. `listing_status` and `appointment_status` remain exactly as defined in §3; report and alert states are new, independent enums.
+`listing_status` and `appointment_status` remain exactly as defined in §3; report and alert states are new, independent enums. **`CH-07`** adds one nullable column to `car_listings`: `previous_asking_price BIGINT` (migration `20261214113107_previous_asking_price`), set when a Seller critically edits `asking_price` on an `AVAILABLE`/`RESERVED` listing and cleared on Admin approval. No v1.0 enum, constraint, or endpoint is altered.
 
 ### 12.1 ERD delta
 
@@ -947,3 +947,4 @@ CREATE INDEX idx_alerts_buyer_status ON price_drop_alerts (buyer_id, status, cre
 | `BR-15` triage/audit | `resolution_action/reason/resolved_by/resolved_at`, no DELETE |
 | `BR-16` alert dedupe | `uq_alert_unread_per_event`, `approval_event_id`, `ck_alert_price_drop` |
 | `NFR-08` latency | Insert in the same approval transaction (`ADR-17`) |
+| `BR-16` old price source | `car_listings.previous_asking_price` (`CH-07`), cleared on approval |

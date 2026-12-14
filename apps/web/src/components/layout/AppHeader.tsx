@@ -1,6 +1,17 @@
-import { CarFront, Heart, LayoutDashboard, LogIn, LogOut, Store, UserRound } from 'lucide-react';
-import type { ReactElement } from 'react';
+import {
+  Bell,
+  CarFront,
+  Heart,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Store,
+  UserRound,
+} from 'lucide-react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router';
+import type { UnreadAlertCountDto } from '@drivex/shared';
+import { apiGet } from '../../lib/api-client';
 import { useAuth } from '../../features/auth/auth-context';
 
 const ROLE_LABELS = {
@@ -17,6 +28,25 @@ function isSellerRole(role: string | undefined): boolean {
 export function AppHeader(): ReactElement {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
+
+  useEffect(() => {
+    if (user?.role !== 'BUYER') {
+      setUnreadAlerts(0);
+      return;
+    }
+    let active = true;
+    apiGet<UnreadAlertCountDto>('/notifications/unread-count')
+      .then((result) => {
+        if (active) setUnreadAlerts(result.count);
+      })
+      .catch(() => {
+        if (active) setUnreadAlerts(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   async function handleLogout(): Promise<void> {
     navigate('/');
@@ -49,8 +79,17 @@ export function AppHeader(): ReactElement {
             Bán xe
           </Link>
           {user?.role === 'BUYER' ? (
-            <Link to="/buyer" className="px-3 py-2 transition hover:text-primary-600">
+            <Link to="/buyer" className="inline-flex items-center gap-1.5 px-3 py-2 transition hover:text-primary-600">
               Xe đã lưu
+              {unreadAlerts > 0 && (
+                <span
+                  aria-label={`${unreadAlerts} thông báo giảm giá chưa đọc`}
+                  className="tabular inline-flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-600"
+                >
+                  <Bell className="size-3" aria-hidden="true" />
+                  {unreadAlerts}
+                </span>
+              )}
             </Link>
           ) : (
             <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
