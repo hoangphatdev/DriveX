@@ -190,6 +190,13 @@ export class ListingsService {
       });
     }
 
+    // `CH-10`: count public detail views for the dealer funnel (#65); never count owner/admin self-views.
+    if (!isOwner && !isAdmin && PUBLICLY_VIEWABLE_STATUSES.includes(listing.status)) {
+      await this.prisma.listingView.create({
+        data: { listingId: listing.id, viewerKey: viewer?.sub ?? 'anonymous' },
+      });
+    }
+
     const isWishlisted =
       viewer?.role === 'BUYER'
         ? Boolean(

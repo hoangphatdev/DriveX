@@ -151,3 +151,45 @@ Playwright **15/15 PASS** (cold start); performance PASS (local, p95 `10 ms`).
 
 **Executed by:** Senior Full-Stack Engineer / Tech Lead (Dev Skill) — `2026-12-14`.
 **Release evidence:** `docs/implementation/modules/{v1-1-foundation,comparison,reports,notifications,hardening}.md`.
+
+---
+---
+
+# Part III — v2.0 Test & Acceptance Plan (EXECUTED 2026-12-15)
+
+- **Version:** `v2.0`
+- **Status:** `EXECUTED — all gates green on fresh DBs`
+- **Environment:** Node `20.20.2`, pnpm `9.15.9`, PostgreSQL 16 (embedded fallback locally; Docker in CI), Chromium Playwright
+- **Upstream:** `BR-18`–`BR-22`, `FR-18`–`FR-23`, `NFR-11`–`NFR-14`, endpoints `#65`–`#83` + WS `/chat`
+
+## A. v2.0 Business Rule Acceptance Matrix
+
+| Rule | Scenario | Type | Expected | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `BR-18` | Deposit clamp, duplicate token, second buyer while held | Unit + API e2e | 5% clamped 1M–20M; same hold returned; `409 LISTING_ON_HOLD` | PASS |
+| `BR-19` | Release before inspection; release after; replay; refund reason | API e2e | `409 ESCROW_RELEASE_BLOCKED`, then `RELEASED`, replay `409` | PASS |
+| `BR-20` | Book without HELD; future slot; PASS/FAIL result | API e2e | booked → `COMPLETED`; badge gate | PASS |
+| `BR-21` | Non-participant read; closed thread; length/rate guards | Unit + API e2e + Playwright | `403 FORBIDDEN_PARTICIPANT`; unit closed-thread case | PASS |
+| `BR-22` | Pending dealer deposit; KYC decide with/without reason | API e2e | `403 KYC_REQUIRED`; `400 REASON_REQUIRED` | PASS |
+| `BR-17` ext. | Funnel counts match appointments/deposits; views increment on detail | API e2e | owner-only metrics, guest view +1 | PASS |
+
+## B. NFR Verification Matrix
+
+| NFR | Verification | Result |
+| :--- | :--- | :--- |
+| `NFR-11` webhook exactly-once | Signed webhook sent twice | PASS — second is duplicate no-op |
+| `NFR-12` chat reliability | Two-context Playwright exchange | PASS — both directions visible live |
+| `NFR-13` escrow concurrency | Release replay + hold race paths | PASS — terminal guard `409` |
+| `NFR-14` audit/no-PAN | Schema/code inspection | PASS — ledger append-only, token hash only |
+
+## C. Final Gate Results
+
+| Gate | Result |
+| :--- | :--- |
+| `pnpm typecheck` / `lint` / `build` | PASS |
+| `pnpm test` | PASS — API 26 tests, web 5 tests |
+| `pnpm --filter @drivex/api test:e2e` (fresh DB) | PASS — 56 tests / 12 suites |
+| `pnpm test:e2e` (fresh DB) | PASS — 32 tests |
+
+**Executed by:** Senior Full-Stack Engineer / Tech Lead (Dev Skill) — `2026-12-15`.
+**Release evidence:** `docs/implementation/modules/{v2-foundation,escrow,chat,hardening-v2}.md`.

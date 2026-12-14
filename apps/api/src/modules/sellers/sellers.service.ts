@@ -1,6 +1,6 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { KycStatusDto, ListingCardDto, StorefrontDto } from '@drivex/shared';
+import type { KycStatusDto, ListingCardDto, ListingFunnelMetricsDto, StorefrontDto } from '@drivex/shared';
 import { PaginatedResult, paginate } from '../../common/http/paginated';
 import {
   LISTING_CARD_INCLUDE,
@@ -99,6 +99,35 @@ export class SellersService {
       },
     });
     return this.toKycDto(updated);
+  }
+
+  /** `#65` (delivered in v2.0): view → booking → deposit funnel for an owned listing. */
+  async getListingMetrics(userId: string, listingId: string): Promise<ListingFunnelMetricsDto> {
+    const listing = await this.prisma.carListing.findUnique({
+      where: { id: listingId },
+      select: { id: true, sellerId: true },
+    });
+    if (!listing || listing.sellerId !== userId) {
+      throw new NotFoundException({ code: 'NOT_FOUND', message: 'Listing was not found.' });
+    }
+    const [views, bookings, held, released, refunded] = await Promise.all([
+      this.prisma.listingView.count({ where: { listingId } }),
+      this.prisma.testDriveAppointment.count({ where: { listingId } }),
+      this.prisma.escrowDeposit.count({ where: { listingId, status: 'HELD' } }),
+      this.prisma.escrowDeposit.count({ where: { listingId, status: 'RELEASED' } }),
+      this.prisma.escrowDeposit.count({ where: { listingId, status: 'REFUNDED' } }),
+    ]);
+    const ratio = (numerator: number) => (views > 0 ? Math.round((numerator / views) * 10_000) / 10_000 : 0);
+    return {
+      listingId,
+      views,
+      bookings,
+      depositsHeld: held,
+      depositsReleased: released,
+      depositsRefunded: refunded,
+      bookingConversion: ratio(bookings),
+      depositConversion: ratio(held + released),
+    };
   }
 
   private toKycDto(profile: {

@@ -13,8 +13,14 @@ test('buyer and dealer exchange real-time messages on a listing thread', async (
   const sellerText = `Dạ còn lịch xem xe, anh qua showroom nhé. ${Date.now()}`;
 
   await login(page, 'tuan.nguyen@drivex.vn');
-  await page.goto('/');
-  await page.locator('article').first().locator('h3 a').click();
+  const listingsRes = await page.request.get('/api/v1/listings?limit=50');
+  const listingsBody = (await listingsRes.json()) as {
+    data: Array<{ id: string; seller: { name: string } }>;
+  };
+  const dealerListing = listingsBody.data.find((item) => item.seller.name.includes('Hoang Nam'));
+  expect(dealerListing).toBeTruthy();
+
+  await page.goto(`/listings/${dealerListing!.id}`);
   await expect(page).toHaveURL(/\/listings\/[0-9a-f-]+$/);
 
   await page.getByRole('button', { name: 'Nhắn tin với người bán' }).click();

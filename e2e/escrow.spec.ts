@@ -7,8 +7,14 @@ test('buyer places a deposit from listing detail and lands on escrow status', as
   await page.locator('form').getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
 
-  await page.goto('/');
-  await page.locator('article').first().locator('h3 a').click();
+  const listingsRes = await page.request.get('/api/v1/listings?limit=50');
+  const listingsBody = (await listingsRes.json()) as {
+    data: Array<{ id: string; seller: { name: string } }>;
+  };
+  const verifiedListing = listingsBody.data.find((item) => item.seller.name.includes('Hoang Nam'));
+  expect(verifiedListing).toBeTruthy();
+
+  await page.goto(`/listings/${verifiedListing!.id}`);
   await expect(page).toHaveURL(/\/listings\/[0-9a-f-]+$/);
 
   await page.getByRole('button', { name: 'Đặt cọc giữ xe (ký quỹ)' }).click();
