@@ -7,7 +7,7 @@
 - **QA Mode:** `RELEASE_GATE`
 - **Gate Date:** `2026-12-11`
 - **Prepared By:** Senior QA Engineer & Test Lead
-- **Status:** `CONDITIONAL PASS`
+- **Status:** `PASS — signed off 2026-12-14 (W-001 lifted; see §8–§9)`
 - **Environment:** Local embedded PostgreSQL 16 (`localhost:5432`, migrations up to date, seed present); API/web via `pnpm dev`. Canonical Docker clean-clone was **not** re-verified in this gate (carried as a DevOps follow-up).
 
 ---
@@ -96,9 +96,9 @@
 
 | Role | Name | Decision | Date |
 | :--- | :--- | :--- | :--- |
-| QA / Test Lead | Senior QA Engineer & Test Lead | Recommend CONDITIONAL PASS | 2026-12-11 |
-| Product Owner / Release Approver | `[pending user]` | `[Accept / Accept with W-001 / Reject]` | `[ ]` |
-| Tech Lead (acknowledgement) | `[ ]` | `[ ]` | `[ ]` |
+| QA / Test Lead | Senior QA Engineer & Test Lead | Recommend PASS (§8 addendum; W-001 lifted) | 2026-12-12 |
+| Product Owner / Release Approver | Repository owner (user) | Accept | 2026-12-14 |
+| Tech Lead (acknowledgement) | Tech Lead / Maintainer | Acknowledged | 2026-12-14 |
 
 ---
 
@@ -106,4 +106,13 @@
 
 - Hosted CI run #9 (`0baebf3`) completed **SUCCESS** on all 4 jobs (Quality, API E2E, Browser E2E, Docker Deploy Drill) — see `docs/devops/ci-pipeline.md`.
 - `DEF-006` is closed by `e2e/responsive.spec.ts`: at `375×812`, Marketplace, Listing Detail (all images labelled), Auth (labelled controls), Buyer Dashboard, Seller Dashboard incl. appointments tab, and Admin queue + Master Data show **no horizontal overflow**. Waiver `W-001` is therefore **lifted**; a full WCAG audit remains a non-blocking hardening follow-up.
-- **Updated QA recommendation: `PASS`** (pending user sign-off in §7). Remaining residuals are Low/tracked: auth `429` assertion, generated-data browser mutation journeys, and Docker image-size optimization.
+- **Updated QA recommendation: `PASS`**. Remaining residuals are Low/tracked: auth `429` assertion, generated-data browser mutation journeys, and Docker image-size optimization.
+
+---
+
+## 9. Release Sign-off & Tag (2026-12-14)
+
+- **Final verdict:** `PASS` — accepted in §7; no open Blocker/Critical/High; waiver `W-001` lifted (§8).
+- **Release:** `DriveX v1.0.0`; workspace packages at `1.0.0`; tag `v1.0.0` created on this release-close commit.
+- **Evidence:** all mandatory gates in §3 PASS; hosted CI run #9 green on all 4 jobs (`docs/devops/ci-pipeline.md` §7).
+- **Residuals (non-blocking, tracked for v1.1 hardening):** auth `429` e2e assertion, browser-driven seller/admin mutation journeys on generated data, Docker image-size tuning, full WCAG audit.
