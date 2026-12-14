@@ -11,7 +11,7 @@
 - **Approved By:** `[Name / Role]`
 - **Approved On:** `[YYYY-MM-DD]`
 - **Upstream Contracts:**
-  - `docs/planning/brd.md` (`FR-*`, `BR-01`–`BR-12`, `NFR-01`–`NFR-06`)
+  - `docs/planning/prd.md` (`FR-*`, `BR-01`–`BR-12`, `NFR-01`–`NFR-06`)
   - `docs/planning/traceability-matrix.md`
   - `docs/architecture/api-spec.md`
   - `docs/architecture/database-schema.md`

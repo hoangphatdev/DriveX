@@ -6,8 +6,8 @@
 - **API Version:** `v1` — v1.0/v1.1 baselines **unchanged** + additive v2.0 surface (`#66`–`#83`; `#65` metrics now implemented)
 - **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
 - **Base URL:** `/api/v1`
-- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`), `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`), `docs/architecture/database-schema.md` §13, `docs/architecture/system-architecture.md` §17–§19
-- **Business Rule Numbering:** Locked BRD numbering (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive, `BR-18`–`BR-22` = v2.0 additive). Older draft numbering is superseded.
+- **Upstream:** `docs/planning/prd.md` (`BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`), `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`), `docs/architecture/database-schema.md` §13, `docs/architecture/system-architecture.md` §17–§19
+- **Business Rule Numbering:** Locked PRD numbering (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive, `BR-18`–`BR-22` = v2.0 additive). Older draft numbering is superseded.
 - **Endpoint Count:** **83 business endpoints** (`#1`–`#83`; `#65` metrics implemented in v2.0), plus 1 operational health probe and 1 WebSocket namespace (`/chat`) outside the REST count.
 
 ### 1.1. Transport & Format
@@ -681,7 +681,7 @@ The following were explicitly excluded and must be rejected in review:
 2. Enforce `BR-07` with both the service check and the partial unique index; never rely on a pre-check alone.
 3. Enforce `BR-08` in one Prisma interactive transaction with `FOR UPDATE`; do not perform file I/O inside it.
 4. `PENDING_APPROVAL` and `SOLD` listings are not editable by sellers; return `409` with the documented codes.
-5. `RESERVED` must **not** expose an enabled booking CTA (`BRD` wins over the prototype copy).
+5. `RESERVED` must **not** expose an enabled booking CTA (`PRD` wins over the prototype copy).
 6. Keep `askingPrice` as integer VND end-to-end; serialize Prisma `BigInt` to `Number` in the response interceptor.
 7. Do not add endpoints outside this catalog without an approved architecture change.
 

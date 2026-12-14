@@ -5,7 +5,7 @@
 - **Project Name:** DriveX — Automotive Marketplace & Car Trading Web Platform
 - **Architecture Version:** v1.0 (MVP Baseline)
 - **Upstream References:**
-  - Business Requirements: `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`
+  - Business Requirements: `docs/planning/prd.md`, `docs/planning/traceability-matrix.md`
   - UI/UX Design: `docs/design/screen-spec.md`, `docs/design/design-tokens.md`
   - Product Decisions: `docs/product/decision-log.md`
 

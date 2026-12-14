@@ -96,4 +96,4 @@ In Phase 3 & Phase 4, produce the exact following artifacts:
 ### Handoff Protocol
 Upon completing Phase 4:
 1. Output a summary checklist of all files generated in `docs/design/` and `apps/prototype/`, plus the terminal command to launch the prototype locally.
-2. Prompt the user for **Design Sign-off** before handing off `docs/design/` and `apps/prototype/` as visual & structural references for the **Business Analyst (BA / BRD) Skill** and **System Architect Skill**.
+2. Prompt the user for **Design Sign-off** before handing off `docs/design/` and `apps/prototype/` as visual & structural references for the **Business Analyst (BA / PRD) Skill** and **System Architect Skill**.

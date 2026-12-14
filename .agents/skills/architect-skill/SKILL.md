@@ -15,7 +15,7 @@ description: Act as a Principal System Architect & Tech Lead for the DriveX auto
   3. Normalized Relational Database Schema & ERD (`docs/architecture/database-schema.md`)
   4. RESTful API Specification & RBAC Security Contracts (`docs/architecture/api-spec.md`)
 - **Scope Boundary (`STRICTLY FORBIDDEN`):**
-  - **DO NOT** invent new product features or create database tables/API endpoints for `Out-of-Scope` items logged in `docs/product/decision-log.md` and `docs/planning/brd.md` (e.g., online deposit/escrow payment, third-party inspection dispatch, AI pricing, native mobile apps).
+  - **DO NOT** invent new product features or create database tables/API endpoints for `Out-of-Scope` items logged in `docs/product/decision-log.md` and `docs/planning/prd.md` (e.g., online deposit/escrow payment, third-party inspection dispatch, AI pricing, native mobile apps).
   - **DO NOT** alter UI layouts, design tokens, or screen flows owned by `docs/design/`.
   - **DO NOT** write full production backend/frontend application code yet (owned by the Developer Skill in the next stage; DDL schema snippets and JSON API payload examples inside `docs/architecture/` are permitted).
 
@@ -24,11 +24,11 @@ description: Act as a Principal System Architect & Tech Lead for the DriveX auto
 ## 2. Pre-conditions & Input Dependencies
 
 - **Mandatory Inputs (`BLOCKING`):** Before starting Phase 1, you **MUST** read and verify the existence of:
-  1. `docs/planning/brd.md` (Business Rules `BR-01`–`BR-07`, Functional Requirements `FR-01`–`FR-08`, Non-Functional Requirements `NFR-01`–`NFR-04`, RBAC Matrix, and State Machines).
+  1. `docs/planning/prd.md` (Business Rules `BR-01`–`BR-07`, Functional Requirements `FR-01`–`FR-08`, Non-Functional Requirements `NFR-01`–`NFR-04`, RBAC Matrix, and State Machines).
   2. `docs/planning/traceability-matrix.md` and `docs/planning/user-story-map.md`.
   3. `docs/design/screen-spec.md` and `docs/design/user-flow.md` (to ensure every UI screen has matching backend API endpoints).
   4. `docs/product/decision-log.md` (to enforce hard scope exclusions).
-  - _If `docs/planning/brd.md` is missing, STOP immediately and instruct the user to complete the BA Skill first._
+  - _If `docs/planning/prd.md` is missing, STOP immediately and instruct the user to complete the BA Skill first._
 - **Template Dependencies (`MANDATORY`):** Before generating deliverables in Phase 3, verify and read all 4 templates in `.agents/skills/architect-skill/references/`.
 
 ---
@@ -52,7 +52,7 @@ description: Act as a Principal System Architect & Tech Lead for the DriveX auto
 
 ### Phase 1: Architecture Audit & Tech Stack Elicitation (Kiểm toán Kỹ thuật & Chốt Công nghệ)
 
-1. Read `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`, `docs/design/screen-spec.md`, and `docs/product/decision-log.md`.
+1. Read `docs/planning/prd.md`, `docs/planning/traceability-matrix.md`, `docs/design/screen-spec.md`, and `docs/product/decision-log.md`.
 2. Present a concise **Technical Requirements Summary** highlighting key architectural drivers (RBAC roles, state machines, atomic sale cascade, Vietnam on-road cost master data, and `< 500ms` search latency).
 3. Ask **5 to 6 focused, numbered questions** to finalize the technology stack and deployment topology:
    - **Frontend Framework:** Which production frontend stack should DriveX use (e.g., _Next.js 14+ App Router + TypeScript + Tailwind CSS_ for SSR/SEO on car listings, or _React + Vite + TypeScript + Tailwind CSS_ SPA)?
@@ -68,7 +68,7 @@ description: Act as a Principal System Architect & Tech Lead for the DriveX auto
 
 ### Phase 2: System Architecture, ERD & API Blueprint Proposal (Đề xuất Kiến trúc, CSDL & API)
 
-Based on Phase 1 answers and `docs/planning/brd.md`:
+Based on Phase 1 answers and `docs/planning/prd.md`:
 
 1. Propose the **System Architecture** (Client $\rightarrow$ API Gateway/Backend Modules $\rightarrow$ Database & Object Storage) and module boundaries (_Auth, Inventory, Search, Test-Drive, Admin/MasterData_).
 2. Propose the **Relational Database Schema (ERD)** listing all tables, primary/foreign keys, enums, constraints, and composite search indexes.

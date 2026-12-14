@@ -16,7 +16,7 @@
 
 - [x] Scope and target recorded (v1.0 baseline audit → Phase 3 execution → UI gap fixes).
 - [x] Test strategy approved (`Tiếp tục phase 3`, 2026-12-11) and traceability updated.
-- [x] Contracts under test are signed/locked (`api-spec.md`, `brd.md`, `database-schema.md`, `screen-spec.md`).
+- [x] Contracts under test are signed/locked (`api-spec.md`, `prd.md`, `database-schema.md`, `screen-spec.md`).
 - [x] Migrations deploy/apply and seed present on the isolated local DB (counts verified after cleanup: 5 users / 13 listings / 0 media / 0 appointments).
 - [x] Test accounts/fixtures cover Buyer, Individual Seller, Dealer, Admin.
 - [x] Known blockers recorded with owners (`defect-log.md` §3.1–3.2).

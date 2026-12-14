@@ -7,7 +7,7 @@
 - **Status:** `PHASE_3_EXECUTED (2026-12-11)`
 - **Prepared By:** Senior QA Engineer & Test Lead
 - **Last Updated:** `2026-12-11`
-- **Upstream Sources:** `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`, `docs/architecture/api-spec.md`, `docs/architecture/database-schema.md`, `docs/design/screen-spec.md`
+- **Upstream Sources:** `docs/planning/prd.md`, `docs/planning/traceability-matrix.md`, `docs/architecture/api-spec.md`, `docs/architecture/database-schema.md`, `docs/design/screen-spec.md`
 
 > **Reading guide:** Phase 1 audit statuses are retained where Phase 3 did not change them. Phase 3 (2026-12-11) re-executed all suites on HEAD `39c4a90` + QA changes and added `m4-transactions-admin.e2e-spec.ts` and Playwright booking/admin cases; rows updated below reflect that execution. `EVIDENCED — NOT RE-RUN` on untouched rows means historical evidence was inventoried but not re-executed in Phase 3. Defect IDs refer to `docs/quality/defect-log.md` §3.1 for current dispositions.
 

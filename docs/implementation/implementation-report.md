@@ -44,7 +44,7 @@ pnpm dev               # API :3000, Web :5173
 - **Release:** `v1.1 — Conversion, Trust & Retention` (additive on accepted `v1.0.0`)
 - **Status:** `READY FOR SIGN-OFF`
 - **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
-- **Upstream:** locked `docs/architecture/` (Architect sign-off 2026-12-14), `docs/planning/brd.md` `BR-13`–`BR-17`
+- **Upstream:** locked `docs/architecture/` (Architect sign-off 2026-12-14), `docs/planning/prd.md` `BR-13`–`BR-17`
 
 ## II.1 Delivered Scope
 
@@ -122,7 +122,7 @@ Demo accounts unchanged from v1.0; v1.1 flows: `/compare`, report button on vehi
 - **Release:** `v2.0 — Transaction, Trust & Communication` (additive on accepted `v1.1.0`)
 - **Status:** `READY FOR SIGN-OFF`
 - **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
-- **Upstream:** locked `docs/architecture/` (Architect sign-off 2026-12-14), `docs/planning/brd.md` `BR-18`–`BR-22`
+- **Upstream:** locked `docs/architecture/` (Architect sign-off 2026-12-14), `docs/planning/prd.md` `BR-18`–`BR-22`
 
 ## III.1 Delivered Scope
 

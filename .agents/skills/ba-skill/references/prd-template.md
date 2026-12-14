@@ -1,4 +1,4 @@
-# Business Requirements Document (BRD): DriveX
+# Product Requirements Document (PRD): DriveX
 
 ## 1. Document Control & Executive Summary
 

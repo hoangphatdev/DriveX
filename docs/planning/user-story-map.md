@@ -1,6 +1,6 @@
 # 2D User Story Map: DriveX
 
-> **Structure:** The horizontal axis defines the end-to-end **User Activities (Backbone)** and **User Steps (Walking Skeleton)**. The vertical axis slices User Stories by **Release Priority** (`Release 1: MVP v1.0` $\rightarrow$ `Release 2: Post-MVP v1.1` $\rightarrow$ `Release 3: Future v2.0`). All `v1.0` stories map directly to `docs/product/user-stories.md` (`US-01`–`US-14`), `docs/product/feature-list.md`, and `docs/planning/brd.md` (`FR-01`–`FR-12`).
+> **Structure:** The horizontal axis defines the end-to-end **User Activities (Backbone)** and **User Steps (Walking Skeleton)**. The vertical axis slices User Stories by **Release Priority** (`Release 1: MVP v1.0` $\rightarrow$ `Release 2: Post-MVP v1.1` $\rightarrow$ `Release 3: Future v2.0`). All `v1.0` stories map directly to `docs/product/user-stories.md` (`US-01`–`US-14`), `docs/product/feature-list.md`, and `docs/planning/prd.md` (`FR-01`–`FR-12`).
 
 ---
 

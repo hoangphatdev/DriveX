@@ -1,12 +1,12 @@
 # Requirements Traceability Matrix (RTM): DriveX
 
-> **Status:** `LOCKED — BA Signed-Off v2.0 (2026-12-14)` | **Purpose:** Guarantees 100% end-to-end alignment across **PO (`docs/product/`)**, **UI/UX Design & Prototype (`docs/design/`, `apps/prototype/`)**, and **BA / BRD (`docs/planning/`)** as the Single Source of Truth for **System Architecture**. v1.0/v1.1 rows remain accepted; v2.0 rows are product-locked under `DEC-14`.
+> **Status:** `LOCKED — BA Signed-Off v2.0 (2026-12-14)` | **Purpose:** Guarantees 100% end-to-end alignment across **PO (`docs/product/`)**, **UI/UX Design & Prototype (`docs/design/`, `apps/prototype/`)**, and **BA / PRD (`docs/planning/`)** as the Single Source of Truth for **System Architecture**. v1.0/v1.1 rows remain accepted; v2.0 rows are product-locked under `DEC-14`.
 
 ---
 
 ## 1. End-to-End Traceability Matrix
 
-| RTM ID | Product Goal (`product-goals-scope.md`) | Feature ID (`feature-list.md`) | Backlog ID (`product-backlog.md`) | Business Rules (`brd.md`) | Functional Req & Story (`brd.md` / `user-stories.md`) | Design Screen & Component (`screen-spec.md` / `apps/prototype/`) | MVP Status |
+| RTM ID | Product Goal (`product-goals-scope.md`) | Feature ID (`feature-list.md`) | Backlog ID (`product-backlog.md`) | Business Rules (`prd.md`) | Functional Req & Story (`prd.md` / `user-stories.md`) | Design Screen & Component (`screen-spec.md` / `apps/prototype/`) | MVP Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | **RTM-01** | Goal 4: MVP Completeness | `FT-01`: Registration, Auth & RBAC | `BL-01` | `BR-09` | `FR-01` / `US-01` | `SCR-04` (`AuthProfileScreen.jsx`), `COMP-01` (`Navbar.jsx`) | `In-Scope (v1.0)` |
 | **RTM-02** | Goal 4: MVP Completeness | `FT-01`: Personal Profile Management | `BL-01` | `BR-09` | `FR-02` / `US-02` | `SCR-04` (`AuthProfileScreen.jsx`) | `In-Scope (v1.0)` |
@@ -78,7 +78,7 @@
 ## 4. Self-Check & BA Sign-off (2026-12-14)
 
 * [x] **100% Traceability:** v1.1 goals G1→`FT-08`/`BR-13`/`FR-13`/`US-15`, G2→`FT-15`/`BR-14`+`BR-15`/`FR-14`+`FR-15`/`US-16`+`US-17`, G3→`FT-09`/`BR-16`/`FR-16`/`US-18`, G4→`BL-19`/`NFR-09`+`NFR-10`.
-* [x] **Prototype coverage:** all `SCR-01`–`SCR-09` / `MODAL-01`–`MODAL-03` from `apps/prototype/` are accounted for in `brd.md`; v1.1 delta screens are explicitly marked as a Design Skill follow-up.
+* [x] **Prototype coverage:** all `SCR-01`–`SCR-09` / `MODAL-01`–`MODAL-03` from `apps/prototype/` are accounted for in `prd.md`; v1.1 delta screens are explicitly marked as a Design Skill follow-up.
 * [x] **Zero Scope Creep:** no `Won't-Have` item (`FT-12`, `BL-16`, `BL-17`, email/push, CSV import, reminders, `Rescheduled`) appears in v1.1 functional requirements.
 * [x] **Rule Continuity:** `BR-01`–`BR-12` unchanged; `BR-13`–`BR-17` are additive; no new listing/appointment state introduced.
 * [ ] **Design delta:** design/prototype screens for `BR-13`–`BR-16` not yet created — next skill, non-blocking for BA lock.
@@ -93,7 +93,7 @@
 ## 5. v2.0 Self-Check & BA Sign-off (2026-12-14)
 
 * [x] **100% Traceability:** G1→`FT-17`/`BR-18`+`BR-19`/`FR-18`+`FR-19`/`US-20`+`US-21`, G2→`FT-19`/`BR-19`+`BR-22`/`FR-19`+`FR-22`/`US-21`+`US-24`, G3→`FT-18`/`BR-20`/`FR-20`/`US-22`, G4→`FT-12`+`FT-16`/`BR-21`+`BR-17`/`FR-21`+`FR-23`/`US-23`+`US-19`.
-* [x] **Prototype coverage:** every existing `SCR-01`–`SCR-09` / `MODAL-01`–`MODAL-03` remains accounted for in `brd.md`; v2.0 screens are explicitly a Design Skill follow-up (deposit, inspection, chat, KYC/escrow consoles).
+* [x] **Prototype coverage:** every existing `SCR-01`–`SCR-09` / `MODAL-01`–`MODAL-03` remains accounted for in `prd.md`; v2.0 screens are explicitly a Design Skill follow-up (deposit, inspection, chat, KYC/escrow consoles).
 * [x] **Zero Scope Creep:** no v2.1 item (`FT-20`, `FT-21`, native apps), payment-of-full-price, real card storage, CSV import, reminders or `Rescheduled` appears in v2.0 functional requirements.
 * [x] **Rule Continuity:** `BR-01`–`BR-17` unchanged; `BR-18`–`BR-22` additive; listing/appointment/report/alert machines unchanged, four new additive machines only.
 * [ ] **Design delta:** screens for `BR-18`–`BR-22` not yet created — next skill, non-blocking for BA lock.

@@ -6,11 +6,11 @@
 - **Architecture Version:** v2.0 (v1.0/v1.1 Accepted + additive Deposit/Escrow, Inspection, Chat, KYC)
 - **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
 - **Upstream References:**
-  - Business Requirements: `docs/planning/brd.md` (`BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`), `docs/planning/traceability-matrix.md`
+  - Business Requirements: `docs/planning/prd.md` (`BR-01`–`BR-22`, `FR-01`–`FR-23`, `NFR-01`–`NFR-14`), `docs/planning/traceability-matrix.md`
   - UI/UX Design: `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`, `MODAL-01`–`MODAL-06`), `docs/design/design-tokens.md`, `docs/design/component-library.md`
   - Product Decisions: `docs/product/decision-log.md` (`DEC-01`–`DEC-22`), `docs/product/product-goals-scope.md`
 - **Scope Guardrail:** v1.0/v1.1 stack choices are **unchanged**; v2.0 adds only additive modules/tables/endpoints for `FT-12`, `FT-16`, `FT-17`, `FT-18`, `FT-19` under `DEC-14`. Forbidden in v2.0: full online purchase payment and real card storage (`DEC-16`), native apps / New Car / EMI (`DEC-15`, v2.1), AI valuation, live auctions, bulk CSV import, 24h reminders, `Rescheduled` workflow, email/push providers.
-- **Business Rule Numbering:** All references use the **locked BRD numbering** `BR-01`–`BR-12`:
+- **Business Rule Numbering:** All references use the **locked PRD numbering** `BR-01`–`BR-12`:
   - `BR-03` = Individual Seller 3-listing quota · `BR-04` = moderation & critical-edit re-approval
   - `BR-05` = mandatory rejection/decline reasons · `BR-06` = Vietnam on-road cost formula
   - `BR-07` = test-drive eligibility & single active booking · `BR-08` = atomic sale cascade

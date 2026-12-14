@@ -1,4 +1,4 @@
-# Business Requirements Document (BRD): DriveX
+# Product Requirements Document (PRD): DriveX
 
 ## 1. Document Control & Executive Summary
 
@@ -8,7 +8,7 @@
 - **Upstream References:**
   - Product Artifacts: `docs/product/product-vision.md`, `docs/product/product-goals-scope.md`, `docs/product/user-personas.md`, `docs/product/feature-list.md`, `docs/product/user-stories.md`, `docs/product/product-backlog.md`, `docs/product/decision-log.md`, `docs/product/roadmap.md`
   - UI/UX Design & Prototype: `docs/design/design-tokens.md`, `docs/design/component-library.md`, `docs/design/user-flow.md`, `docs/design/screen-spec.md`, `apps/prototype/`
-- **Executive Summary:** DriveX is a responsive web marketplace for buying and selling used cars in Vietnam, operating under a hybrid B2C Dealership/Showroom and C2C Individual Seller model. This BRD bridges the locked Product Scope (`v1.0`) and UI Prototype (`SCR-01`–`SCR-09`, `MODAL-01`–`MODAL-03`) into unambiguous Business Rules (`BR-01`–`BR-12`), Role-Based Access Control (RBAC), domain State Machines, Functional Requirements (`FR-01`–`FR-12`), and Non-Functional Requirements (`NFR-01`–`NFR-06`) to serve as the authoritative input for System Architecture and Full-Stack Implementation.
+- **Executive Summary:** DriveX is a responsive web marketplace for buying and selling used cars in Vietnam, operating under a hybrid B2C Dealership/Showroom and C2C Individual Seller model. This PRD bridges the locked Product Scope (`v1.0`) and UI Prototype (`SCR-01`–`SCR-09`, `MODAL-01`–`MODAL-03`) into unambiguous Business Rules (`BR-01`–`BR-12`), Role-Based Access Control (RBAC), domain State Machines, Functional Requirements (`FR-01`–`FR-12`), and Non-Functional Requirements (`NFR-01`–`NFR-06`) to serve as the authoritative input for System Architecture and Full-Stack Implementation.
 
 ---
 
@@ -406,10 +406,10 @@ The v1.0/v1.1 Listing, Appointment, Report and Alert machines above are **unchan
 
 | Role | Name | Decision | Date |
 | :--- | :--- | :--- | :--- |
-| Business Analyst | Senior BA Skill | BRD v1.1 generated, self-checked, and recommended | 2026-12-14 |
+| Business Analyst | Senior BA Skill | PRD v1.1 generated, self-checked, and recommended | 2026-12-14 |
 | Product Owner / Approver | Repository owner (user) | **Approved — `docs/planning/` locked** | 2026-12-14 |
 
-> All v1.1 Business Rules (`BR-13`–`BR-17`), Functional Requirements (`FR-13`–`FR-17`), and NFRs (`NFR-07`–`NFR-10`) are derived strictly from the locked v1.1 product scope. This BRD is the authoritative specification input for the **System Architect Skill**; the Design Skill must add the missing v1.1 screen delta (`BR-13`–`BR-16`) before implementation.
+> All v1.1 Business Rules (`BR-13`–`BR-17`), Functional Requirements (`FR-13`–`FR-17`), and NFRs (`NFR-07`–`NFR-10`) are derived strictly from the locked v1.1 product scope. This PRD is the authoritative specification input for the **System Architect Skill**; the Design Skill must add the missing v1.1 screen delta (`BR-13`–`BR-16`) before implementation.
 
 ---
 
@@ -417,7 +417,7 @@ The v1.0/v1.1 Listing, Appointment, Report and Alert machines above are **unchan
 
 | Role | Name | Decision | Date |
 | :--- | :--- | :--- | :--- |
-| Business Analyst | Senior BA Skill | BRD v2.0 generated, self-checked, and recommended | 2026-12-14 |
+| Business Analyst | Senior BA Skill | PRD v2.0 generated, self-checked, and recommended | 2026-12-14 |
 | Product Owner / Approver | Repository owner (user) | **Approved — `docs/planning/` locked as Architect input** | 2026-12-14 |
 
-> v2.0 additive rules `BR-18`–`BR-22`, functional requirements `FR-18`–`FR-23`, and `NFR-11`–`NFR-14` are derived strictly from the locked v2.0 product scope (`DEC-14`–`DEC-18`). This BRD is the authoritative specification input for the **System Architect Skill**; the Design Skill must add the v2.0 screen delta (deposit, inspection, chat, KYC/escrow consoles) before implementation.
+> v2.0 additive rules `BR-18`–`BR-22`, functional requirements `FR-18`–`FR-23`, and `NFR-11`–`NFR-14` are derived strictly from the locked v2.0 product scope (`DEC-14`–`DEC-18`). This PRD is the authoritative specification input for the **System Architect Skill**; the Design Skill must add the v2.0 screen delta (deposit, inspection, chat, KYC/escrow consoles) before implementation.

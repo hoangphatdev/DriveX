@@ -5,16 +5,16 @@
 - **Project:** DriveX — Automotive Marketplace & Car Trading Web Platform (Vietnam, used cars)
 - **Architecture Version:** v2.0 (v1.0/v1.1 Accepted + additive Deposit/Escrow, Inspection, Chat, KYC)
 - **Document Status:** `LOCKED — Architect Signed-Off 2026-12-14`
-- **Upstream:** `docs/planning/brd.md` (`BR-01`–`BR-22`), `docs/planning/traceability-matrix.md`, `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`), `docs/design/user-flow.md`, `docs/product/decision-log.md` (`DEC-01`–`DEC-22`)
+- **Upstream:** `docs/planning/prd.md` (`BR-01`–`BR-22`), `docs/planning/traceability-matrix.md`, `docs/design/screen-spec.md` (`SCR-01`–`SCR-14`), `docs/design/user-flow.md`, `docs/product/decision-log.md` (`DEC-01`–`DEC-22`)
 - **Scope:** v1.0/v1.1 baselines unchanged; v2.0 adds deposit/escrow (`FT-17`), inspection (`FT-18`), KYC/dispute console (`FT-19`), real-time chat (`FT-12`) and dealer funnel (`FT-16`) via additive modules/tables/endpoints (§17–§19). Forbidden in v2.0: full purchase payment / real card storage (`DEC-16`), native app, New Car, EMI (`DEC-15`), email/push providers, AI valuation, auctions, CSV import, reminders, `Rescheduled`.
-- **Business Rule Numbering:** Locked BRD numbering `BR-01`–`BR-22` (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive, `BR-18`–`BR-22` = v2.0 additive).
+- **Business Rule Numbering:** Locked PRD numbering `BR-01`–`BR-22` (`BR-06` = on-road cost, `BR-07` = booking guard, `BR-08` = sale cascade, `BR-13`–`BR-17` = v1.1 additive, `BR-18`–`BR-22` = v2.0 additive).
 
 ### 1.1. Resolved Document Conflicts
 
 | Conflict | Resolution applied in this blueprint |
 | :--- | :--- |
-| `SCR-02`/`COMP-07` imply `Reserved` cars are bookable; `BRD §2.3`, `BR-07`, `§4.2` restrict booking to `Available` | **BRD wins.** Booking API and UI must disable *Book Test Drive* for `Reserved`. Design copy on `SCR-02`/`COMP-07` is treated as drift to be corrected by the Dev stage. |
-| `SCR-07` says manufacturing year `1980+`; `BR-02` says `1990+` | **BRD wins: `1990`–current year.** |
+| `SCR-02`/`COMP-07` imply `Reserved` cars are bookable; `PRD §2.3`, `BR-07`, `§4.2` restrict booking to `Available` | **PRD wins.** Booking API and UI must disable *Book Test Drive* for `Reserved`. Design copy on `SCR-02`/`COMP-07` is treated as drift to be corrected by the Dev stage. |
+| `SCR-07` says manufacturing year `1980+`; `BR-02` says `1990+` | **PRD wins: `1990`–current year.** |
 | Appointment state `Rescheduled` appears in older templates/prototype assumptions | **Removed from v1.0.** Valid states are `Pending`, `Confirmed`, `Declined`, `Completed`, `Cancelled`. A time change = decline + new booking. |
 | Role labels `Verified Dealer` vs registration `Dealership / Showroom` | Persisted role is `DEALER`; the public label "Verified Dealer" is a presentation constant. **No KYC workflow** is introduced (v2.0 scope). |
 
@@ -204,7 +204,7 @@ stateDiagram-v2
 | Any edit on `SOLD` | — | Forbidden | `409 LISTING_LOCKED` |
 | Any edit on `PENDING_APPROVAL` | — | Forbidden | `409 LISTING_UNDER_REVIEW` |
 
-> Note: because `BR-07` allows booking only on `AVAILABLE`, marking a car `RESERVED` automatically disables new bookings. Existing `PENDING`/`CONFIRMED` appointments remain until the seller marks the car `SOLD` (cascade) or handles them individually. This is consistent with the locked BRD.
+> Note: because `BR-07` allows booking only on `AVAILABLE`, marking a car `RESERVED` automatically disables new bookings. Existing `PENDING`/`CONFIRMED` appointments remain until the seller marks the car `SOLD` (cascade) or handles them individually. This is consistent with the locked PRD.
 
 ### 6.2. Appointment Lifecycle
 

@@ -33,7 +33,7 @@ description: Act as a Senior QA Engineer & Test Lead for the DriveX automotive m
 
 Before creating a test strategy or issuing any verdict, read and verify the applicable artifacts:
 
-1. `docs/planning/brd.md` — functional requirements (`FR-01`–`FR-12`), business rules (`BR-01`–`BR-12`), non-functional requirements (`NFR-01`–`NFR-06`), RBAC, and state machines.
+1. `docs/planning/prd.md` — functional requirements (`FR-01`–`FR-12`), business rules (`BR-01`–`BR-12`), non-functional requirements (`NFR-01`–`NFR-06`), RBAC, and state machines.
 2. `docs/planning/traceability-matrix.md` — product goal → feature → requirement → screen traceability.
 3. `docs/architecture/api-spec.md` — endpoint catalog, envelopes, status codes, validation rules, RBAC, and error-code catalog.
 4. `docs/architecture/database-schema.md` — tables, enums, constraints, indexes, transactions, and seed specification.
@@ -93,7 +93,7 @@ Select one primary mode at the start of every run and state it in the report:
 
 ### 3.3. Locked Conflict Resolutions
 
-Apply the BRD/architecture decision when older design or prototype copy conflicts with it:
+Apply the PRD/architecture decision when older design or prototype copy conflicts with it:
 
 | Conflict | QA Rule |
 | :--- | :--- |

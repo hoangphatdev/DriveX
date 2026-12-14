@@ -15,7 +15,7 @@
   - `docs/architecture/system-architecture.md`
   - `docs/architecture/database-schema.md`
   - `docs/architecture/api-spec.md`
-  - `docs/planning/brd.md`, `docs/planning/traceability-matrix.md`
+  - `docs/planning/prd.md`, `docs/planning/traceability-matrix.md`
 
 ---
 
