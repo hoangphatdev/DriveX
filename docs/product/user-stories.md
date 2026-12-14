@@ -339,7 +339,7 @@
     **Then** each of their listings shows view count and booking-conversion count with definitions consistent with the underlying API data.
 * **Business Rules & Edge Cases:**
   * No viewer PII is exposed; metrics are aggregated per listing only.
-  * This story is `Could-Have` and is delivered only after all v1.1 `Must-Have` items pass their gates.
+  * v2.0 update (`DEC-14`): promoted to `Should-Have` under `BL-24`, extended to the view → booking → deposit funnel; the original v1.1 `Could-Have` gating no longer applies.
 
 ---
 
