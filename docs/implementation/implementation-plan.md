@@ -580,7 +580,7 @@ pnpm test:e2e
 - [x] User reviewed W2 evidence and authorized `W3 — Funnel + hardening/release` ("duyệt", 2026-12-15).
 - [x] All v2.0 waves W0–W3 complete; implementation report ready for release sign-off.
 
-**v2.0 Developer/Release handoff:** Senior Dev Skill — `2026-12-15`. **User release sign-off:** `[pending]`.
+**v2.0 Developer/Release handoff:** Senior Dev Skill — `2026-12-15`. **User release sign-off:** Approved — `2026-12-15` (tag `v2.0.0`).
 
 **Phase 1 v2.0 sign-off:** User — `2026-12-14` (W0 authorization).
 **W0 completion:** Developer — `2026-12-14` (module evidence + quality gates green).

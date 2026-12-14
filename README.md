@@ -2,7 +2,7 @@
 
 **DriveX** is a responsive web-based marketplace for buying and selling used cars in Vietnam. It is designed to make vehicle discovery more transparent, simplify seller inventory management, and centralize test-drive appointment requests.
 
-> **Current repository status:** DriveX **v1.0 (`v1.0.0`) and v1.1 (`v1.1.0`) are accepted**, and the **v2.0 additive release (`W0`–`W3`) is implemented with all gates green, awaiting release sign-off**: dealer KYC gate, refundable sandbox deposits with escrow ledger, third-party inspection booking, real-time listing chat (`/chat`), and dealer funnel analytics. Evidence lives in `docs/implementation/`.
+> **Current repository status:** DriveX **v1.0 (`v1.0.0`), v1.1 (`v1.1.0`) and v2.0 (`v2.0.0`) are accepted**: dealer KYC gate, refundable sandbox deposits with escrow ledger, third-party inspection booking, real-time listing chat (`/chat`), and dealer funnel analytics. Evidence lives in `docs/implementation/`.
 
 ## Table of Contents
 
@@ -271,7 +271,7 @@ Agents should use the existing product and planning documents as the source of t
 
 ## Current Limitations
 
-- **v2.0 implementation is complete (`W0`–`W3`, all gates green) and awaiting release sign-off.** Sandbox payments only (no card data); chat is single-instance (Redis deferred); a full manual WCAG 2.2 AA audit remains a non-blocking follow-up.
+- **v2.0 is accepted and tagged `v2.0.0` (`W0`–`W3`, all gates green).** Sandbox payments only (no card data); chat is single-instance (Redis deferred); a full manual WCAG 2.2 AA audit remains a non-blocking follow-up.
 - The marketplace prototype in `apps/prototype/` remains mock-data only and is not wired to the API.
 - The production-shaped app exposes the full v1.0 endpoint surface in `docs/architecture/api-spec.md` (health, catalog, auth/profile, storefront, discovery/estimator, media, seller inventory, wishlist, appointments, admin).
 - Local development may use the embedded PostgreSQL fallback when Docker is unavailable; release verification must confirm the canonical `docker compose up -d` path.
