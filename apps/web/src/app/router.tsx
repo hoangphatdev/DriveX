@@ -6,6 +6,7 @@ import { AdminReportsPage } from '../features/admin/AdminReportsPage';
 import { AuthPage } from '../features/auth/AuthPage';
 import { ProfilePage } from '../features/auth/ProfilePage';
 import { BuyerDashboardPage } from '../features/buyer/BuyerDashboardPage';
+import { ChatPage } from '../features/chat/ChatPage';
 import { ComparisonPage } from '../features/comparison/ComparisonPage';
 import { FoundationPage } from '../features/foundation/FoundationPage';
 import { NotFoundPage } from '../features/foundation/NotFoundPage';
@@ -52,6 +53,14 @@ export const router = createBrowserRouter([
   {
     path: '/deposits/:id',
     element: <DepositDetailPage />,
+  },
+  {
+    path: '/chat',
+    element: <ChatPage />,
+  },
+  {
+    path: '/chat/:id',
+    element: <ChatPage />,
   },
   {
     path: '/admin/master-data',

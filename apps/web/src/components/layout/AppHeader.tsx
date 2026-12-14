@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router';
-import type { UnreadAlertCountDto } from '@drivex/shared';
+import type { ChatThreadDto, UnreadAlertCountDto } from '@drivex/shared';
 import { apiGet } from '../../lib/api-client';
 import { useAuth } from '../../features/auth/auth-context';
 
@@ -29,6 +29,7 @@ export function AppHeader(): ReactElement {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
   const [unreadAlerts, setUnreadAlerts] = useState(0);
+  const [unreadChat, setUnreadChat] = useState(0);
 
   useEffect(() => {
     if (user?.role !== 'BUYER') {
@@ -42,6 +43,24 @@ export function AppHeader(): ReactElement {
       })
       .catch(() => {
         if (active) setUnreadAlerts(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!user || (user.role !== 'BUYER' && user.role !== 'INDIVIDUAL_SELLER' && user.role !== 'DEALER')) {
+      setUnreadChat(0);
+      return;
+    }
+    let active = true;
+    apiGet<ChatThreadDto[]>('/chat/threads')
+      .then((threads) => {
+        if (active) setUnreadChat(threads.reduce((sum, thread) => sum + thread.unreadCount, 0));
+      })
+      .catch(() => {
+        if (active) setUnreadChat(0);
       });
     return () => {
       active = false;
@@ -75,6 +94,16 @@ export function AppHeader(): ReactElement {
           <Link to="/compare" className="px-3 py-2 transition hover:text-primary-600">
             So sánh xe
           </Link>
+          {user && user.role !== 'ADMIN' && (
+            <Link to="/chat" className="inline-flex items-center gap-1.5 px-3 py-2 transition hover:text-primary-600">
+              Nhắn tin
+              {unreadChat > 0 && (
+                <span aria-label={`${unreadChat} tin nhắn chưa đọc`} className="tabular rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-600">
+                  {unreadChat}
+                </span>
+              )}
+            </Link>
+          )}
           <Link to="/seller" className="px-3 py-2 transition hover:text-primary-600">
             Bán xe
           </Link>

@@ -535,7 +535,7 @@ pnpm test:e2e
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `W0` | Additive foundation | Prisma migration: 6 enums, 5 tables, KYC columns, partial uniques/CHECKs; shared enums/constants/contracts; env (`PAYMENT_*`, `DEPOSIT_*`); seed fixtures (VERIFIED dealer, PENDING KYC, HELD deposit, SCHEDULED inspection, sample thread) | `BR-18`–`BR-22` enablers | Migration applies; constraints verified in DB; seed idempotent; typecheck/lint green | `DONE — 2026-12-14` (evidence: `modules/v2-foundation.md`) |
 | `W1` | KYC + escrow + inspection | Buy/deposit `#66`–`#71`, admin escrow `#82`–`#83`, inspection `#72`–`#74`, KYC `#78`–`#81`; `SCR-11`, `SCR-12`, `SCR-14`, `MODAL-05`/`06` | `FR-18`–`FR-20`, `FR-22`, `BR-18`–`BR-20`, `BR-22` | Hold idempotency, release guard, webhook exactly-once, KYC gate, RBAC — all tested; concurrency losers `409` | `DONE — 2026-12-14` (evidence: `modules/escrow.md`) |
-| `W2` | Real-time chat | `#75`–`#77` REST + WS `/chat`, `SCR-13`, header badge | `FR-21`, `BR-21`, `NFR-12` | Participant-only access; persist-before-broadcast; reconnect refetch has no loss; thread closes on `Sold` | `[ ]` |
+| `W2` | Real-time chat | `#75`–`#77` REST + WS `/chat`, `SCR-13`, header badge | `FR-21`, `BR-21`, `NFR-12` | Participant-only access; persist-before-broadcast; reconnect refetch has no loss; thread closes on `Sold` | `DONE — 2026-12-15` (evidence: `modules/chat.md`) |
 | `W3` | Funnel + hardening/release | `#65` metrics (view→booking→deposit), a11y/overflow sweep of new screens, full gates, report + sign-off | `FR-23`, `BR-17` ext., `NFR-11`–`NFR-14` | All gates green twice; no regression on v1.x suites | `[ ]` |
 
 ### 21.1 Dependency chain
@@ -575,7 +575,8 @@ pnpm test:e2e
 - [x] Developer confirms v2.0 plan, prerequisites, and wave order.
 - [x] User approved `W0 — Additive foundation` ("duyệt W0", 2026-12-14).
 - [x] User reviewed W0 evidence and authorized `W1 — KYC + escrow + inspection` ("duyệt", 2026-12-14).
-- [ ] User reviews W1 evidence and authorizes `W2 — Real-time chat`.
+- [x] User reviewed W1 evidence and authorized `W2 — Real-time chat` ("duyệt", 2026-12-15).
+- [ ] User reviews W2 evidence and authorizes `W3 — Funnel analytics & release`.
 
 **Phase 1 v2.0 sign-off:** User — `2026-12-14` (W0 authorization).
 **W0 completion:** Developer — `2026-12-14` (module evidence + quality gates green).
