@@ -533,7 +533,7 @@ pnpm test:e2e
 
 | ID | Wave | Scope | Requirements | Exit Criteria | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `W0` | Additive foundation | Prisma migration: 6 enums, 5 tables, KYC columns, partial uniques/CHECKs; shared enums/constants/contracts; env (`PAYMENT_*`, `DEPOSIT_*`); seed fixtures (VERIFIED dealer, PENDING KYC, HELD deposit, SCHEDULED inspection, sample thread) | `BR-18`–`BR-22` enablers | Migration applies; constraints verified in DB; seed idempotent; typecheck/lint green | `[ ]` |
+| `W0` | Additive foundation | Prisma migration: 6 enums, 5 tables, KYC columns, partial uniques/CHECKs; shared enums/constants/contracts; env (`PAYMENT_*`, `DEPOSIT_*`); seed fixtures (VERIFIED dealer, PENDING KYC, HELD deposit, SCHEDULED inspection, sample thread) | `BR-18`–`BR-22` enablers | Migration applies; constraints verified in DB; seed idempotent; typecheck/lint green | `DONE — 2026-12-14` (evidence: `modules/v2-foundation.md`) |
 | `W1` | KYC + escrow + inspection | Buy/deposit `#66`–`#71`, admin escrow `#82`–`#83`, inspection `#72`–`#74`, KYC `#78`–`#81`; `SCR-11`, `SCR-12`, `SCR-14`, `MODAL-05`/`06` | `FR-18`–`FR-20`, `FR-22`, `BR-18`–`BR-20`, `BR-22` | Hold idempotency, release guard, webhook exactly-once, KYC gate, RBAC — all tested; concurrency losers `409` | `[ ]` |
 | `W2` | Real-time chat | `#75`–`#77` REST + WS `/chat`, `SCR-13`, header badge | `FR-21`, `BR-21`, `NFR-12` | Participant-only access; persist-before-broadcast; reconnect refetch has no loss; thread closes on `Sold` | `[ ]` |
 | `W3` | Funnel + hardening/release | `#65` metrics (view→booking→deposit), a11y/overflow sweep of new screens, full gates, report + sign-off | `FR-23`, `BR-17` ext., `NFR-11`–`NFR-14` | All gates green twice; no regression on v1.x suites | `[ ]` |
@@ -570,8 +570,11 @@ pnpm test:e2e
 | Change ID | Description | Reason | Approved By | Date |
 | :--- | :--- | :--- | :--- | :--- |
 | `CH-08` | Dev Skill scope text updated to v2.0-aware | v1.1 text forbade now-locked deposit/chat/inspection and denied KYC | User ("đồng ý tất cả theo đề xuất") | 2026-12-14 |
+| `CH-09` | Removed `DROP INDEX idx_listings_search_trgm` from generated W0 migration | Recurring local DB drift; dropping it would degrade search | Developer (documented in module evidence) | 2026-12-14 |
 
 - [x] Developer confirms v2.0 plan, prerequisites, and wave order.
-- [ ] User approves the v2.0 plan and authorizes `W0 — Additive foundation`.
+- [x] User approved `W0 — Additive foundation` ("duyệt W0", 2026-12-14).
+- [ ] User reviews W0 evidence and authorizes `W1 — KYC + escrow + inspection`.
 
-**Phase 1 v2.0 sign-off:** `[pending user]` — `[date]`
+**Phase 1 v2.0 sign-off:** User — `2026-12-14` (W0 authorization).
+**W0 completion:** Developer — `2026-12-14` (module evidence + quality gates green).
