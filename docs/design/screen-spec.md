@@ -122,7 +122,7 @@
   * **Header:** Page title, selection summary (`2–3 vehicles`), and one **shared Province/City selector** applied to every column's on-road estimate (`BR-06`).
   * **Main:** `COMP-11` comparison table — columns per vehicle (thumbnail, title, exact VND price, `StatusBadge`), aligned rows for Year, ODO, Transmission, Fuel, Body Type, Province, Legal/Inspection Status, and On-Road Cost Estimate.
   * **Footer / CTA:** *Book Test Drive* per column (disabled with `Sold` overlay for non-public states), *Save to Wishlist* for authenticated Buyers.
-* **UI States & Business Rules:** `Available`/`Reserved` only; <2 or >3 blocked; `Sold` column badged with disabled booking; mobile layout stacks columns into a scrollable comparison with a sticky province selector. `NFR-07 < 500ms`.
+* **UI States & Business Rules:** `Available`/`Reserved` only; <2 or >3 blocked; a `Sold` (or any non-public) listing is rejected by the API with `404 LISTING_NOT_PUBLIC` per `api-spec.md` §10, so no `Sold` column is rendered (API contract wins over the earlier badge copy); mobile layout stacks columns into a horizontally scrollable table with the province selector above it. `NFR-07 < 500ms` — measured 38 ms in V1 evidence.
 
 ### `MODAL-04`: Report Listing Reason Modal *(new — `FT-15`, `US-16`, `BR-14`, `FR-14`)*
 * **Trigger:** *Report this listing* action on `SCR-02` (authenticated Buyer).
