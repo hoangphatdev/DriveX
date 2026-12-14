@@ -2,7 +2,7 @@
 
 **DriveX** is a responsive web-based marketplace for buying and selling used cars in Vietnam. It is designed to make vehicle discovery more transparent, simplify seller inventory management, and centralize test-drive appointment requests.
 
-> **Current repository status:** DriveX **v1.0 MVP is implemented and acceptance-signed-off** (`M0`–`M5`): the full-stack monorepo (`apps/api`, `apps/web`, `packages/shared`, PostgreSQL/Prisma schema + seed) covers authentication/profile, seller storefronts, public catalog and search, listing inventory and media, wishlist, test-drive appointments, and admin moderation/master-data. QA Phase 3 execution evidence and the Phase 4 release gate live under `docs/quality/`. Post-MVP waves (v1.1+) are next.
+> **Current repository status:** DriveX **v1.0 MVP is accepted and tagged `v1.0.0`**, and the **v1.1 additive release (`V0`–`V4`) is implemented with all gates green**: side-by-side vehicle comparison (`/compare`), buyer stale/fraud reporting with admin triage (`/admin/reports`), in-app price-drop alerts (`/buyer`), plus QA hardening (auth `429`, browser-driven seller/admin journeys, accessibility/overflow sweep, image-size budget). Release sign-off for v1.1 is pending; evidence lives in `docs/implementation/`.
 
 ## Table of Contents
 
@@ -271,7 +271,7 @@ Agents should use the existing product and planning documents as the source of t
 
 ## Current Limitations
 
-- **v1.0 MVP is complete (`M0`–`M5` accepted).** Remaining QA follow-ups are tracked in `docs/quality/defect-log.md` (notably the full responsive/accessibility sweep); CI/CD automation is planned with the DevOps Skill.
+- **v1.1 implementation is complete (`V0`–`V4`, gates green) and awaiting release sign-off.** A full manual WCAG 2.2 AA audit and a hosted Docker image-size check remain non-blocking follow-ups; v1.0 QA history is in `docs/quality/`.
 - The marketplace prototype in `apps/prototype/` remains mock-data only and is not wired to the API.
 - The production-shaped app exposes the full v1.0 endpoint surface in `docs/architecture/api-spec.md` (health, catalog, auth/profile, storefront, discovery/estimator, media, seller inventory, wishlist, appointments, admin).
 - Local development may use the embedded PostgreSQL fallback when Docker is unavailable; release verification must confirm the canonical `docker compose up -d` path.

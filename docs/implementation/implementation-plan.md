@@ -421,7 +421,7 @@ Module delivery documents:
 | `V1` | Comparison | `GET /comparisons` (`#57`), `SCR-10`/`COMP-11`, read-only, shared province | `FT-08`, `BR-13`, `BR-06`, `NFR-07` | 2–3 selection guard; non-public listing → `404 LISTING_NOT_PUBLIC` (Sold excluded per API contract); aligned VND rows; p95 `< 500ms` evidence (38 ms) | `DONE — 2026-12-14` (evidence: `modules/comparison.md`) |
 | `V2` | Reporting & triage | `#58`–`#61`, `MODAL-04`/`COMP-13`, `SCR-08` Reports tab/`COMP-14`, `COMP-15` banner | `FT-15`, `BR-14`, `BR-15`, `BR-05`, `BR-10` | Duplicate-open guard (DB + API); reason required for `REJECT`; listing transitions in one transaction; audit trail asserted; RBAC matrix green | `DONE — 2026-12-14` (evidence: `modules/reports.md`) |
 | `V3` | Price-drop alerts | `#62`–`#64`, `COMP-12` badge in `SCR-05`/nav | `FT-09`, `BR-16`, `BR-04`, `BR-11`, `NFR-08` | Alerts created inside approval transaction; dedupe; no alert on `Sold`; ≤60s latency evidence (43 ms) | `DONE — 2026-12-14` (evidence: `modules/notifications.md`) |
-| `V4` | Hardening & stretch | `BL-19` residuals; optional `#65`/`FT-16` metrics only after Must-Haves pass | `NFR-09`, `NFR-10`, `BR-17` | Full gates green; WCAG sweep; Docker image-size budget; release evidence + sign-off | `[ ]` |
+| `V4` | Hardening & stretch | `BL-19` residuals; optional `#65`/`FT-16` metrics only after Must-Haves pass | `NFR-09`, `NFR-10`, `BR-17` | Full gates green; a11y sweep; Docker image-size budget; release evidence; `FT-16`/`#65` deferred as `Could-Have` | `DONE — 2026-12-14` (evidence: `modules/hardening.md`) |
 
 ### 14.1 Dependency chain
 
@@ -480,7 +480,10 @@ pnpm test:e2e
 - [x] User reviewed V1 evidence and authorized `V2 — Reporting & triage` ("duyệt v1, bắt đầu v2", 2026-12-14).
 - [x] User reviewed V2 evidence and authorized `V3 — Price-drop alerts` ("bắt đầu V3", 2026-12-14).
 - [x] User approved `CH-07` / `ADR-18` ("duyệt", 2026-12-14).
-- [ ] User reviews V3 evidence and authorizes `V4 — Hardening & release`.
+- [x] User reviewed V3 evidence and authorized `V4 — Hardening & release` ("bắt đầu V4", 2026-12-14).
+- [x] All v1.1 waves V0–V4 complete; full quality gates green; implementation report ready for release sign-off.
+
+**v1.1 Developer/Release handoff:** Senior Dev Skill — `2026-12-14`. **User release sign-off:** `[pending]`.
 
 **Phase 1 v1.1 sign-off:** User — `2026-12-14` (V0 authorization).
 **V0 completion:** Developer — `2026-12-14` (module evidence + quality gates green).

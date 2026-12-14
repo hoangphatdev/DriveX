@@ -200,6 +200,20 @@ jobs:
       - name: Build and start production-like stack
         run: docker compose -f docker-compose.prod.yml up -d --build
 
+      - name: Enforce container image-size budget (NFR-10)
+        run: |
+          for svc in api web; do
+            if [ "$svc" = "api" ]; then limit=600; else limit=150; fi
+            id=$(docker compose -f docker-compose.prod.yml images -q "$svc")
+            bytes=$(docker image inspect "$id" --format '{{.Size}}')
+            mib=$((bytes / 1048576))
+            echo "$svc image: ${mib} MiB (budget ${limit} MiB)"
+            if [ "$mib" -gt "$limit" ]; then
+              echo "$svc image exceeds the NFR-10 budget" >&2
+              exit 1
+            fi
+          done
+
       - name: Apply migrations and seed
         run: >-
           docker compose -f docker-compose.prod.yml run --rm api
