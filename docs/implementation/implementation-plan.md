@@ -367,3 +367,111 @@ Module delivery documents:
 **Phase 3 sign-off (M3):** User approved — `Approve M3`, 2026-12-11.
 **Phase 3 sign-off (M4):** User approved — `Approve M4`, 2026-12-11.
 **Phase 5 sign-off:** User approved — `Đồng ý nghiệm thu DriveX v1.0 MVP`, 2026-12-11.
+
+---
+---
+
+# Part II — v1.1 Additive Implementation Plan (DRAFT)
+
+## 11. Document Control (v1.1)
+
+- **Plan Version:** `v1.1` — extends the accepted v1.0 baseline (`M0`–`M5` complete, tag `v1.0.0`)
+- **Status:** `DRAFT — awaiting user approval of Phase 1 plan`
+- **Prepared By:** Full-Stack Developer / Tech Lead (Dev Skill)
+- **Prepared On:** `2026-12-14`
+- **Approved By:** `[pending user]`
+- **Upstream References:**
+  - `docs/architecture/tech-stack.md` (`LOCKED — Architect Signed-Off 2026-12-14`, `ADR-14`–`ADR-17`)
+  - `docs/architecture/system-architecture.md` §14–§16, `docs/architecture/database-schema.md` §12, `docs/architecture/api-spec.md` §10–§11
+  - `docs/planning/brd.md` (`BR-13`–`BR-17`, `FR-13`–`FR-17`, `NFR-07`–`NFR-10`)
+  - `docs/design/screen-spec.md` (`SCR-10`, `MODAL-04`, deltas), `docs/design/component-library.md` (`COMP-11`–`COMP-15`)
+  - `docs/product/decision-log.md` (`DEC-06`, `DEC-10`–`DEC-13`)
+
+## 12. Objective & Success Criteria (v1.1)
+
+- Extend the accepted v1.0 application with **additive only** capabilities: comparison (2–3 vehicles), stale/fraud reporting with admin triage, in-app price-drop alerts, and the four QA hardening residuals (`BL-19`). Stretch: dealer analytics (`FT-16`).
+- **Success criteria:**
+  - [ ] Endpoints `#57`–`#65` implemented with exact method/path/status/envelope/error codes; `#1`–`#56` unchanged.
+  - [ ] `BR-13`–`BR-17` enforced in service layer + PostgreSQL where required; tests recorded.
+  - [ ] `NFR-07` `< 500ms`, `NFR-08` `≤60s`, `NFR-09` WCAG sweep, `NFR-10` image-size budget evidenced.
+  - [ ] Clean clone: install → DB up → migrate → seed → dev → all v1.0 + v1.1 journeys work.
+  - [ ] Zero out-of-scope surface (chat, payment/escrow, native, inspection, AI, CSV import, reminders, `Rescheduled`).
+  - [ ] `docs/implementation/modules/` gains `comparison.md`, `reports.md`, `notifications.md`; report and sign-off updated.
+
+## 13. Baseline Audit & Prerequisites (v1.1)
+
+| Area | Finding | Action |
+| :--- | :--- | :--- |
+| Architecture / BA / Design | All signed off `2026-12-14` (`BR-01`–`BR-17`, `SCR-01`–`SCR-10`) | Treat as source of truth |
+| Repository | v1.0 monorepo fully implemented (`apps/api`, `apps/web`, `packages/shared`, 56 endpoints, 12 tables) | **No re-scaffold**; additive migration + modules only |
+| Dev Skill scope text | Stale: listed comparison/alerts/reporting as out-of-scope | **Resolved `CH-03`**: updated `.agents/skills/dev-skill/SKILL.md` to v1.1-aware |
+| Node.js | Host `v26.15.0`; contract requires `>=20 <21` | **Resolved `CH-04`**: Node `20.20.2` installed at `/tmp/opencode/node-v20.20.2-linux-x64/bin`; prefix `PATH` for all commands; no `engines` change |
+| pnpm | `9.15.9` ✅ | Use as-is |
+| Docker | `29.10.1` ✅; `docker-compose.yml` PostgreSQL 16 | `docker compose up -d` before migration |
+| Ports | `3000`, `5173`, `5432` free ✅ | No conflict resolution needed |
+| Prototype | `apps/prototype/` v1.0 only, design delta is specification-only | Read-only; **do not modify** |
+
+## 14. v1.1 Waves & Exit Criteria
+
+> Each wave is complete only when its module doc is updated and all quality gates are green. Do not start the next wave early.
+
+| ID | Wave | Scope | Requirements | Exit Criteria | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `V0` | Additive foundation | Prisma migration for 4 enums + `listing_reports` + `price_drop_alerts` + 4 indexes; shared enums/constants/DTOs; seed fixtures | `BR-14`–`BR-16`, `BR-10` | Migration applies via `prisma migrate deploy/dev`; no `db push`; constraints/indexes verified in DB; seed idempotent; typecheck green | `[ ]` |
+| `V1` | Comparison | `GET /comparisons` (`#57`), `SCR-10`/`COMP-11`, read-only, shared province | `FT-08`, `BR-13`, `BR-06`, `NFR-07` | 2–3 selection guard; `Sold` badge + disabled CTA; aligned VND rows; p95 `< 500ms` evidence | `[ ]` |
+| `V2` | Reporting & triage | `#58`–`#61`, `MODAL-04`/`COMP-13`, `SCR-08` Reports tab/`COMP-14`, `COMP-15` banner | `FT-15`, `BR-14`, `BR-15`, `BR-05`, `BR-10` | Duplicate-open guard (DB + API); reason required for `REJECT`; listing transitions in one transaction; audit trail asserted; RBAC matrix green | `[ ]` |
+| `V3` | Price-drop alerts | `#62`–`#64`, `COMP-12` badge in `SCR-05`/nav | `FT-09`, `BR-16`, `BR-04`, `BR-11`, `NFR-08` | Alerts created inside approval transaction; dedupe; no alert on `Sold`; ≤60s latency evidence | `[ ]` |
+| `V4` | Hardening & stretch | `BL-19` residuals; optional `#65`/`FT-16` metrics only after Must-Haves pass | `NFR-09`, `NFR-10`, `BR-17` | Full gates green; WCAG sweep; Docker image-size budget; release evidence + sign-off | `[ ]` |
+
+### 14.1 Dependency chain
+
+`V0 → V1 → V2 → V3 → V4`. `V1` is read-only and lowest risk; `V3` reuses the admin approval transaction touched by v1.0 `V4` (already stable).
+
+### 14.2 Per-wave protocol
+
+1. Write/update `docs/implementation/modules/<module>.md` from the template.
+2. Shared contracts first (`packages/shared`), then migration (if any), then backend, then frontend, then tests/evidence.
+3. Run `typecheck`, `lint`, `build`, unit, API e2e, Playwright for the wave.
+4. Report changed files, commands, results, and remaining work before advancing.
+
+## 15. Environment & Commands (v1.1)
+
+All commands must use the locally installed Node 20:
+
+```bash
+export PATH=/tmp/opencode/node-v20.20.2-linux-x64/bin:$PATH
+node -v          # v20.20.2
+pnpm -v          # 9.15.9
+pnpm install
+docker compose up -d
+pnpm db:deploy        # prisma migrate deploy
+pnpm db:seed
+pnpm dev
+pnpm typecheck && pnpm lint && pnpm build && pnpm test
+pnpm test:e2e
+```
+
+- API: `http://localhost:3000/api/v1`; Web: `http://localhost:5173`; DB: `localhost:5432`.
+- Keep v1.0 demo accounts (`BUYER`, `INDIVIDUAL_SELLER`, `DEALER`, `ADMIN`, dev-only password) unchanged.
+
+## 16. Risk Register (v1.1)
+
+| ID | Risk | Likelihood | Impact | Mitigation |
+| :--- | :--- | :---: | :---: | :--- |
+| `R-08` | Forbidden scope leaks from stale skill/prototype copy | Medium | High | Updated Dev Skill scope (`CH-03`); contract-first review every wave |
+| `R-09` | Alert duplication or missed approval | Medium | High | Partial unique index + in-transaction insert with `approval_event_id` (`ADR-17`) |
+| `R-10` | Report resolution races with moderation | Medium | High | `SELECT report FOR UPDATE`; reuse listing transition service in same transaction |
+| `R-11` | Comparison latency regression | Low | Medium | Reuse partial indexes; `EXPLAIN` + p95 evidence (`NFR-07`) |
+| `R-12` | Node version drift in later sessions | Medium | Medium | PATH prefix documented here; if host changes, re-provision Node 20 before any gate |
+
+## 17. Change Control & Approval (v1.1)
+
+| Change ID | Description | Reason | Approved By | Date |
+| :--- | :--- | :--- | :--- | :--- |
+| `CH-03` | Dev Skill scope text updated to v1.1-aware | v1.0 text forbade now-locked comparison/alerts/reporting | User ("đồng ý tất cả theo đề xuất") | 2026-12-14 |
+| `CH-04` | Local Node 20.20.2 provisioned; `engines` unchanged | Host Node v26 violates `>=20 <21` | User ("đồng ý tất cả theo đề xuất") | 2026-12-14 |
+
+- [ ] Developer confirms v1.1 plan, prerequisites, and wave order.
+- [ ] User approves the v1.1 plan and authorizes `V0 — Additive foundation`.
+
+**Phase 1 v1.1 sign-off:** `[pending user]` — `[date]`
