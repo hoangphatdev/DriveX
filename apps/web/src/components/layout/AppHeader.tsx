@@ -9,7 +9,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useEffect, useState, type ReactElement } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, NavLink, useNavigate } from 'react-router';
 import type { ChatThreadDto, UnreadAlertCountDto } from '@drivex/shared';
 import { apiGet } from '../../lib/api-client';
 import { useAuth } from '../../features/auth/auth-context';
@@ -23,6 +23,12 @@ const ROLE_LABELS = {
 
 function isSellerRole(role: string | undefined): boolean {
   return role === 'INDIVIDUAL_SELLER' || role === 'DEALER';
+}
+
+function navClass(isActive: boolean): string {
+  return isActive
+    ? 'rounded-lg px-3 py-2 text-sm font-semibold text-ink transition hover:bg-black/[0.04]'
+    : 'rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink';
 }
 
 export function AppHeader(): ReactElement {
@@ -73,82 +79,95 @@ export function AppHeader(): ReactElement {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link className="flex items-center gap-2.5" to="/" aria-label="DriveX home">
-          <span className="grid size-9 place-items-center rounded-xl bg-primary-600 text-white shadow-sm">
-            <CarFront className="size-5" aria-hidden="true" />
+    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white/70 px-3 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)] backdrop-blur-xl sm:px-4">
+        <Link className="flex items-center gap-2.5 pl-1" to="/" aria-label="DriveX home">
+          <span className="grid size-8 place-items-center rounded-lg bg-primary-600 text-white shadow-sm">
+            <CarFront className="size-[18px]" aria-hidden="true" />
           </span>
-          <span className="flex flex-col leading-none">
-            <span className="text-lg font-bold tracking-tight text-ink">DriveX</span>
-            <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+          <span className="flex items-baseline gap-2 leading-none">
+            <span className="text-[17px] font-bold tracking-tight text-ink">DriveX</span>
+            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted lg:inline">
               Verified marketplace
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 text-sm font-medium text-ink-secondary md:flex">
-          <Link to="/" className="px-3 py-2 transition hover:text-primary-600">
+        <nav className="hidden items-center gap-0.5 md:flex">
+          <NavLink to="/" end className={({ isActive }) => navClass(isActive)}>
             Mua xe
-          </Link>
-          <Link to="/compare" className="px-3 py-2 transition hover:text-primary-600">
+          </NavLink>
+          <NavLink to="/compare" className={({ isActive }) => navClass(isActive)}>
             So sánh xe
-          </Link>
+          </NavLink>
           {user && user.role !== 'ADMIN' && (
-            <Link to="/chat" className="inline-flex items-center gap-1.5 px-3 py-2 transition hover:text-primary-600">
+            <NavLink
+              to="/chat"
+              className={({ isActive }) =>
+                `${navClass(isActive)} inline-flex items-center gap-1.5`
+              }
+            >
               Nhắn tin
               {unreadChat > 0 && (
-                <span aria-label={`${unreadChat} tin nhắn chưa đọc`} className="tabular rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-600">
+                <span
+                  aria-label={`${unreadChat} tin nhắn chưa đọc`}
+                  className="tabular rounded-full bg-primary-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
+                >
                   {unreadChat}
                 </span>
               )}
-            </Link>
+            </NavLink>
           )}
-          <Link to="/seller" className="px-3 py-2 transition hover:text-primary-600">
+          <NavLink to="/seller" className={({ isActive }) => navClass(isActive)}>
             Bán xe
-          </Link>
+          </NavLink>
           {user?.role === 'BUYER' ? (
-            <Link to="/buyer" className="inline-flex items-center gap-1.5 px-3 py-2 transition hover:text-primary-600">
+            <NavLink
+              to="/buyer"
+              className={({ isActive }) =>
+                `${navClass(isActive)} inline-flex items-center gap-1.5`
+              }
+            >
               Xe đã lưu
               {unreadAlerts > 0 && (
                 <span
                   aria-label={`${unreadAlerts} thông báo giảm giá chưa đọc`}
-                  className="tabular inline-flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-600"
+                  className="tabular inline-flex items-center gap-1 rounded-full bg-primary-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
                 >
-                  <Bell className="size-3" aria-hidden="true" />
+                  <Bell className="size-2.5" aria-hidden="true" />
                   {unreadAlerts}
                 </span>
               )}
-            </Link>
+            </NavLink>
           ) : (
-            <span aria-disabled="true" className="cursor-default px-3 py-2 text-ink-muted">
+            <span aria-disabled="true" className="cursor-default rounded-lg px-3 py-2 text-sm font-medium text-ink-muted/70">
               Lịch lái thử
             </span>
           )}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {loading ? (
             <span className="h-8 w-24 animate-pulse rounded-full bg-subtle" aria-hidden="true" />
           ) : user ? (
             <>
-              <span className="hidden items-center gap-1.5 rounded-full border border-primary-100 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-600 sm:inline-flex">
+              <span className="hidden items-center gap-1.5 rounded-full border border-black/[0.06] bg-subtle/70 px-2.5 py-1 text-[11px] font-semibold text-ink-secondary lg:inline-flex">
                 <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                 {ROLE_LABELS[user.role]}
               </span>
               {user.role === 'BUYER' && (
                 <Link
                   to="/buyer"
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink md:hidden"
+                  aria-label="Xe đã lưu"
                 >
                   <Heart className="size-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Xe đã lưu</span>
                 </Link>
               )}
               {user.role === 'ADMIN' && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink"
                 >
                   <LayoutDashboard className="size-4" aria-hidden="true" />
                   <span className="hidden sm:inline">Quản trị</span>
@@ -158,14 +177,14 @@ export function AppHeader(): ReactElement {
                 <>
                   <Link
                     to="/seller"
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink"
                   >
                     <LayoutDashboard className="size-4" aria-hidden="true" />
-                    <span className="hidden sm:inline">Kênh người bán</span>
+                    <span className="hidden sm:inline">Kênh bán</span>
                   </Link>
                   <Link
                     to={`/sellers/${user.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink"
                   >
                     <Store className="size-4" aria-hidden="true" />
                     <span className="hidden lg:inline">Cửa hàng</span>
@@ -174,16 +193,15 @@ export function AppHeader(): ReactElement {
               )}
               <Link
                 to="/profile"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink"
               >
                 <UserRound className="size-4" aria-hidden="true" />
-                <span className="hidden sm:inline">{user.fullName}</span>
-                <span className="sm:hidden">Hồ sơ</span>
+                <span className="hidden sm:inline max-w-[120px] truncate">{user.fullName}</span>
               </Link>
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-subtle"
               >
                 <LogOut className="size-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Đăng xuất</span>
@@ -193,13 +211,13 @@ export function AppHeader(): ReactElement {
             <>
               <Link
                 to="/auth?mode=register"
-                className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-ink-secondary transition hover:bg-subtle hover:text-ink sm:inline-flex"
+                className="hidden rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink sm:inline-flex"
               >
                 Tạo tài khoản
               </Link>
               <Link
                 to="/auth"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-ink/90"
               >
                 <LogIn className="size-4" aria-hidden="true" />
                 Đăng nhập
