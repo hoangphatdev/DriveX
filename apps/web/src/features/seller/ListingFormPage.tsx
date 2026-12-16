@@ -353,7 +353,14 @@ export function ListingFormPage(): ReactElement {
     setError(null);
     setCriticalWarning(false);
 
-    const validationError = validate(mode === 'SUBMIT');
+    const isSubmittable = !existing || existing.status === 'DRAFT' || existing.status === 'REJECTED';
+    const shouldSubmit = mode === 'SUBMIT' && isSubmittable;
+    const isLiveEditable = existing?.status === 'AVAILABLE' || existing?.status === 'RESERVED';
+    // Live listings must always stay publish-ready (server enforces min images on PATCH).
+    // Draft/rejected: only require publish-ready images when actually submitting for review.
+    const requirePublishReadyImages = shouldSubmit || isLiveEditable;
+
+    const validationError = validate(requirePublishReadyImages);
     if (validationError) {
       setError(validationError);
       return;
@@ -390,7 +397,7 @@ export function ListingFormPage(): ReactElement {
         await apiPost<SellerListingDto>('/listings', { ...payload, mode });
       } else {
         await apiPatch<SellerListingDto>(`/listings/${existing.id}`, payload);
-        if (mode === 'SUBMIT') {
+        if (shouldSubmit) {
           await apiPost<SellerListingDto>(`/listings/${existing.id}/submit`);
         }
       }
@@ -892,34 +899,53 @@ export function ListingFormPage(): ReactElement {
                 >
                   Hủy
                 </Link>
-                <button
-                  type="button"
-                  disabled={savingMode !== null || uploading}
-                  onMouseEnter={suggestCriticalReset}
-                  onClick={() => void handleSave('DRAFT')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-primary-600 bg-surface px-4 py-2.5 text-sm font-semibold text-primary-600 transition hover:bg-primary-50 disabled:opacity-60"
-                >
-                  {savingMode === 'DRAFT' ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Save className="size-4" aria-hidden="true" />
-                  )}
-                  Lưu nháp
-                </button>
-                <button
-                  type="button"
-                  disabled={savingMode !== null || uploading}
-                  onMouseEnter={suggestCriticalReset}
-                  onClick={() => void handleSave('SUBMIT')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
-                >
-                  {savingMode === 'SUBMIT' ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Send className="size-4" aria-hidden="true" />
-                  )}
-                  Gửi duyệt
-                </button>
+                {existing && (existing.status === 'AVAILABLE' || existing.status === 'RESERVED') ? (
+                  <button
+                    type="button"
+                    disabled={savingMode !== null || uploading}
+                    onMouseEnter={suggestCriticalReset}
+                    onClick={() => void handleSave('SUBMIT')}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+                  >
+                    {savingMode === 'SUBMIT' ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Save className="size-4" aria-hidden="true" />
+                    )}
+                    Lưu thay đổi
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={savingMode !== null || uploading}
+                      onMouseEnter={suggestCriticalReset}
+                      onClick={() => void handleSave('DRAFT')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary-600 bg-surface px-4 py-2.5 text-sm font-semibold text-primary-600 transition hover:bg-primary-50 disabled:opacity-60"
+                    >
+                      {savingMode === 'DRAFT' ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Save className="size-4" aria-hidden="true" />
+                      )}
+                      Lưu nháp
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingMode !== null || uploading}
+                      onMouseEnter={suggestCriticalReset}
+                      onClick={() => void handleSave('SUBMIT')}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+                    >
+                      {savingMode === 'SUBMIT' ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Send className="size-4" aria-hidden="true" />
+                      )}
+                      Gửi duyệt
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           )}
