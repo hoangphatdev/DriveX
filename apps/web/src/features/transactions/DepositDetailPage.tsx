@@ -1,4 +1,5 @@
 import type { DepositDto, InspectionDto } from '@drivex/shared';
+import { ChevronLeft } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link, useParams } from 'react-router';
 import { AppHeader } from '../../components/layout/AppHeader';
@@ -99,8 +100,17 @@ export function DepositDetailPage(): ReactElement {
     <div className="min-h-screen bg-canvas">
       <AppHeader />
       <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        <nav className="mb-4" aria-label="Quay lại">
+          <Link
+            to={deposit ? `/listings/${deposit.listingId}` : '/'}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            {deposit ? 'Quay lại tin đăng' : 'Về trang mua xe'}
+          </Link>
+        </nav>
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
-          Đặt cọc · SCR-11
+          Đặt cọc
         </p>
         <h1 className="mt-1 text-2xl font-bold text-ink">Trạng thái ký quỹ (escrow)</h1>
 
@@ -152,7 +162,7 @@ export function DepositDetailPage(): ReactElement {
             </section>
 
             <section className="mt-6 rounded-2xl border border-line bg-surface p-6" aria-label="Kiểm định xe">
-              <h2 className="text-base font-bold text-ink">Kiểm định bên thứ ba · SCR-12</h2>
+              <h2 className="text-base font-bold text-ink">Kiểm định bên thứ ba</h2>
               {inspection ? (
                 <div className="mt-3 text-sm text-ink-secondary">
                   <p>

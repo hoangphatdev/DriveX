@@ -31,6 +31,12 @@ function navClass(isActive: boolean): string {
     : 'whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink lg:px-3';
 }
 
+function actionNavClass(isActive: boolean): string {
+  return isActive
+    ? 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-black/[0.05] px-2.5 py-2 text-sm font-semibold text-ink transition'
+    : 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink';
+}
+
 export function AppHeader(): ReactElement {
   const { user, loading, logout } = useAuth();
   const navigate = useNavigate();
@@ -156,48 +162,51 @@ export function AppHeader(): ReactElement {
                 {ROLE_LABELS[user.role]}
               </span>
               {user.role === 'BUYER' && (
-                <Link
+                <NavLink
                   to="/buyer"
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink md:hidden"
+                  className={({ isActive }) =>
+                    `${actionNavClass(isActive)} md:hidden`
+                  }
                   aria-label="Xe đã lưu"
                 >
                   <Heart className="size-4" aria-hidden="true" />
-                </Link>
+                </NavLink>
               )}
               {user.role === 'ADMIN' && (
-                <Link
+                <NavLink
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink"
+                  className={({ isActive }) => actionNavClass(isActive)}
                 >
                   <LayoutDashboard className="size-4 shrink-0" aria-hidden="true" />
                   <span className="hidden sm:inline">Quản trị</span>
-                </Link>
+                </NavLink>
               )}
               {isSellerRole(user.role) && (
                 <>
-                  <Link
+                  <NavLink
                     to="/seller"
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink"
+                    className={({ isActive }) => actionNavClass(isActive)}
                   >
                     <LayoutDashboard className="size-4 shrink-0" aria-hidden="true" />
                     <span className="hidden lg:inline">Kênh bán</span>
-                  </Link>
-                  <Link
+                  </NavLink>
+                  <NavLink
                     to={`/sellers/${user.id}`}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink"
+                    end
+                    className={({ isActive }) => actionNavClass(isActive)}
                   >
                     <Store className="size-4 shrink-0" aria-hidden="true" />
                     <span className="hidden xl:inline">Cửa hàng</span>
-                  </Link>
+                  </NavLink>
                 </>
               )}
-              <Link
+              <NavLink
                 to="/profile"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-black/[0.04] hover:text-ink"
+                className={({ isActive }) => actionNavClass(isActive)}
               >
                 <UserRound className="size-4 shrink-0" aria-hidden="true" />
                 <span className="hidden xl:inline max-w-[120px] truncate">{user.fullName}</span>
-              </Link>
+              </NavLink>
               <button
                 type="button"
                 onClick={() => void handleLogout()}
