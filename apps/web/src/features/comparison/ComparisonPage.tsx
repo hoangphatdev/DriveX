@@ -5,8 +5,11 @@ import {
   type ListingCardDto,
   type ProvinceDto,
 } from '@drivex/shared';
+import { ChevronLeft } from 'lucide-react';
+import { Link } from 'react-router';
 import { ApiError, apiGet, apiGetPaginated } from '../../lib/api-client';
 import { formatOdo, formatVndExact } from '../../lib/formatters';
+import { AppHeader } from '../../components/layout/AppHeader';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -84,34 +87,51 @@ export function ComparisonPage(): ReactElement {
 
   if (state === 'loading') {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-64 animate-pulse rounded-2xl bg-subtle" aria-hidden="true" />
-      </main>
+      <div className="min-h-dvh bg-canvas">
+        <AppHeader />
+        <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="h-64 animate-pulse rounded-2xl bg-subtle" aria-hidden="true" />
+        </main>
+      </div>
     );
   }
 
   if (state === 'error') {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </p>
-      </main>
+      <div className="min-h-dvh bg-canvas">
+        <AppHeader />
+        <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </p>
+        </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
-            So sánh xe
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-ink">Chọn 2–3 xe để so sánh</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Thông số và chi phí lăn bánh được tính với cùng một tỉnh/thành phố.
-          </p>
-        </div>
+    <div className="min-h-dvh bg-canvas">
+      <AppHeader />
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <nav className="mb-4" aria-label="Quay lại">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            Về trang mua xe
+          </Link>
+        </nav>
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
+              So sánh xe
+            </p>
+            <h1 className="mt-1 text-2xl font-bold text-ink">Chọn 2–3 xe để so sánh</h1>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Thông số và chi phí lăn bánh được tính với cùng một tỉnh/thành phố.
+            </p>
+          </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label className="text-xs font-semibold text-ink-secondary" htmlFor="compare-province">
             Tỉnh đăng ký
@@ -263,6 +283,7 @@ export function ComparisonPage(): ReactElement {
           <p className="mt-2 text-xs text-ink-muted">{result.disclaimer}</p>
         </section>
       )}
-    </main>
+      </main>
+    </div>
   );
 }
