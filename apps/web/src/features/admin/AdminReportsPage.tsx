@@ -162,7 +162,7 @@ export function AdminReportsPage(): ReactElement {
       </main>
 
       {(detailLoading || detail) && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
+        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
           <div
             role="dialog"
             aria-modal="true"

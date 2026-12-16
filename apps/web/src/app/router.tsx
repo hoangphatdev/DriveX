@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Outlet } from 'react-router';
 import { AdminConsolePage } from '../features/admin/AdminConsolePage';
 import { AdminMasterDataPage } from '../features/admin/AdminMasterDataPage';
 import { AdminModerationPage } from '../features/admin/AdminModerationPage';
@@ -16,82 +16,92 @@ import { ListingFormPage } from '../features/seller/ListingFormPage';
 import { SellerDashboardPage } from '../features/seller/SellerDashboardPage';
 import { StorefrontPage } from '../features/sellers/StorefrontPage';
 import { DepositDetailPage } from '../features/transactions/DepositDetailPage';
+import { SmoothScrollProvider } from './smooth-scroll';
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <MarketplacePage />,
-  },
-  {
-    path: '/compare',
-    element: <ComparisonPage />,
-  },
-  {
-    path: '/foundation',
-    element: <FoundationPage />,
-  },
-  {
-    path: '/listings/:id',
-    element: <ListingDetailPage />,
-  },
-  {
-    path: '/buyer',
-    element: <BuyerDashboardPage />,
-  },
-  {
-    path: '/admin',
-    element: <AdminModerationPage />,
-  },
-  {
-    path: '/admin/reports',
-    element: <AdminReportsPage />,
-  },
-  {
-    path: '/admin/kyc-escrow',
-    element: <AdminConsolePage />,
-  },
-  {
-    path: '/deposits/:id',
-    element: <DepositDetailPage />,
-  },
-  {
-    path: '/chat',
-    element: <ChatPage />,
-  },
-  {
-    path: '/chat/:id',
-    element: <ChatPage />,
-  },
-  {
-    path: '/admin/master-data',
-    element: <AdminMasterDataPage />,
-  },
-  {
-    path: '/auth',
-    element: <AuthPage />,
-  },
-  {
-    path: '/profile',
-    element: <ProfilePage />,
-  },
-  {
-    path: '/sellers/:sellerId',
-    element: <StorefrontPage />,
-  },
-  {
-    path: '/seller',
-    element: <SellerDashboardPage />,
-  },
-  {
-    path: '/seller/listings/new',
-    element: <ListingFormPage />,
-  },
-  {
-    path: '/seller/listings/:id/edit',
-    element: <ListingFormPage />,
-  },
-  {
-    path: '*',
-    element: <NotFoundPage />,
+    element: (
+      <SmoothScrollProvider>
+        <Outlet />
+      </SmoothScrollProvider>
+    ),
+    children: [
+      {
+        path: '/',
+        element: <MarketplacePage />,
+      },
+      {
+        path: '/compare',
+        element: <ComparisonPage />,
+      },
+      {
+        path: '/foundation',
+        element: <FoundationPage />,
+      },
+      {
+        path: '/listings/:id',
+        element: <ListingDetailPage />,
+      },
+      {
+        path: '/buyer',
+        element: <BuyerDashboardPage />,
+      },
+      {
+        path: '/admin',
+        element: <AdminModerationPage />,
+      },
+      {
+        path: '/admin/reports',
+        element: <AdminReportsPage />,
+      },
+      {
+        path: '/admin/kyc-escrow',
+        element: <AdminConsolePage />,
+      },
+      {
+        path: '/deposits/:id',
+        element: <DepositDetailPage />,
+      },
+      {
+        path: '/chat',
+        element: <ChatPage />,
+      },
+      {
+        path: '/chat/:id',
+        element: <ChatPage />,
+      },
+      {
+        path: '/admin/master-data',
+        element: <AdminMasterDataPage />,
+      },
+      {
+        path: '/auth',
+        element: <AuthPage />,
+      },
+      {
+        path: '/profile',
+        element: <ProfilePage />,
+      },
+      {
+        path: '/sellers/:sellerId',
+        element: <StorefrontPage />,
+      },
+      {
+        path: '/seller',
+        element: <SellerDashboardPage />,
+      },
+      {
+        path: '/seller/listings/new',
+        element: <ListingFormPage />,
+      },
+      {
+        path: '/seller/listings/:id/edit',
+        element: <ListingFormPage />,
+      },
+      {
+        path: '*',
+        element: <NotFoundPage />,
+      },
+    ],
   },
 ]);
