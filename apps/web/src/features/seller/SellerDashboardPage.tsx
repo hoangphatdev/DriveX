@@ -750,6 +750,7 @@ export function SellerDashboardPage(): ReactElement {
 
       {soldTarget && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 grid place-items-center bg-ink/40 px-4"
           role="presentation"
           onClick={() => setSoldTarget(null)}
@@ -812,6 +813,7 @@ export function SellerDashboardPage(): ReactElement {
 
       {declineTarget && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 grid place-items-center bg-ink/40 px-4"
           role="presentation"
           onClick={() => setDeclineTarget(null)}

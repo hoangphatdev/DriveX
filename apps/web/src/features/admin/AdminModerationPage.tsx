@@ -311,6 +311,7 @@ export function AdminModerationPage(): ReactElement {
 
       {inspectData && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex justify-end bg-ink/40"
           role="presentation"
           onClick={() => setInspectData(null)}
@@ -480,6 +481,7 @@ export function AdminModerationPage(): ReactElement {
 
       {rejectTarget && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
           role="dialog"
           aria-modal="true"

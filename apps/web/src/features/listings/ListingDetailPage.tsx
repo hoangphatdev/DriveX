@@ -649,6 +649,7 @@ export function ListingDetailPage(): ReactElement {
 
       {bookingModalOpen && listing && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
           role="dialog"
           aria-modal="true"
@@ -793,7 +794,7 @@ export function ListingDetailPage(): ReactElement {
       )}
 
       {reportModalOpen && listing && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
+        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
           <div
             role="dialog"
             aria-modal="true"
@@ -887,7 +888,7 @@ export function ListingDetailPage(): ReactElement {
       )}
 
       {depositModalOpen && listing && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
+        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
           <div
             role="dialog"
             aria-modal="true"

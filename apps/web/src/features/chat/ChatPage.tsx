@@ -135,7 +135,7 @@ export function ChatPage(): ReactElement {
                 <p className="text-xs text-ink-secondary">
                   {activeThread ? `Trạng thái hội thoại: ${activeThread.status}` : 'Hội thoại'}
                 </p>
-                <div className="mt-3 max-h-96 space-y-2 overflow-y-auto pr-1">
+                <div data-lenis-prevent className="mt-3 max-h-96 space-y-2 overflow-y-auto pr-1">
                   {messages.length === 0 ? (
                     <p className="text-sm text-ink-secondary">Chưa có tin nhắn nào. Hãy bắt đầu trao đổi về xe này.</p>
                   ) : (

@@ -605,6 +605,7 @@ export function MarketplacePage(): ReactElement {
 
       {mobileFiltersOpen && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-50 flex justify-end bg-ink/40 lg:hidden"
           role="dialog"
           aria-modal="true"

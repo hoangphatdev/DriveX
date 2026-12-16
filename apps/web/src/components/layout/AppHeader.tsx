@@ -127,7 +127,7 @@ export function AppHeader(): ReactElement {
           <NavLink to="/seller" className={({ isActive }) => navClass(isActive)}>
             Bán xe
           </NavLink>
-          {user?.role === 'BUYER' ? (
+          {user?.role === 'BUYER' && (
             <NavLink
               to="/buyer"
               className={({ isActive }) =>
@@ -145,10 +145,6 @@ export function AppHeader(): ReactElement {
                 </span>
               )}
             </NavLink>
-          ) : (
-            <span aria-disabled="true" className="hidden cursor-default whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-muted/70 lg:inline-flex">
-              Lịch lái thử
-            </span>
           )}
         </nav>
 
