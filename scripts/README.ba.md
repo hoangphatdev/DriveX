@@ -12,6 +12,8 @@ Use the project's Node.js 20 toolchain from the repository root:
 
 ```sh
 node scripts/ba-audit.mjs
+node scripts/ba-audit.mjs --help
+node scripts/ba-audit.mjs --strict
 ```
 
 Document paths are resolved relative to the script, so it also works when invoked from another directory using its absolute path.
@@ -31,6 +33,10 @@ Document paths are resolved relative to the script, so it also works when invoke
 - **WARN:** an unresolved design marker is present. Warnings alone leave the exit code at `0`.
 - **Counts:** include historical, superseded, and deferred items. They are not counts of completed features.
 
+The audit also checks `COMP-*` references against `docs/design/component-library.md` and `MODAL-*` references against the modal definitions in `docs/design/screen-spec.md`. This catches a missing component/modal definition even when a referenced screen exists.
+
+Optional `--strict` returns exit code `2` when there are warnings but no errors. Default mode still returns `0` for warnings; errors and unknown options return `1`. Strict mode is for a manual review session and does not change existing CI or release gates.
+
 The parser follows the current Markdown table/heading conventions. If those conventions change, review the patterns in the script. Numeric ranges are not expanded: for example, `BR-01`–`BR-12` checks the two explicit endpoints, not every ID between them.
 
 ## BA review workflow
@@ -45,12 +51,31 @@ Use `docs/planning/prd.md` for the project's locked requirement IDs. Files under
 
 ## Suggested commit
 
-Review and stage only the two new BA utility files:
+Work on a feature branch and stage only the five BA supporting files being reviewed:
 
 ```sh
-git add scripts/ba-audit.mjs scripts/README.ba.md
-git diff --cached -- scripts/ba-audit.mjs scripts/README.ba.md
-git commit -m "chore(ba): add read-only requirements traceability audit"
+git switch -c docs/ba-follow-up
+git add scripts/ba-audit.mjs scripts/README.ba.md scripts/ba-defense-guide.md scripts/ba-review-checklist.md scripts/ba-find-references.mjs
+git diff --cached --stat
+git diff --cached --check
+git commit -m "chore(ba): improve requirements review tools and guides"
+git push -u origin docs/ba-follow-up
 ```
 
+If already working on the intended feature branch, skip `git switch -c`. Open a pull request targeting `main` and leave the merge decision to the leader. Files already present on `main` need a substantive update to produce a reviewable diff; creating another branch alone does not create new changes.
+
 Run Git commands in your actual Git checkout. This guide does not initialize a repository, change a remote, commit files, or push automatically.
+
+## Focused reference lookup
+
+Use the companion script to separate document references from implementation and API/browser test references:
+
+```sh
+node scripts/ba-find-references.mjs BR-07 --scope=docs
+node scripts/ba-find-references.mjs BR-07 --scope=code
+node scripts/ba-find-references.mjs BR-07 --scope=tests
+```
+
+`--scope=all` is the default. `code` includes source, Prisma schema/migrations, and colocated unit tests; `tests` searches only `apps/api/test` and `e2e`. Missing textual references do not prove that a requirement is unimplemented or untested: inspect service behavior and assertions.
+
+Presentation notes: [BA defense guide](ba-defense-guide.md). Manual review steps: [BA review checklist](ba-review-checklist.md).
