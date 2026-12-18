@@ -62,3 +62,15 @@ flowchart TD
 | 5. [Interactive Prototype](../apps/prototype/README.md) | Người dùng có thể thực hiện luồng đó thế nào? | [React + Vite + Tailwind CSS](../apps/prototype/package.json), dữ liệu mẫu và công cụ chuyển vai trò. |
 
 **Mẹo nhớ** · Token là quy ước như màu và cỡ chữ. Component là thành phần dùng lại như thẻ xe. Screen là nơi ghép các thành phần. Flow là đường đi giữa các màn hình. Prototype là phiên bản có thể bấm thử.
+
+## 4. Demo chính trong 90 giây
+
+Chạy trong PowerShell từ thư mục gốc DriveX. Nếu đã cài thư viện trong `apps/prototype`, có thể bỏ qua `npm.cmd ci`.
+
+```powershell
+Set-Location apps/prototype
+npm.cmd ci
+npm.cmd run dev
+```
+
+Mở địa chỉ Vite in trên terminal. Nhấn `Ctrl + C` để dừng sau khi trình bày. Bản mẫu dùng dữ liệu trong [mockData.js](../apps/prototype/src/data/mockData.js) và trạng thái React trong [App.jsx](../apps/prototype/src/App.jsx#L42). Có thể tải lại trang để làm lại demo.
