@@ -41,3 +41,14 @@ flowchart TD
     B --> A
     A --> V["Dev · Xây ứng dụng thật"]
 ```
+
+## 3. Workflow gồm 4 phase và 5 đầu ra
+
+| Phase | Agent làm gì? | Bạn làm gì? |
+|---|---|---|
+| [1 · Context Audit & Visual Direction](../.agents/skills/design-skill/SKILL.md#L42) | Đọc 5 đầu vào, tóm tắt màn hình theo vai trò, hỏi 4–5 câu về phong cách, mật độ thông tin, công nghệ và dữ liệu mẫu. | Chọn hướng thiết kế và giải thích lý do. **Dừng để người dùng xác nhận.** |
+| [2 · Design System & Information Architecture](../.agents/skills/design-skill/SKILL.md#L54) | Đề xuất màu, chữ, khoảng cách, thành phần tái sử dụng, sơ đồ điều hướng, luồng và danh sách màn hình. | Rà các trạng thái trống, bị chặn, thành công và cách dùng trên điện thoại. **Duyệt phương án trước khi tạo tệp.** |
+| [3 · Design Documentation](../.agents/skills/design-skill/SKILL.md#L65) | Đọc đủ 4 mẫu rồi viết 4 tài liệu thiết kế bằng tiếng Anh. | Đối chiếu mã tính năng, thành phần, màn hình và hành vi giữa các tệp. |
+| [4 · Interactive UI Prototype & Self-Check](../.agents/skills/design-skill/SKILL.md#L74) | Dựng bản mẫu tương tác bằng dữ liệu mô phỏng, kiểm tra màn hình với đặc tả và phạm vi PO. | Chạy thử nhiều vai trò ở 1440 px và 375 px, ghi các điểm lệch. Xem danh mục đầu ra, cách chạy và xác nhận bàn giao. |
+
+**Quy trình trong skill yêu cầu hai lần dừng giữa các phase và một lần Design Sign-off cuối.** Tài liệu mô tả quy trình chưa đủ để khẳng định nhóm đã thực hiện từng lần duyệt. Khi cần bằng chứng, mở [biên bản v1.1](../docs/design/screen-spec.md#L138) và [v2.0](../docs/design/screen-spec.md#L189), đúng phiên bản được hỏi.
