@@ -103,3 +103,13 @@ Trong bản mẫu, mở **2022 Toyota Corolla Cross 1.8V** có nhãn Reserved. B
 | [PRD mục điều chỉnh](../docs/planning/prd.md#L64) và [BR-07](../docs/planning/prd.md#L241) | Chỉ được đặt mới khi xe Available. Người mua vẫn có thể xem tin Reserved. |
 
 **Câu trả lời mẫu** · “Khi rà prototype với PRD, em thấy hai bản khác nhau. Theo quy tắc đã chốt, em sẽ giữ nhãn Reserved, khóa nút đặt lịch và giải thích xe đang được giữ chỗ. Em cần đồng bộ với PO và BA, rà [token](../docs/design/design-tokens.md#L33), [luồng B10](../docs/design/user-flow.md#L41), COMP-07, SCR-02 và MODAL-01. Sau đó em đề nghị QA kiểm tra trên cả máy tính và điện thoại. Khi demo em chỉ rõ đây là bản mẫu cũ.”
+
+### Vì sao đặc tả có 14 màn hình mà prototype chỉ có 9?
+
+| Phiên bản | Phạm vi thiết kế | Minh họa ở đâu? |
+|---|---|---|
+| MVP v1.0 | SCR-01–09, MODAL-01–03 | Prototype có thể bấm thử. |
+| v1.1 | Thêm SCR-10 so sánh, MODAL-04 báo cáo tin | [Đặc tả bổ sung](../docs/design/screen-spec.md#L117). |
+| v2.0 | Thêm SCR-11–14 và MODAL-05–06 cho cọc, kiểm định, chat và quản trị | [Đặc tả bổ sung](../docs/design/screen-spec.md#L148). |
+
+[Quyết định bàn giao](../docs/design/screen-spec.md#L189) ghi rõ giữ prototype ở v1.0. Từng phiên bản có phạm vi riêng. Khi demo màn hình mới hơn, mở đúng đặc tả hoặc ứng dụng `apps/web/` tương ứng.
