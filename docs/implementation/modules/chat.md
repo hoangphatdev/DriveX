@@ -103,5 +103,6 @@
 
 - **Blockers:** none.
 - **Follow-ups:** W3 funnel analytics (`#65`) + release hardening. Redis adapter for multi-instance chat remains a v2.1 candidate (`ADR-21`).
+- **2026-12-19 UI enhancement (`SCR-13`/`COMP-19`):** `ChatPage.tsx` rebuilt as a two-pane layout (thread sidebar + conversation). Threads are enriched with listing title/price/thumbnail (via public `GET /listings/:id`), status badge, unread badge and relative last-activity time. The conversation adds a listing/counterparty header, connection indicator, day separators, own/other bubbles using the documented `--chat-bubble-own/other` colors, per-message clock plus sent/seen receipts (live `chat:read`), auto-scroll, skeleton/empty/error states, and a composer with a 1000-char counter, Enter-to-send and a read-only banner for closed threads or admin moderation. Message history now loads the latest page instead of the oldest. Evidence: `pnpm --filter @drivex/web typecheck` PASS, ESLint PASS, `pnpm --filter @drivex/web build` PASS, `pnpm --filter @drivex/web test` PASS (8 tests).
 
 **Completed by:** Senior Full-Stack Engineer / Tech Lead (Dev Skill) — `2026-12-15`
