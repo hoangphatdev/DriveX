@@ -1,5 +1,5 @@
 import type { ReportDetailDto, ReportResolutionAction, ReportSummaryDto } from '@drivex/shared';
-import { CheckCircle2, Flag, Loader2, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Flag, Loader2, ShieldAlert } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link } from 'react-router';
 import { AppHeader } from '../../components/layout/AppHeader';
@@ -83,7 +83,14 @@ export function AdminReportsPage(): ReactElement {
     <div className="min-h-screen bg-canvas">
       <AppHeader />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
+        <Link
+          to="/admin"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-primary-600"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Quay lại Kiểm duyệt
+        </Link>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
           Quản trị
         </p>
         <h1 className="mt-1 text-2xl font-bold text-ink">Hàng đợi báo cáo</h1>
