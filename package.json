@@ -7,7 +7,7 @@
     "node": ">=20 <21"
   },
   "scripts": {
-    "dev": "pnpm --filter @drivex/shared build && concurrently -k -n api,web -c blue,green \"pnpm --filter @drivex/api dev\" \"pnpm --filter @drivex/web dev\"",
+    "dev": "pnpm --filter @drivex/shared build && node scripts/dev.mjs",
     "build": "pnpm --filter @drivex/shared build && pnpm --filter @drivex/api build && pnpm --filter @drivex/web build",
     "typecheck": "pnpm --filter @drivex/shared build && pnpm --filter @drivex/api typecheck && pnpm --filter @drivex/web typecheck",
     "lint": "eslint .",
