@@ -117,5 +117,6 @@
 
 - **Blockers:** none.
 - **Follow-ups:** W2 chat WS; W3 funnel `#65` + release gates.
+- **2026-12-19 UI enhancement (`SCR-14` escrow console):** `AdminConsolePage.tsx` now renders one card per deposit with listing title/link, buyer/seller, exact VND amount vs asking-price snapshot, hold countdown with urgency colors, inspection state chip, deposit status, gateway ref and decision reason. Added `HELD`/`RELEASED`/`REFUNDED` filter tabs, a separate two-step reasoned Refund flow, a Release action disabled until the inspection is `COMPLETED` (with the blocking reason shown inline), and a read-only ledger timeline per deposit. Evidence: `pnpm --filter @drivex/web typecheck` PASS, ESLint PASS, `pnpm --filter @drivex/web build` PASS, `pnpm --filter @drivex/web test` PASS (8 tests).
 
 **Completed by:** Senior Full-Stack Engineer / Tech Lead (Dev Skill) — `2026-12-14`
