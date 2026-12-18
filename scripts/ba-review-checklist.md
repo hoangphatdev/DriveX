@@ -75,3 +75,17 @@ Khi cần ghi nhận kết quả review, dùng các trường sau trong ghi chú
 - [ ] Mọi đề xuất thay đổi yêu cầu được tách khỏi nội dung baseline đã duyệt.
 
 Hai file hỗ trợ BA và script audit trong `scripts/` đều sử dụng thủ công. Checklist này không bổ sung bước bắt buộc cho CI hoặc release gate hiện có.
+
+## 8. Chuẩn bị PR cho leader
+
+- [ ] Branch chứa thay đổi nội dung thực tế so với `main`, không chỉ là bản sao của các file đã merge.
+- [ ] Diff chỉ gồm file trong phạm vi review; không dùng `git add .` khi workspace có thay đổi khác.
+- [ ] Ghi mục đích và hành vi trước/sau của công cụ hoặc tài liệu được sửa.
+- [ ] Kiểm tra tham chiếu `COMP-*` và `MODAL-*` bên cạnh `SCR-*`; một màn hình tồn tại chưa chứng minh mọi thành phần đã được đặc tả.
+- [ ] Chạy audit mặc định; nếu dùng `--strict`, phân biệt exit code `2` do warning với exit code `1` do error.
+- [ ] Dùng `--scope=docs`, `code`, `tests` để tìm bằng chứng theo lớp; nhớ unit test đặt cạnh source thuộc `code`.
+- [ ] Kiểm tra lệnh cũ vẫn chạy được, input sai báo lỗi và các liên kết tài liệu còn hợp lệ.
+- [ ] PR ghi rõ lệnh đã chạy, kết quả và phần chưa kiểm chứng; không tự đánh dấu checklist là PASS khi chưa làm.
+- [ ] Leader quyết định merge; không coi PR đang mở là nội dung đã được duyệt.
+
+Tham khảo lệnh và exit code trong [README BA](README.ba.md). Checklist này hướng dẫn cách review, không tự thay đổi branch protection hoặc quyền trên GitHub.

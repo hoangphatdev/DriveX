@@ -7,6 +7,22 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const args = process.argv.slice(2);
+const invalidArgs = args.filter((arg) => arg !== '--strict' && arg !== '--help');
+if (invalidArgs.length > 0) {
+  console.error(`Unknown option(s): ${invalidArgs.join(', ')}`);
+  process.exit(1);
+}
+if (args.includes('--help')) {
+  console.log('Usage: node scripts/ba-audit.mjs [--strict] [--help]');
+  console.log('Checks requirement, screen, component, and modal IDs referenced by the BA RTM.');
+  console.log(
+    'Exit codes: 0 = no errors; 1 = errors/invalid input; 2 = warnings in --strict mode.',
+  );
+  console.log('Read-only; --strict changes only the exit code and is not enabled in CI.');
+  process.exit(0);
+}
+
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const documents = new Map();
 let errors = 0;
@@ -50,6 +66,8 @@ const catalogs = [
   ['BR', 'docs/planning/prd.md', /^\|\s*\*\*`?(BR-\d{2})`?\*\*\s*\|/gm],
   ['NFR', 'docs/planning/prd.md', /^\|\s*\*\*`?(NFR-\d{2})`?\*\*\s*\|/gm],
   ['SCR', 'docs/design/screen-spec.md', /^#{2,3}\s+`(SCR-\d{2})`:/gm],
+  ['COMP', 'docs/design/component-library.md', /^###\s+`(COMP-\d{2})`:/gm],
+  ['MODAL', 'docs/design/screen-spec.md', /^(?:#{2,3}\s+|\*\s+\*\*)`(MODAL-\d{2})`:/gm],
 ];
 
 console.log('DriveX BA document audit (read-only)\n');
@@ -89,7 +107,9 @@ if (matrix !== null) {
     if (rtmIds.has(id)) report('ERROR', location, 'Duplicate RTM ID.');
     rtmIds.add(id);
 
-    const references = new Set(line.match(/\b(?:FT|BL|US|FR|BR|NFR|SCR)-\d{2}\b/g) ?? []);
+    const references = new Set(
+      line.match(/\b(?:FT|BL|US|FR|BR|NFR|SCR|COMP|MODAL)-\d{2}\b/g) ?? [],
+    );
     for (const reference of references) {
       const prefix = reference.split('-')[0];
       if (!definitions.get(prefix).has(reference)) {
@@ -112,4 +132,4 @@ console.log(`\nSummary: ${rtmIds.size} RTM rows, ${errors} error(s), ${warnings}
 console.log(
   'ID existence does not prove semantic alignment, implementation, test coverage, or achieved KPIs.',
 );
-process.exitCode = errors > 0 ? 1 : 0;
+process.exitCode = errors > 0 ? 1 : args.includes('--strict') && warnings > 0 ? 2 : 0;

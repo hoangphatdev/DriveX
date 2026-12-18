@@ -86,3 +86,25 @@ Một đường liên kết có đủ ID chưa đồng nghĩa với bao phủ đ
 ## Trước buổi bảo vệ
 
 Chạy thủ công `node scripts/ba-audit.mjs`, đọc cảnh báo và dùng [checklist BA](ba-review-checklist.md) để chuẩn bị bằng chứng. Script chỉ kiểm tra sự tồn tại của ID và một số marker, không tự kiểm định nghiệp vụ hay thay thế QA.
+
+## Thực hành truy vết một quy tắc khi được hỏi
+
+Với câu hỏi “Làm sao ngăn Buyer đặt trùng lịch cho cùng xe?”, có thể lần theo ba lớp bằng chứng:
+
+1. **Yêu cầu:** mở `BR-07` và `FR-09` trong PRD; giải thích “một lịch active/buyer/xe”, không phải chỉ trùng ngày và slot.
+2. **Triển khai:** đọc `BookingsService.create` cùng partial unique index `uq_appt_active_per_buyer_car` trong [migration constraints](../apps/api/prisma/migrations/20261211103700_constraints/migration.sql). Kiểm tra điều kiện API và ràng buộc DB là hai lớp khác nhau.
+3. **Kiểm thử:** đọc assertion về duplicate và parallel booking trong [M4 API test](../apps/api/test/m4-transactions-admin.e2e-spec.ts). Nếu chưa chạy lại, nói rõ đây là bằng chứng từ mã test và báo cáo lịch sử.
+
+Lệnh hỗ trợ tìm vị trí, không thay thế việc đọc bằng chứng:
+
+```sh
+node scripts/ba-find-references.mjs BR-07 --scope=docs
+node scripts/ba-find-references.mjs BR-07 --scope=code
+node scripts/ba-find-references.mjs BR-07 --scope=tests
+```
+
+Phạm vi `tests` chỉ tìm API/browser test; unit test đặt cạnh source nằm trong `code`. Một file không ghi mã BR vẫn có thể triển khai hoặc kiểm thử quy tắc đó.
+
+## Khi leader review phần BA
+
+Trình bày thay đổi, lý do, file liên quan, bằng chứng kiểm tra và giới hạn. Phân biệt “đã tạo branch”, “đã mở PR”, “đã được review” và “đã merge”; không coi chúng là một trạng thái duy nhất. Branch rule và số commit không thay thế chất lượng nội dung hoặc sự phê duyệt yêu cầu.
