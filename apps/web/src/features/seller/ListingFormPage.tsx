@@ -413,7 +413,7 @@ export function ListingFormPage(): ReactElement {
   if (authLoading) {
     return (
       <div className="grid min-h-dvh place-items-center bg-canvas">
-        <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+        <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
       </div>
     );
   }
@@ -428,7 +428,7 @@ export function ListingFormPage(): ReactElement {
         <AppHeader />
         <main className="mx-auto w-full max-w-2xl px-4 py-16">
           <div className="rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
-            <CircleAlert className="mx-auto size-8 text-accent-600" aria-hidden="true" />
+            <CircleAlert className="mx-auto size-8 text-accent-600 dark:text-sky-300" aria-hidden="true" />
             <h1 className="mt-3 text-xl font-bold text-ink">Khu vực dành cho người bán</h1>
             <p className="mt-2 text-sm text-ink-secondary">
               Tài khoản của bạn không có quyền đăng tin bán xe.
@@ -454,7 +454,7 @@ export function ListingFormPage(): ReactElement {
       <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           to="/seller"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary transition hover:text-primary-600"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary transition hover:text-primary-600 dark:hover:text-primary-300"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Về quản lý tin đăng
@@ -462,7 +462,7 @@ export function ListingFormPage(): ReactElement {
 
         <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
           <header className="border-b border-line pb-5">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
               Kênh người bán · SCR-07
             </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">
@@ -476,7 +476,7 @@ export function ListingFormPage(): ReactElement {
 
           {loading ? (
             <div className="grid place-items-center py-16">
-              <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+              <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
             </div>
           ) : loadError ? (
             <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -484,7 +484,7 @@ export function ListingFormPage(): ReactElement {
             </div>
           ) : lockedStatus ? (
             <div className="mt-6 space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <div className="flex items-start gap-3 rounded-xl border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
                 <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold">
@@ -532,7 +532,7 @@ export function ListingFormPage(): ReactElement {
               )}
 
               {criticalWarning && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <div className="flex items-start gap-2 rounded-xl border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   Bạn đã thay đổi thông tin quan trọng. Khi lưu, tin sẽ quay lại trạng thái
                   “Chờ duyệt” và tạm ẩn khỏi trang công khai cho đến khi được duyệt lại.
@@ -541,7 +541,7 @@ export function ListingFormPage(): ReactElement {
 
               {/* Section 1 */}
               <section className="space-y-4">
-                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-primary-600">
+                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-primary-600 dark:text-primary-300">
                   1. Thông tin xe
                 </h2>
 
@@ -635,7 +635,7 @@ export function ListingFormPage(): ReactElement {
 
               {/* Section 2 */}
               <section className="space-y-4 border-t border-line pt-6">
-                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-primary-600">
+                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-primary-600 dark:text-primary-300">
                   2. Thông số, giá bán & giấy tờ
                 </h2>
 
@@ -794,7 +794,7 @@ export function ListingFormPage(): ReactElement {
               <section className="space-y-3 border-t border-line pt-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-primary-600">
+                    <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-primary-600 dark:text-primary-300">
                       3. Ảnh xe ({MIN_IMAGES}–{MAX_IMAGES} ảnh)
                     </h2>
                     <p className="mt-1 text-xs text-ink-secondary">
@@ -803,7 +803,7 @@ export function ListingFormPage(): ReactElement {
                         className={`tabular ${
                           photos.length < MIN_IMAGES || photos.length > MAX_IMAGES
                             ? 'text-red-600'
-                            : 'text-emerald-700'
+                            : 'text-emerald-700 dark:text-emerald-300'
                         }`}
                       >
                         {photos.length} / {MAX_IMAGES}
@@ -816,7 +816,7 @@ export function ListingFormPage(): ReactElement {
                     type="button"
                     disabled={uploading || photos.length >= MAX_IMAGES}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-primary-100 bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 transition hover:bg-primary-100 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-primary-100 bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 dark:text-primary-200 transition hover:bg-primary-100 disabled:opacity-50"
                   >
                     {uploading ? (
                       <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -839,7 +839,7 @@ export function ListingFormPage(): ReactElement {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-line-strong bg-subtle/50 px-4 py-10 text-ink-secondary transition hover:border-primary-300 hover:text-primary-700"
+                    className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-line-strong bg-subtle/50 px-4 py-10 text-ink-secondary transition hover:border-primary-300 hover:text-primary-700 dark:hover:text-primary-200"
                   >
                     <UploadCloud className="size-8" aria-hidden="true" />
                     <span className="text-sm font-semibold">Tải ảnh thực tế của xe</span>
@@ -863,12 +863,12 @@ export function ListingFormPage(): ReactElement {
                           type="button"
                           onClick={() => removePhoto(index)}
                           aria-label={`Xóa ảnh ${index + 1}`}
-                          className="absolute top-1.5 right-1.5 rounded-full bg-ink/75 p-1 text-white transition hover:bg-red-600"
+                          className="absolute top-1.5 right-1.5 rounded-full bg-slate-900/80 p-1 text-white transition hover:bg-red-600"
                         >
                           <Trash2 className="size-3" aria-hidden="true" />
                         </button>
                         {index === 0 ? (
-                          <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-ink/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                          <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                             <Star className="size-2.5 fill-current" aria-hidden="true" />
                             Ảnh chính
                           </span>
@@ -876,13 +876,13 @@ export function ListingFormPage(): ReactElement {
                           <button
                             type="button"
                             onClick={() => makePrimary(index)}
-                            className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-ink/75 px-1.5 py-0.5 text-[10px] font-semibold text-white opacity-0 transition group-hover:opacity-100 focus:opacity-100"
+                            className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-semibold text-white opacity-0 transition group-hover:opacity-100 focus:opacity-100"
                           >
                             <Star className="size-2.5" aria-hidden="true" />
                             Đặt ảnh chính
                           </button>
                         )}
-                        <span className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-ink/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                        <span className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-slate-900/70 px-1.5 py-0.5 text-[10px] font-medium text-white">
                           <Camera className="size-2.5" aria-hidden="true" />#{index + 1}
                         </span>
                       </div>
@@ -921,7 +921,7 @@ export function ListingFormPage(): ReactElement {
                       disabled={savingMode !== null || uploading}
                       onMouseEnter={suggestCriticalReset}
                       onClick={() => void handleSave('DRAFT')}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary-600 bg-surface px-4 py-2.5 text-sm font-semibold text-primary-600 transition hover:bg-primary-50 disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-primary-600 dark:border-primary-500 bg-surface px-4 py-2.5 text-sm font-semibold text-primary-600 dark:text-primary-300 transition hover:bg-primary-50 disabled:opacity-60"
                     >
                       {savingMode === 'DRAFT' ? (
                         <Loader2 className="size-4 animate-spin" aria-hidden="true" />

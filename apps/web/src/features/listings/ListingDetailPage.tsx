@@ -251,7 +251,7 @@ export function ListingDetailPage(): ReactElement {
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-primary-600"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-primary-600 dark:hover:text-primary-300"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Quay lại danh sách xe
@@ -260,8 +260,8 @@ export function ListingDetailPage(): ReactElement {
         {loading ? (
           <div className="mt-6 h-96 animate-pulse rounded-2xl border border-line bg-surface" />
         ) : error || !listing ? (
-          <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
-            <p className="text-base font-semibold text-rose-700">
+          <div className="mt-6 rounded-2xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 p-8 text-center">
+            <p className="text-base font-semibold text-rose-700 dark:text-rose-300">
               {error ?? 'Không tìm thấy tin đăng.'}
             </p>
             <button
@@ -277,12 +277,12 @@ export function ListingDetailPage(): ReactElement {
             {listing.isSold && (
               <div
                 role="status"
-                className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900"
+                className="flex items-center gap-3 rounded-2xl border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-5 py-4 text-amber-900 dark:text-amber-200"
               >
                 <AlertTriangle className="size-5 shrink-0 text-amber-600" aria-hidden="true" />
                 <div>
                   <p className="text-sm font-bold">Xe này đã được bán</p>
-                  <p className="text-xs text-amber-800">
+                  <p className="text-xs text-amber-800 dark:text-amber-200">
                     Thông tin hiển thị để tham khảo; chức năng đặt lịch xem xe đã được khóa.
                   </p>
                 </div>
@@ -300,7 +300,7 @@ export function ListingDetailPage(): ReactElement {
                     />
                   ) : (
                     <div className="grid size-full place-items-center">
-                      <CarFront className="size-16 text-primary-600/40" aria-hidden="true" />
+                      <CarFront className="size-16 text-primary-600/40 dark:text-primary-300/40" aria-hidden="true" />
                     </div>
                   )}
                   <span className="absolute left-4 top-4">
@@ -319,7 +319,7 @@ export function ListingDetailPage(): ReactElement {
                         onClick={() => setActiveImageIndex(index)}
                         className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition ${
                           index === activeImageIndex
-                            ? 'border-primary-600'
+                            ? 'border-primary-600 dark:border-primary-500'
                             : 'border-transparent opacity-75 hover:opacity-100'
                         }`}
                       >
@@ -428,7 +428,7 @@ export function ListingDetailPage(): ReactElement {
                   <h1 className="mt-1 text-2xl font-extrabold text-ink">{listing.title}</h1>
 
                   <div className="mt-4">
-                    <p className="tabular text-3xl font-extrabold text-primary-600">
+                    <p className="tabular text-3xl font-extrabold text-primary-600 dark:text-primary-300">
                       {formatVndExact(listing.askingPrice)}
                     </p>
                     <p className="tabular mt-0.5 text-xs text-ink-muted">
@@ -457,7 +457,7 @@ export function ListingDetailPage(): ReactElement {
                         onClick={() => void handleToggleWishlist()}
                         className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                           listing.isWishlisted
-                            ? 'border-rose-200 bg-rose-50 text-rose-700'
+                            ? 'border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300'
                             : 'border-line bg-surface text-ink hover:bg-subtle'
                         }`}
                       >
@@ -477,7 +477,7 @@ export function ListingDetailPage(): ReactElement {
                             setDepositError(null);
                             setDepositModalOpen(true);
                           }}
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 dark:bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:hover:bg-slate-600"
                         >
                           <ShieldCheck className="size-4" aria-hidden="true" />
                           Đặt cọc giữ xe (ký quỹ)
@@ -551,7 +551,7 @@ export function ListingDetailPage(): ReactElement {
                   {estimateLoading ? (
                     <div className="mt-4 h-36 animate-pulse rounded-xl bg-subtle" />
                   ) : estimateError ? (
-                    <p className="mt-4 text-xs font-semibold text-rose-600">{estimateError}</p>
+                    <p className="mt-4 text-xs font-semibold text-rose-600 dark:text-rose-300">{estimateError}</p>
                   ) : estimate ? (
                     <div className="mt-4 space-y-2.5 text-sm">
                       <div className="flex justify-between">
@@ -592,12 +592,12 @@ export function ListingDetailPage(): ReactElement {
                           {formatVndExact(estimate.civilInsuranceFee)}
                         </span>
                       </div>
-                      <div className="flex justify-between border-t border-line pt-3 text-base font-extrabold text-primary-600">
+                      <div className="flex justify-between border-t border-line pt-3 text-base font-extrabold text-primary-600 dark:text-primary-300">
                         <span>Tổng lăn bánh dự kiến</span>
                         <span className="tabular">{formatVndExact(estimate.totalOnRoadCost)}</span>
                       </div>
                       {estimate.fallbackApplied && (
-                        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        <p className="rounded-lg bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
                           Đang áp dụng biểu phí dự phòng mặc định cho tỉnh/thành này.
                         </p>
                       )}
@@ -627,7 +627,7 @@ export function ListingDetailPage(): ReactElement {
                       )}
                       {listing.seller.phone && (
                         <p className="tabular mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
-                          <Phone className="size-3.5 text-primary-600" aria-hidden="true" />
+                          <Phone className="size-3.5 text-primary-600 dark:text-primary-300" aria-hidden="true" />
                           {listing.seller.phone}
                         </p>
                       )}
@@ -650,7 +650,7 @@ export function ListingDetailPage(): ReactElement {
       {bookingModalOpen && listing && (
         <div
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Đặt lịch xem xe"
@@ -682,7 +682,7 @@ export function ListingDetailPage(): ReactElement {
               </div>
             ) : bookingSuccess ? (
               <div className="mt-4 space-y-4">
-                <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
+                <p className="rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 p-3 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
                   Đã gửi yêu cầu đặt lịch xem xe thành công!
                 </p>
                 <div className="flex justify-end gap-2">
@@ -766,7 +766,7 @@ export function ListingDetailPage(): ReactElement {
                 </label>
 
                 {bookingError && (
-                  <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                  <p className="rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
                     {bookingError}
                   </p>
                 )}
@@ -794,7 +794,7 @@ export function ListingDetailPage(): ReactElement {
       )}
 
       {reportModalOpen && listing && (
-        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
+        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-slate-950/60 p-4">
           <div
             role="dialog"
             aria-modal="true"
@@ -815,7 +815,7 @@ export function ListingDetailPage(): ReactElement {
             <p className="mt-1 text-xs text-ink-secondary">{listing.title}</p>
 
             {reportSuccess ? (
-              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+              <div className="mt-4 rounded-xl border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300">
                 Đã gửi báo cáo. Chúng tôi sẽ xem xét trong vòng 24 giờ.
                 <button
                   type="button"
@@ -861,7 +861,7 @@ export function ListingDetailPage(): ReactElement {
                   />
                 </label>
                 {reportError && (
-                  <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                  <p className="rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
                     {reportError}
                   </p>
                 )}
@@ -888,7 +888,7 @@ export function ListingDetailPage(): ReactElement {
       )}
 
       {depositModalOpen && listing && (
-        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
+        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-slate-950/60 p-4">
           <div
             role="dialog"
             aria-modal="true"
@@ -908,7 +908,7 @@ export function ListingDetailPage(): ReactElement {
             </div>
             <dl className="tabular mt-4 grid gap-2 text-sm">
               <div className="flex justify-between"><dt className="text-ink-secondary">Giá xe</dt><dd className="font-semibold text-ink">{formatVndExact(listing.askingPrice)}</dd></div>
-              <div className="flex justify-between"><dt className="text-ink-secondary">Tiền cọc (5%, tối đa 20 triệu)</dt><dd className="font-bold text-primary-600">{formatVndExact(depositAmount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-secondary">Tiền cọc (5%, tối đa 20 triệu)</dt><dd className="font-bold text-primary-600 dark:text-primary-300">{formatVndExact(depositAmount)}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-secondary">Thời gian giữ</dt><dd className="text-ink">48 giờ</dd></div>
             </dl>
             <p className="mt-3 text-xs text-ink-muted">
@@ -924,7 +924,7 @@ export function ListingDetailPage(): ReactElement {
                 />
               </label>
               {depositError && (
-                <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{depositError}</p>
+                <p className="rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300">{depositError}</p>
               )}
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setDepositModalOpen(false)} className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink">

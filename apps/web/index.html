@@ -8,6 +8,21 @@
       content="DriveX — Nền tảng mua bán xe đã qua sử dụng minh bạch, có kiểm duyệt và đặt lịch lái thử."
     />
     <title>DriveX — Nền tảng xe đã qua sử dụng minh bạch</title>
+    <script>
+      // Apply the saved/system theme before first paint to avoid a light flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem('drivex-theme');
+          var dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (error) {
+          /* no-op: theme falls back to light */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

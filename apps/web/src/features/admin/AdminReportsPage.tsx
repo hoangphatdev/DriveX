@@ -85,12 +85,12 @@ export function AdminReportsPage(): ReactElement {
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           to="/admin"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-primary-600"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-primary-600 dark:hover:text-primary-300"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Quay lại Kiểm duyệt
         </Link>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent-600 dark:text-sky-300">
           Quản trị
         </p>
         <h1 className="mt-1 text-2xl font-bold text-ink">Hàng đợi báo cáo</h1>
@@ -117,7 +117,7 @@ export function AdminReportsPage(): ReactElement {
         </nav>
 
         {error && (
-          <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+          <p className="mt-4 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -169,7 +169,7 @@ export function AdminReportsPage(): ReactElement {
       </main>
 
       {(detailLoading || detail) && (
-        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-ink/50 p-4">
+        <div data-lenis-prevent className="fixed inset-0 z-40 grid place-items-center bg-slate-950/60 p-4">
           <div
             role="dialog"
             aria-modal="true"
@@ -188,7 +188,7 @@ export function AdminReportsPage(): ReactElement {
               </button>
             </div>
             {detailLoading || !detail ? (
-              <Loader2 className="mt-6 size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+              <Loader2 className="mt-6 size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
             ) : (
               <>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -199,7 +199,7 @@ export function AdminReportsPage(): ReactElement {
                   <dt className="text-ink-secondary">Xe bị báo cáo</dt>
                   <dd className="font-semibold text-ink">{detail.listing.title}</dd>
                   <dt className="text-ink-secondary">Giá</dt>
-                  <dd className="tabular font-semibold text-primary-600">
+                  <dd className="tabular font-semibold text-primary-600 dark:text-primary-300">
                     {formatVndExact(detail.listing.askingPrice)}
                   </dd>
                   {detail.note && (
@@ -231,7 +231,7 @@ export function AdminReportsPage(): ReactElement {
                     type="button"
                     disabled={busy}
                     onClick={() => void resolve('REQUEUE')}
-                    className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700"
+                    className="rounded-xl border border-amber-300 dark:border-amber-500/50 bg-amber-50 dark:bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-700 dark:text-amber-300"
                   >
                     Gửi lại duyệt
                   </button>

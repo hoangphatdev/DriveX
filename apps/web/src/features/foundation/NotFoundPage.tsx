@@ -6,7 +6,7 @@ export function NotFoundPage(): ReactElement {
   return (
     <main className="grid min-h-dvh place-items-center bg-canvas px-4">
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
-        <span className="mx-auto grid size-12 place-items-center rounded-xl bg-primary-50 text-primary-600">
+        <span className="mx-auto grid size-12 place-items-center rounded-xl bg-primary-50 text-primary-600 dark:text-primary-300">
           <Compass className="size-6" aria-hidden="true" />
         </span>
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-ink-muted">404</p>

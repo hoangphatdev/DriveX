@@ -60,8 +60,8 @@ function remainingLabel(expiresAt: string, now: number): string {
 
 function holdUrgencyClass(expiresAt: string, now: number): string {
   const ms = new Date(expiresAt).getTime() - now;
-  if (ms < 6 * 3_600_000) return 'border-rose-200 bg-rose-50 text-rose-700';
-  if (ms < 24 * 3_600_000) return 'border-amber-200 bg-amber-50 text-amber-700';
+  if (ms < 6 * 3_600_000) return 'border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300';
+  if (ms < 24 * 3_600_000) return 'border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300';
   return 'border-line bg-subtle text-ink-secondary';
 }
 
@@ -76,23 +76,23 @@ function inspectionBadgeClass(inspection: InspectionDto | null): string {
   if (!inspection) return 'border-line bg-subtle text-ink-secondary';
   switch (inspection.status) {
     case 'COMPLETED':
-      return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+      return 'border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
     case 'SCHEDULED':
-      return 'border-amber-200 bg-amber-50 text-amber-700';
+      return 'border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300';
     case 'FAILED':
     case 'EXPIRED':
-      return 'border-rose-200 bg-rose-50 text-rose-700';
+      return 'border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300';
   }
 }
 
 function depositBadgeClass(status: DepositStatus): string {
   switch (status) {
     case 'HELD':
-      return 'border-primary-100 bg-primary-50 text-primary-600';
+      return 'border-primary-100 bg-primary-50 text-primary-600 dark:text-primary-300';
     case 'RELEASED':
-      return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+      return 'border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
     case 'REFUNDED':
-      return 'border-rose-200 bg-rose-50 text-rose-700';
+      return 'border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300';
   }
 }
 
@@ -250,14 +250,14 @@ export function AdminConsolePage(): ReactElement {
       <li
         key={deposit.id}
         className={`rounded-xl border bg-canvas p-4 ${
-          selected ? 'border-primary-600 ring-1 ring-primary-600/20' : 'border-line'
+          selected ? 'border-primary-600 dark:border-primary-500 ring-1 ring-primary-600/20' : 'border-line'
         }`}
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <Link
               to={`/listings/${deposit.listingId}`}
-              className="block truncate text-sm font-semibold text-ink hover:text-primary-600"
+              className="block truncate text-sm font-semibold text-ink hover:text-primary-600 dark:hover:text-primary-300"
             >
               {listing?.title ?? `Tin đăng ${shortId(deposit.listingId)}`}
             </Link>
@@ -267,7 +267,7 @@ export function AdminConsolePage(): ReactElement {
             </p>
           </div>
           <div className="text-right">
-            <p className="tabular text-lg font-bold text-primary-600">
+            <p className="tabular text-lg font-bold text-primary-600 dark:text-primary-300">
               {formatVndExact(deposit.depositAmount)}
             </p>
             <p className="tabular text-xs text-ink-muted">
@@ -333,7 +333,7 @@ export function AdminConsolePage(): ReactElement {
           {inspection?.status === 'SCHEDULED' && (
             <Link
               to={`/deposits/${deposit.id}`}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-500/20"
             >
               Nhập kết quả kiểm định
             </Link>
@@ -350,7 +350,7 @@ export function AdminConsolePage(): ReactElement {
             ) : (
               <>
                 {!canRelease && (
-                  <p className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800">
+                  <p className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200">
                     <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <span>
                       Giải ngân đang khóa: cần buổi kiểm định hoàn tất với kết quả PASS.
@@ -468,7 +468,7 @@ export function AdminConsolePage(): ReactElement {
     <div className="min-h-screen bg-canvas">
       <AppHeader />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600 dark:text-sky-300">
           Quản trị · SCR-14
         </p>
         <h1 className="mt-1 text-2xl font-bold text-ink">KYC & ký quỹ</h1>
@@ -479,7 +479,7 @@ export function AdminConsolePage(): ReactElement {
         <nav className="mt-4" aria-label="Quay lại">
           <Link
             to="/admin"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600 dark:hover:text-primary-300"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
             Quay lại trang quản trị
@@ -487,7 +487,7 @@ export function AdminConsolePage(): ReactElement {
         </nav>
 
         {error && (
-          <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+          <p className="mt-4 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -656,11 +656,11 @@ export function AdminConsolePage(): ReactElement {
                 {heldSummary && escrowRows.length > 0 && (
                   <p className="mt-3 text-sm text-ink-secondary">
                     Tổng đang giữ (trang này):{' '}
-                    <span className="tabular font-bold text-primary-600">
+                    <span className="tabular font-bold text-primary-600 dark:text-primary-300">
                       {formatVndExact(heldSummary.amount)}
                     </span>
                     {heldSummary.urgent > 0 && (
-                      <span className="ml-2 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                      <span className="ml-2 rounded-full border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
                         {heldSummary.urgent} khoản sắp hết hạn (&lt; 6 giờ)
                       </span>
                     )}

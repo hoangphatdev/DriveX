@@ -63,7 +63,7 @@ export function FoundationPage(): ReactElement {
               <h1 className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl">
                 Xe đã qua sử dụng,
                 <br />
-                <span className="text-primary-600">minh bạch từng chi tiết.</span>
+                <span className="text-primary-600 dark:text-primary-300">minh bạch từng chi tiết.</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-7 text-ink-secondary sm:text-lg">
@@ -118,8 +118,8 @@ export function FoundationPage(): ReactElement {
                     <CircleAlert className="mt-0.5 size-5 shrink-0 text-red-600" aria-hidden="true" />
                     <div>
                       <p className="text-sm font-semibold text-red-800">Không thể tải dữ liệu</p>
-                      <p className="mt-1 break-words text-sm leading-6 text-red-700">{error}</p>
-                      <p className="mt-2 text-xs leading-5 text-red-700/80">
+                      <p className="mt-1 break-words text-sm leading-6 text-red-700 dark:text-red-300">{error}</p>
+                      <p className="mt-2 text-xs leading-5 text-red-700 dark:text-red-300/80">
                         Chạy <code className="font-mono">pnpm dev</code> và kiểm tra API tại cổng
                         3000.
                       </p>
@@ -128,7 +128,7 @@ export function FoundationPage(): ReactElement {
                   <button
                     type="button"
                     onClick={reload}
-                    className="mt-4 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white dark:border-red-500/50 dark:bg-transparent px-3 py-2 text-sm font-semibold text-red-700 dark:text-red-300 transition hover:bg-red-100 dark:hover:bg-red-500/20"
                   >
                     <RefreshCw className="size-4" aria-hidden="true" />
                     Thử lại
@@ -138,7 +138,7 @@ export function FoundationPage(): ReactElement {
                 <div className="mt-5 space-y-3">
                   <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-4 py-3">
                     <span className="inline-flex items-center gap-2.5 text-sm font-medium text-ink-secondary">
-                      <Server className="size-4 text-primary-600" aria-hidden="true" />
+                      <Server className="size-4 text-primary-600 dark:text-primary-300" aria-hidden="true" />
                       NestJS API
                     </span>
                     {loading ? (
@@ -153,7 +153,7 @@ export function FoundationPage(): ReactElement {
 
                   <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-4 py-3">
                     <span className="inline-flex items-center gap-2.5 text-sm font-medium text-ink-secondary">
-                      <Database className="size-4 text-primary-600" aria-hidden="true" />
+                      <Database className="size-4 text-primary-600 dark:text-primary-300" aria-hidden="true" />
                       PostgreSQL 16
                     </span>
                     {loading ? (
@@ -203,7 +203,7 @@ export function FoundationPage(): ReactElement {
                 </div>
               )}
 
-              <div className="mt-5 rounded-xl bg-primary-50 px-4 py-3 text-xs leading-5 text-primary-700">
+              <div className="mt-5 rounded-xl bg-primary-50 px-4 py-3 text-xs leading-5 text-primary-700 dark:text-primary-200">
                 Walking skeleton: React 19 → Vite proxy → NestJS 11 → Prisma 6 → PostgreSQL 16.
               </div>
             </div>
@@ -213,7 +213,7 @@ export function FoundationPage(): ReactElement {
         <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
                 Dữ liệu thật từ PostgreSQL
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -244,7 +244,7 @@ export function FoundationPage(): ReactElement {
                   className="group flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="grid size-10 place-items-center rounded-xl bg-primary-50 text-primary-600">
+                    <span className="grid size-10 place-items-center rounded-xl bg-primary-50 text-primary-600 dark:text-primary-300">
                       <CarFront className="size-5" aria-hidden="true" />
                     </span>
                     <span className="tabular rounded-full bg-subtle px-2.5 py-1 text-xs font-semibold text-ink-secondary">
@@ -277,7 +277,7 @@ export function FoundationPage(): ReactElement {
         <section className="border-y border-line bg-surface">
           <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
                 Phạm vi địa bàn
               </p>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink">
@@ -316,7 +316,7 @@ export function FoundationPage(): ReactElement {
                     key={milestone.id}
                     className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
                       milestone.state === 'done'
-                        ? 'border-emerald-200 bg-emerald-50'
+                        ? 'border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10'
                         : milestone.state === 'next'
                           ? 'border-primary-100 bg-primary-50'
                           : 'border-line bg-surface'
@@ -343,9 +343,9 @@ export function FoundationPage(): ReactElement {
                       </p>
                     </div>
                     {milestone.state === 'done' ? (
-                      <span className="text-xs font-semibold text-emerald-700">Hoàn tất</span>
+                      <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Hoàn tất</span>
                     ) : milestone.state === 'next' ? (
-                      <ArrowRight className="size-4 text-primary-600" aria-hidden="true" />
+                      <ArrowRight className="size-4 text-primary-600 dark:text-primary-300" aria-hidden="true" />
                     ) : (
                       <span className="text-xs font-medium text-ink-muted">Chờ</span>
                     )}

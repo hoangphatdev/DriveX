@@ -112,7 +112,7 @@ export function StorefrontPage(): ReactElement {
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary transition hover:text-primary-600"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary transition hover:text-primary-600 dark:hover:text-primary-300"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Về trang chủ
@@ -120,7 +120,7 @@ export function StorefrontPage(): ReactElement {
 
         {loading ? (
           <div className="grid place-items-center rounded-2xl border border-line bg-surface py-20">
-            <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+            <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
           </div>
         ) : error || !storefront ? (
           <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
@@ -130,7 +130,7 @@ export function StorefrontPage(): ReactElement {
             </p>
             <Link
               to="/"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-semibold text-red-700"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white dark:border-red-500/50 dark:bg-transparent px-3 py-2 text-sm font-semibold text-red-700 dark:text-red-300"
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
               Quay lại
@@ -141,7 +141,7 @@ export function StorefrontPage(): ReactElement {
             <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-4">
-                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary-50 text-primary-600">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary-50 text-primary-600 dark:text-primary-300">
                     {isDealership ? (
                       <Building2 className="size-7" aria-hidden="true" />
                     ) : (
@@ -153,7 +153,7 @@ export function StorefrontPage(): ReactElement {
                       <h1 className="text-2xl font-bold tracking-tight text-ink">
                         {storefront.name}
                       </h1>
-                      <span className="rounded-full bg-primary-50 px-3 py-0.5 text-xs font-semibold text-primary-600">
+                      <span className="rounded-full bg-primary-50 px-3 py-0.5 text-xs font-semibold text-primary-600 dark:text-primary-300">
                         {isDealership ? 'Đại lý / Showroom' : 'Người bán cá nhân'}
                       </span>
                     </div>
@@ -165,18 +165,18 @@ export function StorefrontPage(): ReactElement {
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-secondary">
                       {storefront.showroomAddress && (
                         <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="size-3.5 text-accent-600" aria-hidden="true" />
+                          <MapPin className="size-3.5 text-accent-600 dark:text-sky-300" aria-hidden="true" />
                           {storefront.showroomAddress}
                         </span>
                       )}
                       {storefront.province && (
                         <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="size-3.5 text-accent-600" aria-hidden="true" />
+                          <MapPin className="size-3.5 text-accent-600 dark:text-sky-300" aria-hidden="true" />
                           {storefront.province.name}
                         </span>
                       )}
                       <span className="tabular inline-flex items-center gap-1.5 font-semibold text-ink">
-                        <Phone className="size-3.5 text-accent-600" aria-hidden="true" />
+                        <Phone className="size-3.5 text-accent-600 dark:text-sky-300" aria-hidden="true" />
                         {storefront.phone}
                       </span>
                     </div>
@@ -184,7 +184,7 @@ export function StorefrontPage(): ReactElement {
                 </div>
 
                 <div className="rounded-xl bg-subtle px-5 py-3 text-center">
-                  <p className="tabular text-2xl font-extrabold text-primary-600">
+                  <p className="tabular text-2xl font-extrabold text-primary-600 dark:text-primary-300">
                     {formatCount(storefront.activeListingCount)}
                   </p>
                   <p className="text-xs font-medium text-ink-muted">Xe đang bán</p>

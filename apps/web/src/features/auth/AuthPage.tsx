@@ -53,7 +53,7 @@ export function AuthPage(): ReactElement {
   if (loading) {
     return (
       <div className="grid min-h-dvh place-items-center bg-canvas">
-        <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+        <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
       </div>
     );
   }
@@ -135,7 +135,7 @@ export function AuthPage(): ReactElement {
       <main className="mx-auto w-full max-w-xl px-4 py-10 sm:px-6">
         <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
           <div className="mb-6">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
               Tài khoản DriveX
             </p>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">
@@ -184,7 +184,7 @@ export function AuthPage(): ReactElement {
                 <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {error.message}
               </p>
-              <p className="mt-1 pl-6 font-mono text-[11px] text-red-700/80">{error.code}</p>
+              <p className="mt-1 pl-6 font-mono text-[11px] text-red-700 dark:text-red-300/80">{error.code}</p>
             </div>
           )}
 
@@ -199,7 +199,7 @@ export function AuthPage(): ReactElement {
                         key={option.id}
                         className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${
                           role === option.id
-                            ? 'border-primary-600 bg-primary-50'
+                            ? 'border-primary-600 dark:border-primary-500 bg-primary-50'
                             : 'border-line text-ink-secondary hover:border-line-strong'
                         }`}
                       >
@@ -259,7 +259,7 @@ export function AuthPage(): ReactElement {
 
                 {role === 'DEALER' && (
                   <div className="space-y-3 rounded-xl border border-primary-100 bg-primary-50 p-4">
-                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary-700">
+                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary-700 dark:text-primary-200">
                       <Building2 className="size-4" aria-hidden="true" />
                       Thông tin showroom bắt buộc
                     </p>

@@ -101,7 +101,7 @@ export function ComparisonPage(): ReactElement {
       <div className="min-h-dvh bg-canvas">
         <AppHeader />
         <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-          <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:text-red-300">
             {error}
           </p>
         </main>
@@ -116,7 +116,7 @@ export function ComparisonPage(): ReactElement {
         <nav className="mb-4" aria-label="Quay lại">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600 dark:hover:text-primary-300"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
             Về trang mua xe
@@ -124,7 +124,7 @@ export function ComparisonPage(): ReactElement {
         </nav>
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600 dark:text-sky-300">
               So sánh xe
             </p>
             <h1 className="mt-1 text-2xl font-bold text-ink">Chọn 2–3 xe để so sánh</h1>
@@ -163,7 +163,7 @@ export function ComparisonPage(): ReactElement {
       </header>
 
       {error && (
-        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
@@ -185,7 +185,7 @@ export function ComparisonPage(): ReactElement {
                     onClick={() => toggle(listing.id)}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition ${
                       active
-                        ? 'border-primary-600 bg-primary-50'
+                        ? 'border-primary-600 dark:border-primary-500 bg-primary-50'
                         : 'border-line bg-surface hover:border-line-strong'
                     }`}
                   >
@@ -229,7 +229,7 @@ export function ComparisonPage(): ReactElement {
                 <tr>
                   <th className="p-3 text-left font-medium text-ink-secondary">Giá bán</th>
                   {result.vehicles.map((vehicle) => (
-                    <td key={vehicle.listingId} className="tabular p-3 font-bold text-primary-600">
+                    <td key={vehicle.listingId} className="tabular p-3 font-bold text-primary-600 dark:text-primary-300">
                       {formatVndExact(vehicle.askingPrice)}
                     </td>
                   ))}
@@ -267,11 +267,11 @@ export function ComparisonPage(): ReactElement {
                   ))}
                 </tr>
                 <tr className="bg-primary-50">
-                  <th className="p-3 text-left font-semibold text-primary-600">
+                  <th className="p-3 text-left font-semibold text-primary-600 dark:text-primary-300">
                     Chi phí lăn bánh ước tính
                   </th>
                   {result.vehicles.map((vehicle) => (
-                    <td key={vehicle.listingId} className="tabular p-3 font-extrabold text-primary-600">
+                    <td key={vehicle.listingId} className="tabular p-3 font-extrabold text-primary-600 dark:text-primary-300">
                       {formatVndExact(vehicle.onRoadEstimate.total)}
                       {vehicle.onRoadEstimate.fallbackApplied ? ' (ước tính)' : ''}
                     </td>

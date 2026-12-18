@@ -69,7 +69,7 @@ export function ProfilePage(): ReactElement {
   if (loading) {
     return (
       <div className="grid min-h-dvh place-items-center bg-canvas">
-        <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+        <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
       </div>
     );
   }
@@ -133,13 +133,13 @@ export function ProfilePage(): ReactElement {
         <header className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary-50 text-primary-600">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary-50 text-primary-600 dark:text-primary-300">
                 <UserRound className="size-7" aria-hidden="true" />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-2xl font-bold tracking-tight text-ink">{user.fullName}</h1>
-                  <span className="rounded-full bg-primary-50 px-3 py-0.5 text-xs font-semibold text-primary-600">
+                  <span className="rounded-full bg-primary-50 px-3 py-0.5 text-xs font-semibold text-primary-600 dark:text-primary-300">
                     {ROLE_LABELS[user.role]}
                   </span>
                 </div>
@@ -151,13 +151,13 @@ export function ProfilePage(): ReactElement {
                   </span>
                   {user.province && (
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="size-3.5 text-accent-600" aria-hidden="true" />
+                      <MapPin className="size-3.5 text-accent-600 dark:text-sky-300" aria-hidden="true" />
                       {user.province.name}
                     </span>
                   )}
                   {user.sellerProfile && (
                     <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-                      <Store className="size-3.5 text-accent-600" aria-hidden="true" />
+                      <Store className="size-3.5 text-accent-600 dark:text-sky-300" aria-hidden="true" />
                       {user.sellerProfile.showroomName ??
                         user.sellerProfile.storefrontSlug}
                     </span>
@@ -169,7 +169,7 @@ export function ProfilePage(): ReactElement {
             {user.sellerProfile && (
               <Link
                 to={`/sellers/${user.id}`}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary-100 bg-primary-50 px-4 py-2.5 text-sm font-semibold text-primary-600 transition hover:bg-primary-100"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary-100 bg-primary-50 px-4 py-2.5 text-sm font-semibold text-primary-600 dark:text-primary-300 transition hover:bg-primary-100"
               >
                 <Store className="size-4" aria-hidden="true" />
                 Xem cửa hàng công khai
@@ -181,7 +181,7 @@ export function ProfilePage(): ReactElement {
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
             <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
-              <UserRound className="size-5 text-primary-600" aria-hidden="true" />
+              <UserRound className="size-5 text-primary-600 dark:text-primary-300" aria-hidden="true" />
               Hồ sơ cá nhân
             </h2>
             <p className="mt-1 text-sm text-ink-secondary">
@@ -193,7 +193,7 @@ export function ProfilePage(): ReactElement {
                 role="status"
                 className={`mt-4 flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm ${
                   profileFeedback.tone === 'success'
-                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                    ? 'border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
                     : 'border border-red-200 bg-red-50 text-red-800'
                 }`}
               >
@@ -272,7 +272,7 @@ export function ProfilePage(): ReactElement {
 
           <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
             <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
-              <KeyRound className="size-5 text-primary-600" aria-hidden="true" />
+              <KeyRound className="size-5 text-primary-600 dark:text-primary-300" aria-hidden="true" />
               Đổi mật khẩu
             </h2>
             <p className="mt-1 text-sm text-ink-secondary">
@@ -284,7 +284,7 @@ export function ProfilePage(): ReactElement {
                 role="status"
                 className={`mt-4 flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm ${
                   passwordFeedback.tone === 'success'
-                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                    ? 'border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
                     : 'border border-red-200 bg-red-50 text-red-800'
                 }`}
               >
@@ -350,7 +350,7 @@ export function ProfilePage(): ReactElement {
               <button
                 type="submit"
                 disabled={savingPassword}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary-100 bg-primary-50 px-4 py-2.5 text-sm font-semibold text-primary-600 transition hover:bg-primary-100 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary-100 bg-primary-50 px-4 py-2.5 text-sm font-semibold text-primary-600 dark:text-primary-300 transition hover:bg-primary-100 disabled:opacity-60"
               >
                 {savingPassword ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -5,7 +5,9 @@ import {
   LayoutDashboard,
   LogIn,
   LogOut,
+  Moon,
   Store,
+  Sun,
   UserRound,
 } from 'lucide-react';
 import { useEffect, useState, type ReactElement } from 'react';
@@ -13,6 +15,7 @@ import { Link, NavLink, useNavigate } from 'react-router';
 import type { ChatThreadDto, UnreadAlertCountDto } from '@drivex/shared';
 import { apiGet } from '../../lib/api-client';
 import { useAuth } from '../../features/auth/auth-context';
+import { useTheme } from '../../app/theme';
 
 const ROLE_LABELS = {
   BUYER: 'Người mua',
@@ -39,6 +42,7 @@ function actionNavClass(isActive: boolean): string {
 
 export function AppHeader(): ReactElement {
   const { user, loading, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [unreadAlerts, setUnreadAlerts] = useState(0);
   const [unreadChat, setUnreadChat] = useState(0);
@@ -149,6 +153,19 @@ export function AppHeader(): ReactElement {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            title={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
+          >
+            {theme === 'dark' ? (
+              <Sun className="size-4" aria-hidden="true" />
+            ) : (
+              <Moon className="size-4" aria-hidden="true" />
+            )}
+          </button>
           {loading ? (
             <span className="h-8 w-24 animate-pulse rounded-full bg-white/20" aria-hidden="true" />
           ) : user ? (

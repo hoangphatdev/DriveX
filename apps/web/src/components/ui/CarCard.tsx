@@ -54,9 +54,9 @@ export function CarCard({
           ) : (
             <div
               aria-hidden="true"
-              className="grid size-full place-items-center bg-[radial-gradient(circle_at_20%_10%,#dbeafe_0,transparent_55%),radial-gradient(circle_at_80%_80%,#e0f2fe_0,transparent_45%)]"
+              className="grid size-full place-items-center bg-[radial-gradient(circle_at_20%_10%,#dbeafe_0,transparent_55%),radial-gradient(circle_at_80%_80%,#e0f2fe_0,transparent_45%)] dark:bg-[radial-gradient(circle_at_20%_10%,#1e3a8a66_0,transparent_55%),radial-gradient(circle_at_80%_80%,#0c4a6e80_0,transparent_45%)]"
             >
-              <CarFront className="size-12 text-primary-600/40" />
+              <CarFront className="size-12 text-primary-600/40 dark:text-primary-300/40" />
             </div>
           )}
         </Link>
@@ -67,7 +67,7 @@ export function CarCard({
         </span>
         {wishlistSlot && <div className="absolute right-3 top-3 z-10">{wishlistSlot}</div>}
         {listing.photoCount > 0 && (
-          <span className="tabular absolute bottom-3 right-3 rounded-lg bg-ink/80 px-2.5 py-1 text-xs font-semibold text-white">
+          <span className="tabular absolute bottom-3 right-3 rounded-lg bg-slate-900/85 px-2.5 py-1 text-xs font-semibold text-white">
             {formatCount(listing.photoCount)} ảnh
           </span>
         )}
@@ -78,12 +78,12 @@ export function CarCard({
           {listing.make.name} · {listing.bodyType.name}
         </p>
         <h3 className="mt-1 line-clamp-2 text-base font-bold leading-snug text-ink">
-          <Link to={`/listings/${listing.id}`} className="transition hover:text-primary-600">
+          <Link to={`/listings/${listing.id}`} className="transition hover:text-primary-600 dark:hover:text-primary-300">
             {listing.title}
           </Link>
         </h3>
 
-        <p className="tabular mt-3 text-xl font-extrabold text-primary-600">
+        <p className="tabular mt-3 text-xl font-extrabold text-primary-600 dark:text-primary-300">
           {formatVndCompact(listing.askingPrice)}
         </p>
 
@@ -112,7 +112,7 @@ export function CarCard({
 
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3 text-xs text-ink-secondary">
           <span className="inline-flex min-w-0 items-center gap-1.5">
-            <MapPin className="size-3.5 shrink-0 text-accent-600" aria-hidden="true" />
+            <MapPin className="size-3.5 shrink-0 text-accent-600 dark:text-sky-300" aria-hidden="true" />
             <span className="truncate">{listing.province.name}</span>
           </span>
           <span className="shrink-0 font-semibold text-ink-muted">

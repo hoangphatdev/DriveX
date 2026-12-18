@@ -212,7 +212,7 @@ export function MarketplacePage(): ReactElement {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 dark:text-primary-300 hover:text-primary-700 dark:hover:text-primary-200"
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
           Đặt lại
@@ -363,7 +363,7 @@ export function MarketplacePage(): ReactElement {
                 }
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'border-primary-600 bg-primary-50 text-primary-700'
+                    ? 'border-primary-600 dark:border-primary-500 bg-primary-50 text-primary-700 dark:text-primary-200'
                     : 'border-line bg-surface text-ink-secondary hover:bg-subtle'
                 }`}
               >
@@ -391,7 +391,7 @@ export function MarketplacePage(): ReactElement {
                 }
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'border-primary-600 bg-primary-50 text-primary-700'
+                    ? 'border-primary-600 dark:border-primary-500 bg-primary-50 text-primary-700 dark:text-primary-200'
                     : 'border-line bg-surface text-ink-secondary hover:bg-subtle'
                 }`}
               >
@@ -418,7 +418,7 @@ export function MarketplacePage(): ReactElement {
       <section className="border-b border-line bg-surface">
         <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-300">
               DriveX Marketplace
             </p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
@@ -466,7 +466,7 @@ export function MarketplacePage(): ReactElement {
 
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[270px_minmax(0,1fr)]">
-          <aside className="hidden rounded-2xl border border-line bg-surface p-5 lg:block lg:self-start">
+          <aside className="hidden rounded-2xl border border-line bg-primary-50 p-5 lg:block lg:self-start">
             {filterPanel}
           </aside>
 
@@ -509,8 +509,8 @@ export function MarketplacePage(): ReactElement {
                 ))}
               </div>
             ) : error ? (
-              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-                <p className="text-sm font-semibold text-rose-700">{error}</p>
+              <div className="rounded-2xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 p-6 text-center">
+                <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">{error}</p>
                 <button
                   type="button"
                   onClick={() => void loadListings()}
@@ -556,7 +556,7 @@ export function MarketplacePage(): ReactElement {
                               onClick={() => void handleToggleWishlist(listing.id)}
                               className={`grid size-9 place-items-center rounded-full border shadow-sm transition ${
                                 isSaved
-                                  ? 'border-rose-200 bg-rose-50 text-rose-600'
+                                  ? 'border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-300'
                                   : 'border-white/60 bg-surface/90 text-ink-secondary hover:text-rose-600'
                               }`}
                             >
@@ -606,12 +606,12 @@ export function MarketplacePage(): ReactElement {
       {mobileFiltersOpen && (
         <div
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex justify-end bg-ink/40 lg:hidden"
+          className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Bộ lọc tìm kiếm"
         >
-          <div className="h-full w-full max-w-sm overflow-y-auto bg-surface p-5 shadow-xl">
+          <div className="h-full w-full max-w-sm overflow-y-auto bg-primary-50 p-5 shadow-xl">
             <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
               <span className="text-base font-bold text-ink">Bộ lọc</span>
               <button

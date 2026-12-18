@@ -1,12 +1,18 @@
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans:
     'Be Vietnam Pro', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-primary-50: #eff6ff;
   --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
   --color-primary-600: #1e3a8a;
   --color-primary-700: #172554;
 
@@ -49,6 +55,39 @@
     background-color: #dbeafe;
     color: #172554;
   }
+}
+
+/*
+ * Dark theme: overrides the semantic tokens so every `bg-surface`,
+ * `text-ink`, `border-line`, status badge... flips automatically.
+ * Applied by adding `.dark` to <html> (see src/app/theme.tsx).
+ */
+.dark {
+  color-scheme: dark;
+
+  --color-canvas: #0b1120;
+  --color-surface: #111c2e;
+  --color-subtle: #1b283d;
+  --color-line: #243349;
+  --color-line-strong: #33455f;
+
+  --color-ink: #e8eef8;
+  --color-ink-secondary: #aebdd3;
+  --color-ink-muted: #7f8fa6;
+
+  /* Tinted brand surfaces become deep navy instead of pale blue. */
+  --color-primary-50: #12233f;
+  --color-primary-100: #1a3058;
+
+  --color-status-available-bg: #052e16;
+  --color-status-available-fg: #86efac;
+  --color-status-available-line: #166534;
+  --color-status-reserved-bg: #451a03;
+  --color-status-reserved-fg: #fcd34d;
+  --color-status-reserved-line: #92400e;
+  --color-status-sold-bg: #1e293b;
+  --color-status-sold-fg: #cbd5e1;
+  --color-status-sold-line: #334155;
 }
 
 @layer utilities {

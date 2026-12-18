@@ -145,7 +145,7 @@ export function AdminModerationPage(): ReactElement {
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-300">
               Quản trị hệ thống
             </p>
             <h1 className="mt-1 text-2xl font-extrabold text-ink">Kiểm duyệt tin đăng</h1>
@@ -175,7 +175,7 @@ export function AdminModerationPage(): ReactElement {
             </div>
             <div className="rounded-2xl border border-line bg-surface p-4">
               <p className="text-xs text-ink-muted">Bị từ chối</p>
-              <p className="tabular mt-1 text-2xl font-extrabold text-rose-600">
+              <p className="tabular mt-1 text-2xl font-extrabold text-rose-600 dark:text-rose-300">
                 {summary.rejectedCount}
               </p>
             </div>
@@ -203,7 +203,7 @@ export function AdminModerationPage(): ReactElement {
           ))}
           <Link
             to="/admin/reports"
-            className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100"
+            className="rounded-xl border border-amber-300 dark:border-amber-500/50 bg-amber-50 dark:bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-700 dark:text-amber-300 transition hover:bg-amber-100 dark:hover:bg-amber-500/20"
           >
             Báo cáo
           </Link>
@@ -225,8 +225,8 @@ export function AdminModerationPage(): ReactElement {
             </p>
           </div>
         ) : error ? (
-          <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-            <p className="text-sm font-semibold text-rose-700">{error}</p>
+          <div className="mt-6 rounded-2xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 p-6 text-center">
+            <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">{error}</p>
           </div>
         ) : listings.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-line bg-surface p-10 text-center">
@@ -247,16 +247,16 @@ export function AdminModerationPage(): ReactElement {
                     </span>
                   </div>
                   <h2 className="text-base font-bold text-ink">
-                    <Link to={`/listings/${item.id}`} className="hover:text-primary-600">
+                    <Link to={`/listings/${item.id}`} className="hover:text-primary-600 dark:hover:text-primary-300">
                       {item.title}
                     </Link>
                   </h2>
-                  <p className="tabular text-sm font-bold text-primary-600">
+                  <p className="tabular text-sm font-bold text-primary-600 dark:text-primary-300">
                     {formatVndExact(item.askingPrice)} · {item.manufacturingYear} ·{' '}
                     {formatOdo(item.mileageOdo)} · {item.photoCount} ảnh
                   </p>
                   {item.moderation?.rejectionReason && (
-                    <p className="text-xs text-rose-700">
+                    <p className="text-xs text-rose-700 dark:text-rose-300">
                       Lý do từ chối: {item.moderation.rejectionReason}
                     </p>
                   )}
@@ -295,7 +295,7 @@ export function AdminModerationPage(): ReactElement {
                           setRejectReason('');
                           setRejectError(null);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-500/40 px-4 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/20 disabled:opacity-50"
                       >
                         <XCircle className="size-4" aria-hidden="true" />
                         Từ chối
@@ -312,7 +312,7 @@ export function AdminModerationPage(): ReactElement {
       {inspectData && (
         <div
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex justify-end bg-ink/40"
+          className="fixed inset-0 z-50 flex justify-end bg-slate-950/60"
           role="presentation"
           onClick={() => setInspectData(null)}
         >
@@ -325,7 +325,7 @@ export function AdminModerationPage(): ReactElement {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-600">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-300">
                   Kiểm tra tin đăng
                 </p>
                 <h2 className="mt-1 text-lg font-bold text-ink">{inspectData.title}</h2>
@@ -350,11 +350,11 @@ export function AdminModerationPage(): ReactElement {
 
             <div className="mt-4 flex items-center gap-2">
               <StatusBadge tone="neutral">{inspectData.status}</StatusBadge>
-              <span className="tabular text-sm font-bold text-primary-600">
+              <span className="tabular text-sm font-bold text-primary-600 dark:text-primary-300">
                 {formatVndExact(inspectData.askingPrice)}
               </span>
               {inspectLoadingId === inspectData.id && (
-                <Loader2 className="size-4 animate-spin text-primary-600" aria-label="Đang tải" />
+                <Loader2 className="size-4 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
               )}
             </div>
 
@@ -482,7 +482,7 @@ export function AdminModerationPage(): ReactElement {
       {rejectTarget && (
         <div
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Từ chối tin đăng"
@@ -505,7 +505,7 @@ export function AdminModerationPage(): ReactElement {
               </label>
 
               {rejectError && (
-                <p className="text-xs font-semibold text-rose-700">{rejectError}</p>
+                <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">{rejectError}</p>
               )}
 
               <div className="flex justify-end gap-2">

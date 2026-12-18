@@ -103,7 +103,7 @@ export function DepositDetailPage(): ReactElement {
         <nav className="mb-4 flex flex-wrap items-center gap-3" aria-label="Quay lại">
           <Link
             to={deposit ? `/listings/${deposit.listingId}` : '/'}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600 dark:hover:text-primary-300"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
             {deposit ? 'Quay lại tin đăng' : 'Về trang mua xe'}
@@ -118,7 +118,7 @@ export function DepositDetailPage(): ReactElement {
             </Link>
           )}
         </nav>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600 dark:text-sky-300">
           Đặt cọc
         </p>
         <h1 className="mt-1 text-2xl font-bold text-ink">Trạng thái ký quỹ (escrow)</h1>
@@ -126,13 +126,13 @@ export function DepositDetailPage(): ReactElement {
         {loading ? (
           <div className="mt-6 h-48 animate-pulse rounded-2xl border border-line bg-surface" />
         ) : error && !deposit ? (
-          <p className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p>
+          <p className="mt-6 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 p-4 text-sm text-rose-700 dark:text-rose-300">{error}</p>
         ) : deposit ? (
           <>
             <section className="mt-6 rounded-2xl border border-line bg-surface p-6" aria-label="Chi tiết đặt cọc">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-ink">{STATUS_LABELS[deposit.status]}</h2>
-                <span className="tabular text-sm font-bold text-primary-600">
+                <span className="tabular text-sm font-bold text-primary-600 dark:text-primary-300">
                   {formatVndExact(deposit.depositAmount)}
                 </span>
               </div>
@@ -164,7 +164,7 @@ export function DepositDetailPage(): ReactElement {
               </p>
               <Link
                 to={`/listings/${deposit.listingId}`}
-                className="mt-3 inline-block text-sm font-semibold text-accent-600 hover:underline"
+                className="mt-3 inline-block text-sm font-semibold text-accent-600 dark:text-sky-300 hover:underline"
               >
                 Xem lại xe
               </Link>
@@ -250,7 +250,7 @@ export function DepositDetailPage(): ReactElement {
               )}
             </section>
             {error && (
-              <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>
+              <p className="mt-4 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{error}</p>
             )}
           </>
         ) : null}

@@ -150,7 +150,7 @@ export function SellerDashboardPage(): ReactElement {
   if (authLoading) {
     return (
       <div className="grid min-h-dvh place-items-center bg-canvas">
-        <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+        <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
       </div>
     );
   }
@@ -165,7 +165,7 @@ export function SellerDashboardPage(): ReactElement {
         <AppHeader />
         <main className="mx-auto w-full max-w-2xl px-4 py-16">
           <div className="rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
-            <CircleAlert className="mx-auto size-8 text-accent-600" aria-hidden="true" />
+            <CircleAlert className="mx-auto size-8 text-accent-600 dark:text-sky-300" aria-hidden="true" />
             <h1 className="mt-3 text-xl font-bold text-ink">Khu vực dành cho người bán</h1>
             <p className="mt-2 text-sm text-ink-secondary">
               Tài khoản của bạn không có quyền truy cập kênh người bán.
@@ -243,14 +243,14 @@ export function SellerDashboardPage(): ReactElement {
 
   const kpis = [
     { label: 'Tổng tin đăng', value: summary?.total ?? 0, tone: 'text-ink' },
-    { label: 'Đang bán', value: summary?.available ?? 0, tone: 'text-emerald-700' },
-    { label: 'Đã giữ chỗ', value: summary?.reserved ?? 0, tone: 'text-amber-700' },
-    { label: 'Chờ duyệt', value: summary?.pendingApproval ?? 0, tone: 'text-sky-700' },
+    { label: 'Đang bán', value: summary?.available ?? 0, tone: 'text-emerald-700 dark:text-emerald-300' },
+    { label: 'Đã giữ chỗ', value: summary?.reserved ?? 0, tone: 'text-amber-700 dark:text-amber-300' },
+    { label: 'Chờ duyệt', value: summary?.pendingApproval ?? 0, tone: 'text-sky-700 dark:text-sky-300' },
     { label: 'Đã bán', value: summary?.sold ?? 0, tone: 'text-ink-secondary' },
     {
       label: 'Lịch hẹn chờ',
       value: summary?.pendingAppointments ?? 0,
-      tone: 'text-primary-700',
+      tone: 'text-primary-700 dark:text-primary-200',
     },
   ];
 
@@ -261,7 +261,7 @@ export function SellerDashboardPage(): ReactElement {
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-600 dark:text-primary-300">
               Kênh người bán · SCR-06
             </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">Quản lý tin đăng</h1>
@@ -410,7 +410,7 @@ export function SellerDashboardPage(): ReactElement {
 
           {loading ? (
             <div className="mt-6 grid place-items-center rounded-2xl border border-line bg-surface py-16">
-              <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+              <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
             </div>
           ) : listings.length === 0 ? (
             <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
@@ -448,7 +448,7 @@ export function SellerDashboardPage(): ReactElement {
                               className="size-full object-cover"
                             />
                           ) : (
-                            <CarFront className="size-8 text-primary-600/40" aria-hidden="true" />
+                            <CarFront className="size-8 text-primary-600/40 dark:text-primary-300/40" aria-hidden="true" />
                           )}
                         </div>
 
@@ -465,7 +465,7 @@ export function SellerDashboardPage(): ReactElement {
                             {listing.make.name} {listing.model.name} · {listing.bodyType.name} ·{' '}
                             {listing.manufacturingYear} · {formatOdo(listing.mileageOdo)}
                           </p>
-                          <p className="tabular mt-1.5 text-sm font-bold text-primary-600">
+                          <p className="tabular mt-1.5 text-sm font-bold text-primary-600 dark:text-primary-300">
                             {formatVndCompact(listing.askingPrice)}
                             <span className="ml-2 font-normal text-ink-muted">
                               {formatVndExact(listing.askingPrice)}
@@ -490,7 +490,7 @@ export function SellerDashboardPage(): ReactElement {
                             type="button"
                             disabled={busy}
                             onClick={() => void runAction(listing, 'reserve')}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-60"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-500/20 disabled:opacity-60"
                           >
                             <Truck className="size-3.5" aria-hidden="true" />
                             Giữ chỗ
@@ -514,7 +514,7 @@ export function SellerDashboardPage(): ReactElement {
                             type="button"
                             disabled={busy}
                             onClick={() => setSoldTarget(listing)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white transition hover:bg-ink/90 disabled:opacity-60"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 dark:hover:bg-slate-600 disabled:opacity-60"
                           >
                             <CheckCircle2 className="size-3.5" aria-hidden="true" />
                             Đã bán
@@ -606,7 +606,7 @@ export function SellerDashboardPage(): ReactElement {
 
             {loading ? (
               <div className="mt-6 grid place-items-center rounded-2xl border border-line bg-surface py-16">
-                <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+                <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
               </div>
             ) : appointments.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-12 text-center">
@@ -635,7 +635,7 @@ export function SellerDashboardPage(): ReactElement {
                               />
                             ) : (
                               <CarFront
-                                className="size-8 text-primary-600/40"
+                                className="size-8 text-primary-600/40 dark:text-primary-300/40"
                                 aria-hidden="true"
                               />
                             )}
@@ -645,7 +645,7 @@ export function SellerDashboardPage(): ReactElement {
                             <div className="flex flex-wrap items-center gap-2">
                               <Link
                                 to={`/listings/${appointment.listingId}`}
-                                className="truncate text-base font-bold text-ink hover:text-primary-600"
+                                className="truncate text-base font-bold text-ink hover:text-primary-600 dark:hover:text-primary-300"
                               >
                                 {appointment.listing.title}
                               </Link>
@@ -667,7 +667,7 @@ export function SellerDashboardPage(): ReactElement {
                                   ·{' '}
                                   <a
                                     href={`tel:${appointment.buyerPhone}`}
-                                    className="font-semibold text-primary-600 hover:underline"
+                                    className="font-semibold text-primary-600 dark:text-primary-300 hover:underline"
                                   >
                                     {appointment.buyerPhone}
                                   </a>
@@ -702,7 +702,7 @@ export function SellerDashboardPage(): ReactElement {
                                   setDeclineReason('');
                                   setDeclineError(null);
                                 }}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 transition hover:bg-rose-100 disabled:opacity-60"
                               >
                                 <XCircle className="size-3.5" aria-hidden="true" />
                                 Từ chối
@@ -732,7 +732,7 @@ export function SellerDashboardPage(): ReactElement {
                         </div>
                       )}
                       {appointment.cancellationReason && (
-                        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
                           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                           <span>
                             <strong>Lý do hủy:</strong> {appointment.cancellationReason}
@@ -751,7 +751,7 @@ export function SellerDashboardPage(): ReactElement {
       {soldTarget && (
         <div
           data-lenis-prevent
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 px-4"
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 px-4"
           role="presentation"
           onClick={() => setSoldTarget(null)}
         >
@@ -763,7 +763,7 @@ export function SellerDashboardPage(): ReactElement {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-amber-50 text-amber-700">
+              <span className="grid size-10 place-items-center rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="size-5" aria-hidden="true" />
               </span>
               <button
@@ -799,7 +799,7 @@ export function SellerDashboardPage(): ReactElement {
                   setSoldTarget(null);
                   void runAction(target, 'sold', { confirm: true });
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {actionId === soldTarget.id && (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -814,7 +814,7 @@ export function SellerDashboardPage(): ReactElement {
       {declineTarget && (
         <div
           data-lenis-prevent
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 px-4"
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 px-4"
           role="presentation"
           onClick={() => setDeclineTarget(null)}
         >
@@ -850,7 +850,7 @@ export function SellerDashboardPage(): ReactElement {
               </label>
 
               {declineError && (
-                <p role="alert" className="text-xs font-semibold text-rose-700">
+                <p role="alert" className="text-xs font-semibold text-rose-700 dark:text-rose-300">
                   {declineError}
                 </p>
               )}

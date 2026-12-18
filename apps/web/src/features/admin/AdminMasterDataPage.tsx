@@ -266,7 +266,7 @@ export function AdminMasterDataPage(): ReactElement {
       <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           to="/admin"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-primary-600"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-primary-600 dark:hover:text-primary-300"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Quay lại Kiểm duyệt
@@ -298,7 +298,7 @@ export function AdminMasterDataPage(): ReactElement {
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700"
+            className="mt-4 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-4 py-2 text-sm text-rose-700 dark:text-rose-300"
           >
             {error}
           </p>
@@ -306,7 +306,7 @@ export function AdminMasterDataPage(): ReactElement {
 
         {loading ? (
           <div className="mt-6 grid place-items-center rounded-2xl border border-line bg-surface py-16">
-            <Loader2 className="size-6 animate-spin text-primary-600" aria-label="Đang tải" />
+            <Loader2 className="size-6 animate-spin text-primary-600 dark:text-primary-300" aria-label="Đang tải" />
           </div>
         ) : isAdmin === false ? (
           <p className="mt-6 text-sm text-ink-secondary">Chỉ dành cho Quản trị viên.</p>
@@ -341,7 +341,7 @@ export function AdminMasterDataPage(): ReactElement {
                     onClick={() => void handleToggleMake(make)}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                       make.isActive
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        ? 'border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                         : 'border-line bg-subtle text-ink-muted'
                     }`}
                   >
@@ -402,7 +402,7 @@ export function AdminMasterDataPage(): ReactElement {
                     onClick={() => void handleToggleModel(model)}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                       model.isActive
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        ? 'border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                         : 'border-line bg-subtle text-ink-muted'
                     }`}
                   >
@@ -449,7 +449,7 @@ export function AdminMasterDataPage(): ReactElement {
                     onClick={() => void handleToggleBodyType(bodyType)}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                       bodyType.isActive
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        ? 'border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                         : 'border-line bg-subtle text-ink-muted'
                     }`}
                   >
@@ -521,7 +521,7 @@ export function AdminMasterDataPage(): ReactElement {
                         onClick={() => void handleToggleProvince(province)}
                         className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
                           province.isActive
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            ? 'border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                             : 'border-line bg-subtle text-ink-muted'
                         }`}
                       >

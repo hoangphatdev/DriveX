@@ -68,7 +68,7 @@ function ThreadStatusBadge({ status }: { status: ChatThreadDto['status'] }): Rea
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${active
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+          ? 'border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
           : 'border-line bg-subtle text-ink-secondary'
         }`}
     >
@@ -237,7 +237,7 @@ export function ChatPage(): ReactElement {
   const readOnly = isAdmin || activeThread?.status === 'CLOSED';
   const counterClass =
     draft.length >= MAX_BODY
-      ? 'text-rose-600'
+      ? 'text-rose-600 dark:text-rose-300'
       : draft.length > MAX_BODY * 0.9
         ? 'text-amber-600'
         : 'text-ink-muted';
@@ -246,7 +246,7 @@ export function ChatPage(): ReactElement {
     <div className="min-h-screen bg-canvas">
       <AppHeader />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600 dark:text-sky-300">
           Nhắn tin
         </p>
         <h1 className="mt-1 text-2xl font-bold text-ink">Tin nhắn theo xe</h1>
@@ -300,7 +300,7 @@ export function ChatPage(): ReactElement {
                           to={`/chat/${thread.id}`}
                           aria-current={active ? 'page' : undefined}
                           className={`flex gap-3 rounded-xl border p-2.5 transition ${active
-                              ? 'border-primary-600 bg-primary-50'
+                              ? 'border-primary-600 dark:border-primary-500 bg-primary-50'
                               : 'border-transparent hover:border-line hover:bg-subtle'
                             }`}
                         >
@@ -375,7 +375,7 @@ export function ChatPage(): ReactElement {
                         {activeThread ? (
                           <Link
                             to={`/listings/${activeThread.listingId}`}
-                            className="block truncate text-sm font-bold text-ink hover:text-primary-600"
+                            className="block truncate text-sm font-bold text-ink hover:text-primary-600 dark:hover:text-primary-300"
                           >
                             {activeListing?.title ?? `Tin đăng ${shortId(activeThread.listingId)}`}
                           </Link>
@@ -390,7 +390,7 @@ export function ChatPage(): ReactElement {
                     </div>
                     <div className="flex items-center gap-2">
                       {isAdmin && (
-                        <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                        <span className="rounded-full border border-amber-200 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
                           Quản trị · chỉ đọc
                         </span>
                       )}
@@ -451,7 +451,7 @@ export function ChatPage(): ReactElement {
                             <div className={`flex gap-2 ${own ? 'justify-end' : 'justify-start'}`}>
                               {!own && (
                                 <span
-                                  className="mt-5 grid size-7 shrink-0 place-items-center rounded-full bg-primary-100 text-[11px] font-bold uppercase text-primary-600"
+                                  className="mt-5 grid size-7 shrink-0 place-items-center rounded-full bg-primary-100 text-[11px] font-bold uppercase text-primary-600 dark:text-primary-300"
                                   aria-hidden="true"
                                 >
                                   {counterpartyLabel.charAt(0)}
@@ -496,7 +496,7 @@ export function ChatPage(): ReactElement {
                   </div>
 
                   {error && (
-                    <p className="mx-4 mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                    <p className="mx-4 mt-3 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
                       {error}
                     </p>
                   )}
