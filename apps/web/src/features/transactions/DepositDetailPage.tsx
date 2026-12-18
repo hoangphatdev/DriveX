@@ -1,5 +1,5 @@
 import type { DepositDto, InspectionDto } from '@drivex/shared';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link, useParams } from 'react-router';
 import { AppHeader } from '../../components/layout/AppHeader';
@@ -100,7 +100,7 @@ export function DepositDetailPage(): ReactElement {
     <div className="min-h-screen bg-canvas">
       <AppHeader />
       <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        <nav className="mb-4" aria-label="Quay lại">
+        <nav className="mb-4 flex flex-wrap items-center gap-3" aria-label="Quay lại">
           <Link
             to={deposit ? `/listings/${deposit.listingId}` : '/'}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600"
@@ -108,6 +108,15 @@ export function DepositDetailPage(): ReactElement {
             <ChevronLeft className="size-4" aria-hidden="true" />
             {deposit ? 'Quay lại tin đăng' : 'Về trang mua xe'}
           </Link>
+          {isAdmin && (
+            <Link
+              to="/admin/kyc-escrow"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink-secondary transition hover:bg-subtle"
+            >
+              <Wallet className="size-4" aria-hidden="true" />
+              Quay lại KYC & ký quỹ
+            </Link>
+          )}
         </nav>
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600">
           Đặt cọc

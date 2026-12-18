@@ -9,6 +9,7 @@ import type {
 import { DEPOSIT_STATUSES } from '@drivex/shared';
 import {
   CalendarClock,
+  ChevronLeft,
   ExternalLink,
   History,
   ShieldAlert,
@@ -475,22 +476,14 @@ export function AdminConsolePage(): ReactElement {
           Duyệt đại lý trước khi nhận đặt cọc; giải ngân chỉ sau khi có kết quả kiểm định hoàn tất.
         </p>
 
-        <nav className="mt-5 flex flex-wrap gap-2" aria-label="Khu vực quản trị">
+        <nav className="mt-4" aria-label="Quay lại">
           <Link
             to="/admin"
-            className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink-secondary hover:bg-subtle"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition hover:text-primary-600"
           >
-            Duyệt tin đăng
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            Quay lại trang quản trị
           </Link>
-          <Link
-            to="/admin/reports"
-            className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink-secondary hover:bg-subtle"
-          >
-            Báo cáo
-          </Link>
-          <span className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white">
-            KYC & ký quỹ
-          </span>
         </nav>
 
         {error && (
