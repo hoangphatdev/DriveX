@@ -74,3 +74,32 @@ npm.cmd run dev
 ```
 
 Mở địa chỉ Vite in trên terminal. Nhấn `Ctrl + C` để dừng sau khi trình bày. Bản mẫu dùng dữ liệu trong [mockData.js](../apps/prototype/src/data/mockData.js) và trạng thái React trong [App.jsx](../apps/prototype/src/App.jsx#L42). Có thể tải lại trang để làm lại demo.
+
+| Thẻ xe trên điện thoại, rộng 375 px | Bộ tính phí trên màn hình rộng 1440 px |
+|---|---|
+| ![Thẻ Ford Everest với giá rút gọn và trạng thái Available](design-demo/ford.png) | ![Dự toán chi phí lăn bánh khi chọn Đà Nẵng](design-demo/cost.png) |
+
+Hai ảnh chụp trực tiếp các thành phần trong prototype v1.0. Mức phí là dữ liệu mô phỏng của dự án.
+
+1. **Mở yêu cầu** · Chỉ [US-09](../docs/product/user-stories.md#L141). Nói “Người mua cần biết tổng số tiền dự kiến trước khi đi xem xe”.
+2. **Chỉ thẻ xe** · Chọn **Registered Buyer**, tìm **2022 Ford Everest Titanium 4x2**. Trên SCR-01, giá là **1,15 tỷ ₫**. Chỉ ra nhãn Available, đời xe, ODO, hộp số, nhiên liệu và địa điểm. Đây là [COMP-03](../docs/design/component-library.md#L38).
+3. **Bấm Details** · SCR-02 hiển thị **1.150.000.000 ₫**. Giải thích người mua cần lướt nhanh khi xem nhiều xe và cần con số chính xác khi tính ngân sách.
+4. **Đổi tỉnh** · Trong **Vietnam On-Road Cost Estimator**, đổi **Ho Chi Minh City** sang **Da Nang**. Tổng dự toán chuyển từ **1.195.380.700 ₫** xuống **1.176.380.700 ₫**. Giá xe giữ nguyên. [Dữ liệu mẫu](../apps/prototype/src/data/mockData.js#L40) đặt phí biển số lần lượt 20 triệu và 1 triệu đồng, nên chênh lệch đúng 19 triệu.
+5. **Nối sang BA** · Mở [đặc tả COMP-06](../docs/design/component-library.md#L57), [mã prototype](../apps/prototype/src/components/OnRoadCalculator.jsx#L21) rồi [RTM-07](../docs/planning/traceability-matrix.md#L17). BA đã nối FT-06 và US-09 với SCR-02, COMP-06, FR-07 và BR-06. Đây là bằng chứng đầu ra Design được dùng tiếp.
+
+**Câu hỏi tự kiểm tra** · Nếu chỉ còn 20 giây, bạn có thể chỉ ra vì sao tổng tiền thay đổi, tệp nào quy định cách hiển thị và ai xác định quy tắc tính phí không?
+
+**Nếu giảng viên yêu cầu đổi vai trò**, dùng thanh Prototype Role Switcher. Chọn **Seller / Dealer** để mở [SCR-06](../docs/design/screen-spec.md#L64) và chỉ ra trạng thái tin đăng. Chọn **Platform Admin** để mở [SCR-08](../docs/design/screen-spec.md#L90) và giải thích vì sao người kiểm duyệt phải ghi lý do khi từ chối. Thanh chuyển vai trò giúp demo nhanh bằng dữ liệu giả lập. Việc này chưa kiểm tra xác thực hay phân quyền của ứng dụng thật.
+
+## 5. Hai tình huống phản biện đáng luyện
+
+### Xe Reserved có được đặt lịch hay không?
+
+Trong bản mẫu, mở **2022 Toyota Corolla Cross 1.8V** có nhãn Reserved. Bấm **Book Test Drive / Viewing**. Hộp thoại vẫn mở và hiển thị thông báo cho phép yêu cầu dự phòng. Đây là hành vi có thể quan sát trên prototype v1.0.
+
+| Nguồn | Kết quả đối chiếu |
+|---|---|
+| [US-11](../docs/product/user-stories.md#L180), [SCR-02](../docs/design/screen-spec.md#L31), [COMP-07](../docs/design/component-library.md#L74) và [prototype](../apps/prototype/src/screens/VehicleDetailScreen.jsx#L94) | Vẫn cho yêu cầu dự phòng với xe Reserved. |
+| [PRD mục điều chỉnh](../docs/planning/prd.md#L64) và [BR-07](../docs/planning/prd.md#L241) | Chỉ được đặt mới khi xe Available. Người mua vẫn có thể xem tin Reserved. |
+
+**Câu trả lời mẫu** · “Khi rà prototype với PRD, em thấy hai bản khác nhau. Theo quy tắc đã chốt, em sẽ giữ nhãn Reserved, khóa nút đặt lịch và giải thích xe đang được giữ chỗ. Em cần đồng bộ với PO và BA, rà [token](../docs/design/design-tokens.md#L33), [luồng B10](../docs/design/user-flow.md#L41), COMP-07, SCR-02 và MODAL-01. Sau đó em đề nghị QA kiểm tra trên cả máy tính và điện thoại. Khi demo em chỉ rõ đây là bản mẫu cũ.”
