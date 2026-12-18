@@ -2,7 +2,6 @@ import type { AdminSummaryDto, ListingDetailDto, ListingStatus } from '@drivex/s
 import { CheckCircle2, Eye, Loader2, Settings, ShieldAlert, X, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link } from 'react-router';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { apiGet, apiGetPaginated, apiPost, ApiError } from '../../lib/api-client';
 import { formatOdo, formatVndExact } from '../../lib/formatters';
@@ -140,7 +139,6 @@ export function AdminModerationPage(): ReactElement {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <AppHeader />
 
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">

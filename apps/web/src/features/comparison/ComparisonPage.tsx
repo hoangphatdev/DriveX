@@ -9,7 +9,6 @@ import { ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router';
 import { ApiError, apiGet, apiGetPaginated } from '../../lib/api-client';
 import { formatOdo, formatVndExact } from '../../lib/formatters';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -88,7 +87,6 @@ export function ComparisonPage(): ReactElement {
   if (state === 'loading') {
     return (
       <div className="min-h-dvh bg-canvas">
-        <AppHeader />
         <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="h-64 animate-pulse rounded-2xl bg-subtle" aria-hidden="true" />
         </main>
@@ -99,7 +97,6 @@ export function ComparisonPage(): ReactElement {
   if (state === 'error') {
     return (
       <div className="min-h-dvh bg-canvas">
-        <AppHeader />
         <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
           <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:text-red-300">
             {error}
@@ -111,7 +108,6 @@ export function ComparisonPage(): ReactElement {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <AppHeader />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <nav className="mb-4" aria-label="Quay lại">
           <Link

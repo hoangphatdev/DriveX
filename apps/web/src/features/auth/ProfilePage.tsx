@@ -11,7 +11,6 @@ import {
 import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import { Link, Navigate } from 'react-router';
 import type { CurrentUserDto } from '@drivex/shared';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { useCatalogBootstrap } from '../catalog/use-catalog-bootstrap';
 import { ApiError, apiPatch } from '../../lib/api-client';
 import { useAuth } from './auth-context';
@@ -127,7 +126,6 @@ export function ProfilePage(): ReactElement {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <AppHeader />
 
       <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
         <header className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">

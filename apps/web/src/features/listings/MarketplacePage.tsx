@@ -19,7 +19,6 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactElement } from 'react';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { CarCard } from '../../components/ui/CarCard';
 import { apiDelete, apiGet, apiGetPaginated, apiPost, ApiError } from '../../lib/api-client';
 import { formatCount } from '../../lib/formatters';
@@ -413,7 +412,6 @@ export function MarketplacePage(): ReactElement {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <AppHeader />
 
       <section className="border-b border-line bg-surface">
         <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">

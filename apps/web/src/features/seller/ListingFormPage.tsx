@@ -22,7 +22,6 @@ import type {
   SellerListingDto,
   Transmission,
 } from '@drivex/shared';
-import { AppHeader } from '../../components/layout/AppHeader';
 import {
   ApiError,
   apiDelete,
@@ -425,7 +424,6 @@ export function ListingFormPage(): ReactElement {
   if (!isSellerRole(user.role)) {
     return (
       <div className="min-h-dvh bg-canvas">
-        <AppHeader />
         <main className="mx-auto w-full max-w-2xl px-4 py-16">
           <div className="rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
             <CircleAlert className="mx-auto size-8 text-accent-600 dark:text-sky-300" aria-hidden="true" />
@@ -449,7 +447,6 @@ export function ListingFormPage(): ReactElement {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <AppHeader />
 
       <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <Link

@@ -1,7 +1,6 @@
 import { Building2, CircleAlert, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { useCatalogBootstrap } from '../catalog/use-catalog-bootstrap';
 import { ApiError } from '../../lib/api-client';
 import { useAuth, type RegisterInput } from './auth-context';
@@ -130,7 +129,6 @@ export function AuthPage(): ReactElement {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <AppHeader />
 
       <main className="mx-auto w-full max-w-xl px-4 py-10 sm:px-6">
         <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8">

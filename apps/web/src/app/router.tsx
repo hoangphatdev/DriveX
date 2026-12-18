@@ -1,4 +1,5 @@
-import { createBrowserRouter, Outlet } from 'react-router';
+import { createBrowserRouter } from 'react-router';
+import { AppLayout } from '../components/layout/AppLayout';
 import { AdminConsolePage } from '../features/admin/AdminConsolePage';
 import { AdminMasterDataPage } from '../features/admin/AdminMasterDataPage';
 import { AdminModerationPage } from '../features/admin/AdminModerationPage';
@@ -8,6 +9,11 @@ import { ProfilePage } from '../features/auth/ProfilePage';
 import { BuyerDashboardPage } from '../features/buyer/BuyerDashboardPage';
 import { ChatPage } from '../features/chat/ChatPage';
 import { ComparisonPage } from '../features/comparison/ComparisonPage';
+import { AboutPage } from '../features/content/AboutPage';
+import { ContactPage } from '../features/content/ContactPage';
+import { FaqPage } from '../features/content/FaqPage';
+import { PrivacyPage } from '../features/content/PrivacyPage';
+import { TermsPage } from '../features/content/TermsPage';
 import { FoundationPage } from '../features/foundation/FoundationPage';
 import { NotFoundPage } from '../features/foundation/NotFoundPage';
 import { ListingDetailPage } from '../features/listings/ListingDetailPage';
@@ -22,7 +28,7 @@ export const router = createBrowserRouter([
   {
     element: (
       <SmoothScrollProvider>
-        <Outlet />
+        <AppLayout />
       </SmoothScrollProvider>
     ),
     children: [
@@ -33,6 +39,26 @@ export const router = createBrowserRouter([
       {
         path: '/compare',
         element: <ComparisonPage />,
+      },
+      {
+        path: '/about',
+        element: <AboutPage />,
+      },
+      {
+        path: '/contact',
+        element: <ContactPage />,
+      },
+      {
+        path: '/faq',
+        element: <FaqPage />,
+      },
+      {
+        path: '/terms',
+        element: <TermsPage />,
+      },
+      {
+        path: '/privacy',
+        element: <PrivacyPage />,
       },
       {
         path: '/foundation',

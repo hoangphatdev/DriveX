@@ -97,7 +97,7 @@ export function AppHeader(): ReactElement {
           </span>
           <span className="flex items-baseline gap-2 leading-none">
             <span className="text-[17px] font-bold tracking-tight text-white">DriveX</span>
-            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-100 xl:inline">
+            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-200 xl:inline">
               Verified marketplace
             </span>
           </span>

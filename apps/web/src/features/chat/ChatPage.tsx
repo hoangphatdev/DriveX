@@ -15,7 +15,6 @@ import {
 } from 'react';
 import { Link, useParams } from 'react-router';
 import { io, type Socket } from 'socket.io-client';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { apiGet, apiGetPaginated, apiPost } from '../../lib/api-client';
 import { formatDateTime, formatVndCompact } from '../../lib/formatters';
 import { useAuth } from '../auth/auth-context';
@@ -244,7 +243,6 @@ export function ChatPage(): ReactElement {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <AppHeader />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600 dark:text-sky-300">
           Nhắn tin

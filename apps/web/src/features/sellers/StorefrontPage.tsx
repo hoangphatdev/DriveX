@@ -10,7 +10,6 @@ import {
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link, useParams } from 'react-router';
 import type { ListingCardDto, PaginationMeta, StorefrontDto } from '@drivex/shared';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { CarCard } from '../../components/ui/CarCard';
 import { ApiError, apiGet, apiGetPaginated } from '../../lib/api-client';
 import { formatCount } from '../../lib/formatters';
@@ -107,7 +106,6 @@ export function StorefrontPage(): ReactElement {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <AppHeader />
 
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link

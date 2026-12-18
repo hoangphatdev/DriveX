@@ -15,7 +15,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { formatCount, formatDateTime } from '../../lib/formatters';
 import { useFoundationData } from './use-foundation-data';
@@ -40,7 +39,6 @@ export function FoundationPage(): ReactElement {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <AppHeader />
 
       <main>
         <section className="relative overflow-hidden border-b border-line bg-surface">

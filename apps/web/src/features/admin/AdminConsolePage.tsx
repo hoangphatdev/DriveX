@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
 import { Link } from 'react-router';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { apiGet, apiGetPaginated, apiPost, ApiError } from '../../lib/api-client';
 import { formatDateTime, formatVndExact } from '../../lib/formatters';
 import { useAuth } from '../auth/auth-context';
@@ -466,7 +465,6 @@ export function AdminConsolePage(): ReactElement {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <AppHeader />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-600 dark:text-sky-300">
           Quản trị · SCR-14

@@ -2,7 +2,6 @@ import type { ReportDetailDto, ReportResolutionAction, ReportSummaryDto } from '
 import { ArrowLeft, CheckCircle2, Flag, Loader2, ShieldAlert } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { Link } from 'react-router';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { apiGet, apiGetPaginated, apiPost, ApiError } from '../../lib/api-client';
 import { formatVndExact } from '../../lib/formatters';
 import { useAuth } from '../auth/auth-context';
@@ -81,7 +80,6 @@ export function AdminReportsPage(): ReactElement {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <AppHeader />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           to="/admin"
