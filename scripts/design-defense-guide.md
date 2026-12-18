@@ -52,3 +52,13 @@ flowchart TD
 | [4 · Interactive UI Prototype & Self-Check](../.agents/skills/design-skill/SKILL.md#L74) | Dựng bản mẫu tương tác bằng dữ liệu mô phỏng, kiểm tra màn hình với đặc tả và phạm vi PO. | Chạy thử nhiều vai trò ở 1440 px và 375 px, ghi các điểm lệch. Xem danh mục đầu ra, cách chạy và xác nhận bàn giao. |
 
 **Quy trình trong skill yêu cầu hai lần dừng giữa các phase và một lần Design Sign-off cuối.** Tài liệu mô tả quy trình chưa đủ để khẳng định nhóm đã thực hiện từng lần duyệt. Khi cần bằng chứng, mở [biên bản v1.1](../docs/design/screen-spec.md#L138) và [v2.0](../docs/design/screen-spec.md#L189), đúng phiên bản được hỏi.
+
+| Đầu ra | Câu hỏi mà tệp trả lời | Ví dụ em có thể mở ngay |
+|---|---|---|
+| 1. [Design Tokens](../docs/design/design-tokens.md) · [mẫu](../.agents/skills/design-skill/references/design-tokens-template.md) | Quy ước hiển thị dùng chung là gì? | Nền sáng, xanh navy `#1E3A8A`, font Inter, khoảng cách theo bội số 4 px, [cách ghi giá](../docs/design/design-tokens.md#L52). |
+| 2. [Component Library](../docs/design/component-library.md) · [mẫu](../.agents/skills/design-skill/references/component-library-template.md) | Mỗi thành phần gồm gì và hoạt động ra sao? | COMP-03 là thẻ xe, COMP-04 là nhãn trạng thái, COMP-06 là bộ tính chi phí, COMP-07 là hộp thoại đặt lịch. |
+| 3. [User Flow](../docs/design/user-flow.md#L27) · [mẫu](../.agents/skills/design-skill/references/user-flow-template.md) | Người dùng đi qua bước nào, khi nào rẽ nhánh? | Tìm xe → có kết quả thì mở chi tiết, không có thì cho đặt lại bộ lọc. |
+| 4. [Screen Specification](../docs/design/screen-spec.md#L20) · [mẫu](../.agents/skills/design-skill/references/screen-spec-template.md) | Màn hình cụ thể đặt thành phần ở đâu, có trạng thái nào? | SCR-02 gồm ảnh, thông số, giá đầy đủ, chi phí dự tính và nút đặt lịch. |
+| 5. [Interactive Prototype](../apps/prototype/README.md) | Người dùng có thể thực hiện luồng đó thế nào? | [React + Vite + Tailwind CSS](../apps/prototype/package.json), dữ liệu mẫu và công cụ chuyển vai trò. |
+
+**Mẹo nhớ** · Token là quy ước như màu và cỡ chữ. Component là thành phần dùng lại như thẻ xe. Screen là nơi ghép các thành phần. Flow là đường đi giữa các màn hình. Prototype là phiên bản có thể bấm thử.
