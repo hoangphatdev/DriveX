@@ -144,3 +144,22 @@ và dữ liệu mẫu. Dừng chờ tôi trả lời, chưa tạo tài liệu ho
 ```
 
 Sau khi trả lời, yêu cầu agent trình bày Phase 2. Ví dụ có thể chọn nền sáng, thẻ xe thoáng, giá rút gọn ở danh sách và giá đầy đủ ở chi tiết. Yêu cầu minh họa cả trường hợp không có xe phù hợp. Khi nhóm đã thống nhất, xác nhận phần được phép viết ở Phase 3–4. Nếu chỉ duyệt thay đổi đặc tả, nêu rõ giữ nguyên prototype.
+
+## 7. Mười câu vấn đáp nên luyện
+
+| Giảng viên có thể hỏi | Cách trả lời có căn cứ |
+|---|---|
+| **1. Design Skill có tác dụng gì nếu AI có thể vẽ giao diện từ một câu lệnh?** | Skill buộc agent đọc phạm vi, persona và tiêu chí trước. Nhóm có hai điểm duyệt, bốn mẫu chung và bước kiểm tra màn hình với tính năng. Mở [quy trình](../.agents/skills/design-skill/SKILL.md#L40) để minh họa. |
+| **2. UI và UX khác nhau thế nào trong ví dụ này?** | UI là nhãn tỉnh, ô chọn, màu và kiểu chữ của tổng tiền. UX là việc người mua đổi tỉnh và hiểu ngay ngân sách thay đổi bao nhiêu mà không phải tự cộng phí. |
+| **3. Vì sao phải có Design Tokens và Component Library riêng?** | Token quy định giá trị dùng chung. Component kết hợp chúng thành một phần giao diện có hành vi. Ví dụ màu trạng thái lấy từ [tokens](../docs/design/design-tokens.md#L29), còn [COMP-04](../docs/design/component-library.md#L46) quy định các dạng nhãn cho tin và lịch hẹn. |
+| **4. User Flow khác Screen Spec ở đâu?** | User Flow trả lời “sau khi lọc không có xe, người dùng làm gì tiếp?”. [SCR-01](../docs/design/screen-spec.md#L7) trả lời “màn hình hiện thông báo gì và nút Reset Filters ở trạng thái đó dùng để làm gì?”. |
+| **5. Responsive ở DriveX được thiết kế ra sao?** | [Quy ước responsive](../docs/design/design-tokens.md#L83) dùng cột lọc bên trái ở desktop, ngăn lọc mở theo nhu cầu trên di động. Demo bằng cách đổi chiều rộng 1440 → 375 px và mở Filters. |
+| **6. BA nhận gì từ Design?** | [BA Skill](../.agents/skills/ba-skill/SKILL.md#L23) yêu cầu đọc user-flow, screen-spec và kiểm tra prototype cùng tài liệu PO. BA làm rõ điều kiện, ngoại lệ và truy vết. Chỉ RTM-07 nếu hỏi về tính phí hoặc [RTM-09](../docs/planning/traceability-matrix.md#L19) nếu hỏi đặt lịch. |
+| **7. Design và Architect phân công thế nào?** | Design xác định nơi chọn tỉnh, cách hiển thị phí và trạng thái lỗi. Architect dùng màn hình và PRD để thiết kế dữ liệu, API. Ví dụ Design mô tả khi nào khóa nút đặt lịch, phía hệ thống phải kiểm tra điều kiện khi nhận yêu cầu. |
+| **8. Cho một ví dụ thiết kế thay đổi sau khi đối chiếu.** | Commit `cfe1945` cập nhật [SCR-10](../docs/design/screen-spec.md#L125) khi API từ chối xe không công khai. Trước đó thiết kế định giữ cột xe Sold. Dòng quy tắc mới bỏ cột đó. Một số mô tả cũ còn cần đồng bộ. Đây là thay đổi có dấu vết Git, chưa xác định nó đến từ Sprint Review nào. |
+| **9. Chứng minh trải nghiệm tốt bằng cách nào?** | Đề xuất cho người thử tự tìm xe, đổi tỉnh, đọc tổng tiền và đặt lịch. Đo số người làm đúng, thời gian, lần cần trợ giúp và bước bỏ cuộc. So với mục tiêu dưới 3 phút. Việc chạy được bản mẫu chưa chứng minh người dùng đạt mục tiêu. |
+| **10. AI làm giao diện rồi em đóng góp gì cho Agile?** | Nêu việc thực sự làm như kiểm tra nhu cầu, so sánh phương án, phát hiện điểm lệch Reserved và đề xuất thay đổi. Khi có phản hồi, cùng PO và BA xem lại tiêu chí, điều chỉnh thiết kế, thử lại rồi ghi kết quả. Design là chuyên môn có thể do thành viên Developers đảm nhiệm trong Scrum. |
+
+### Bài tập tự kiểm tra
+
+Đóng hướng dẫn, mở [User Stories](../docs/product/user-stories.md#L141) rồi tự tìm đúng bốn tệp Design và component React cho US-09. Đổi tỉnh trên prototype, nói lý do giá thay đổi và tìm dòng BA đã dùng để ghi nhận yêu cầu. Làm được chuỗi này là bạn đã có một ví dụ xuyên suốt cho phần bảo vệ.
