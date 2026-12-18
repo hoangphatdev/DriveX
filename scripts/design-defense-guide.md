@@ -113,3 +113,34 @@ Trong bản mẫu, mở **2022 Toyota Corolla Cross 1.8V** có nhãn Reserved. B
 | v2.0 | Thêm SCR-11–14 và MODAL-05–06 cho cọc, kiểm định, chat và quản trị | [Đặc tả bổ sung](../docs/design/screen-spec.md#L148). |
 
 [Quyết định bàn giao](../docs/design/screen-spec.md#L189) ghi rõ giữ prototype ở v1.0. Từng phiên bản có phạm vi riêng. Khi demo màn hình mới hơn, mở đúng đặc tả hoặc ứng dụng `apps/web/` tương ứng.
+
+## 6. Dùng Design Skill trong Codex như thế nào?
+
+### Khi giảng viên muốn xem cách dùng trên dự án hiện tại
+
+Mở thư mục gốc DriveX. Dán prompt mẫu này vào Codex. Chế độ chỉ đọc phù hợp khi bạn đang giải thích thiết kế đã có.
+
+```text
+$drivex-design-skill
+Chỉ đọc, không ghi tệp. Hãy giúp tôi rà UI/UX của MVP v1.0.
+Đọc 5 đầu vào bắt buộc từ PO. Với US-09, lập bảng gồm nhu cầu,
+tiêu chí chấp nhận, màn hình, component, design token và tệp prototype.
+Chỉ ra chỗ nào cần kiểm tra ở 375px và 1440px.
+Đối chiếu thêm hành vi đặt lịch xe Reserved trên prototype với BR-07
+trong PRD đã duyệt. Tách hành vi hiện tại khỏi đề xuất sửa.
+Dẫn đường dẫn cụ thể và trả lời bằng tiếng Việt.
+```
+
+**Cách đánh giá câu trả lời của AI** · Kiểm tra agent có tìm đúng FT-06, US-09, SCR-02, COMP-06 và `OnRoadCalculator.jsx` không. Yêu cầu chỉ ra chỗ hiển thị tổng tiền và lưu ý ước tính. Nếu agent nói “mọi màn hình đã đạt”, yêu cầu nó đưa ra kết quả kiểm tra theo từng màn hình.
+
+### Khi bắt đầu một yêu cầu thiết kế mới
+
+```text
+$drivex-design-skill
+Chỉ chạy Phase 1 cho [mã tính năng] thuộc [phiên bản đã được PO duyệt].
+Đọc các đầu vào bắt buộc, xác định người dùng, tác vụ, màn hình và
+phạm vi loại trừ. Hỏi 4–5 câu về hướng thiết kế, bố cục, công nghệ
+và dữ liệu mẫu. Dừng chờ tôi trả lời, chưa tạo tài liệu hoặc code.
+```
+
+Sau khi trả lời, yêu cầu agent trình bày Phase 2. Ví dụ có thể chọn nền sáng, thẻ xe thoáng, giá rút gọn ở danh sách và giá đầy đủ ở chi tiết. Yêu cầu minh họa cả trường hợp không có xe phù hợp. Khi nhóm đã thống nhất, xác nhận phần được phép viết ở Phase 3–4. Nếu chỉ duyệt thay đổi đặc tả, nêu rõ giữ nguyên prototype.
