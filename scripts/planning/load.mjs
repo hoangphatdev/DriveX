@@ -4,10 +4,13 @@ import { parseDecisions } from './decisions.mjs';
 import { parseMatrix } from './matrix.mjs';
 import { parseStories } from './stories.mjs';
 import { tableCatalog } from './catalogs.mjs';
+import { extractIds } from './ids.mjs';
 
 const parsers = {
   backlog: parseBacklog, decisions: parseDecisions, matrix: parseMatrix, stories: parseStories,
-  features: (text) => tableCatalog(text, 'FT'),
+  features: (text) => tableCatalog(text, 'FT').map(({ id, line, fields }) => ({
+    id, line, fields, references: extractIds(Object.values(fields).join(' ')).filter((ref) => ref !== id),
+  })),
 };
 
 export function loadCatalog(name) {
