@@ -25,3 +25,19 @@ Theo [mục 2 của skill](../.agents/skills/design-skill/SKILL.md#L19), Design 
 | [Feature List](../docs/product/feature-list.md#L15) | Tính năng nào thuộc phiên bản này? | FT-06 gồm chi tiết xe và ước tính chi phí lăn bánh theo tỉnh. |
 | [User Stories & Acceptance Criteria](../docs/product/user-stories.md#L141) | Thao tác nào phải cho kết quả gì? | US-09 yêu cầu đổi tỉnh, cập nhật từng khoản, tổng tiền và hiển thị lưu ý đây là ước tính. |
 | [Decision Log](../docs/product/decision-log.md#L8) | Nhóm đã chọn hoặc hoãn gì, vì sao? | DEC-02 giữ tính phí và đặt lịch. DEC-05 hoãn so sánh và chat khỏi MVP. |
+
+**Sơ đồ bàn giao của dự án**
+
+```mermaid
+flowchart TD
+    P["PO · 5 tài liệu sản phẩm"] --> D["Design · Đề xuất giao diện và luồng"]
+    D --> R{"Nhóm duyệt phương án"}
+    R -->|Cần sửa| D
+    R -->|Đồng ý| O["4 tài liệu thiết kế và prototype"]
+    O --> T["Thử thao tác, rà phạm vi, xin Design Sign-off"]
+    T --> B["BA · Đối chiếu prototype với yêu cầu và viết PRD"]
+    B -->|Phát hiện điểm lệch| D
+    T --> A["Architect · Tham khảo màn hình và luồng"]
+    B --> A
+    A --> V["Dev · Xây ứng dụng thật"]
+```
